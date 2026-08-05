@@ -14,7 +14,132 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      abs_plus: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          motivo: string | null
+          presente: boolean
+          user_lms: string
+        }
+        Insert: {
+          created_at?: string
+          data: string
+          id?: string
+          motivo?: string | null
+          presente?: boolean
+          user_lms: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          motivo?: string | null
+          presente?: boolean
+          user_lms?: string
+        }
+        Relationships: []
+      }
+      head_count: {
+        Row: {
+          cargo: string
+          created_at: string
+          filial: string
+          gestor: string
+          id: string
+          matricula: string
+          nome: string
+          regiao: string
+          status: string
+          turno: string
+          user_lms: string
+        }
+        Insert: {
+          cargo?: string
+          created_at?: string
+          filial: string
+          gestor?: string
+          id?: string
+          matricula: string
+          nome: string
+          regiao: string
+          status?: string
+          turno?: string
+          user_lms: string
+        }
+        Update: {
+          cargo?: string
+          created_at?: string
+          filial?: string
+          gestor?: string
+          id?: string
+          matricula?: string
+          nome?: string
+          regiao?: string
+          status?: string
+          turno?: string
+          user_lms?: string
+        }
+        Relationships: []
+      }
+      importacoes: {
+        Row: {
+          arquivo: string | null
+          base: string
+          created_at: string
+          data: string | null
+          id: string
+          linhas: number
+        }
+        Insert: {
+          arquivo?: string | null
+          base: string
+          created_at?: string
+          data?: string | null
+          id?: string
+          linhas?: number
+        }
+        Update: {
+          arquivo?: string | null
+          base?: string
+          created_at?: string
+          data?: string | null
+          id?: string
+          linhas?: number
+        }
+        Relationships: []
+      }
+      lms_entries: {
+        Row: {
+          atividade: string
+          created_at: string
+          data: string
+          id: string
+          jnpdbrk_seg: number | null
+          total_seg: number | null
+          user_lms: string
+        }
+        Insert: {
+          atividade: string
+          created_at?: string
+          data: string
+          id?: string
+          jnpdbrk_seg?: number | null
+          total_seg?: number | null
+          user_lms: string
+        }
+        Update: {
+          atividade?: string
+          created_at?: string
+          data?: string
+          id?: string
+          jnpdbrk_seg?: number | null
+          total_seg?: number | null
+          user_lms?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
