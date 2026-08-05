@@ -27,11 +27,13 @@ type Linha = Record<string, string>;
 
 function parseCsv(texto: string): Linha[] {
   const linhas = texto.replace(/\r/g, "").split("\n").filter((l) => l.trim());
-  if (!linhas.length) return [];
-  const sep = [";", "\t", ","].sort(
-    (a, b) => linhas[0].split(b).length - linhas[0].split(a).length,
-  )[0];
-  const head = linhas[0].split(sep).map((h) => h.trim().toLowerCase().replace(/"/g, ""));
+  const primeira = linhas[0];
+  if (!primeira) return [];
+  const sep =
+    [";", "\t", ","].sort(
+      (a, b) => primeira.split(b).length - primeira.split(a).length,
+    )[0] ?? ";";
+  const head = primeira.split(sep).map((h) => h.trim().toLowerCase().replace(/"/g, ""));
   return linhas.slice(1).map((l) => {
     const cells = l.split(sep);
     const obj: Linha = {};
@@ -58,11 +60,12 @@ function paraData(v: string) {
 function paraSeg(v: string) {
   if (!v) return null;
   const p = v.split(":").map((n) => parseInt(n, 10) || 0);
-  if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
-  if (p.length === 2) return p[0] * 60 + p[1];
+  if (p.length === 3) return (p[0] ?? 0) * 3600 + (p[1] ?? 0) * 60 + (p[2] ?? 0);
+  if (p.length === 2) return (p[0] ?? 0) * 60 + (p[1] ?? 0);
   const n = parseFloat(v.replace(",", "."));
   return isNaN(n) ? null : Math.round(n);
 }
+
 
 function regiaoDaFilial(f: string) {
   for (const [r, fs] of Object.entries(REGIOES)) if (fs.includes(f.toUpperCase())) return r;
