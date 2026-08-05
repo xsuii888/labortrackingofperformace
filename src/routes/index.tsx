@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Farol de Lançamentos Diário | Operação DHL" },
       {
         property: "og:description",
-        content: "Aderência dos lançamentos por filial, com histórico e filtros interativos.",
+        content: "Painel diário de aderência dos lançamentos ISTART, PAUSA, LUNCH e IEND por filial, região e turno.",
       },
     ],
   }),
