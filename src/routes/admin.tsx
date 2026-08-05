@@ -183,7 +183,7 @@ function Admin() {
             const datas = [...new Set(regs.map((r) => r.data))];
             await client.from("lms_entries").delete().in("data", datas);
             await inserirEmLotes("lms_entries", regs);
-            await registrar("LMS", datas[0], regs.length, nome);
+            await registrar("LMS", datas[0] ?? null, regs.length, nome);
             return `${regs.length} lançamentos importados (${datas.join(", ")})`;
           }}
         />
@@ -210,7 +210,7 @@ function Admin() {
             const datas = [...new Set(regs.map((r) => r.data))];
             await client.from("abs_plus").delete().in("data", datas);
             await inserirEmLotes("abs_plus", regs);
-            await registrar("ABS PLUS", datas[0], regs.length, nome);
+            await registrar("ABS PLUS", datas[0] ?? null, regs.length, nome);
             return `${regs.length} registros de presença importados`;
           }}
         />
