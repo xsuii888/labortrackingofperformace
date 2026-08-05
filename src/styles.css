@@ -72,7 +72,16 @@
 
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
+  --dhl-yellow: oklch(0.872 0.174 91.5);
+  --dhl-red: oklch(0.53 0.223 28.5);
+  --dhl-red-dark: oklch(0.455 0.19 28.5);
+  --dhl-cream: oklch(0.973 0.036 95);
+  --dhl-green: oklch(0.63 0.17 150);
+  --dhl-blue: oklch(0.52 0.17 258);
+  --dhl-blue-soft: oklch(0.88 0.06 250);
+  --dhl-gray: oklch(0.78 0.005 250);
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
