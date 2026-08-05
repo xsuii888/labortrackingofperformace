@@ -14,8 +14,10 @@ import {
 async function fetchAll<T>(table: string, cols: string, data?: string) {
   const out: T[] = [];
   const size = 1000;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const client = supabase as any;
   for (let from = 0; ; from += size) {
-    let q = supabase.from(table).select(cols).range(from, from + size - 1);
+    let q = client.from(table).select(cols).range(from, from + size - 1);
     if (data) q = q.eq("data", data);
     const { data: rows, error } = await q;
     if (error) throw error;
@@ -24,6 +26,7 @@ async function fetchAll<T>(table: string, cols: string, data?: string) {
   }
   return out;
 }
+
 
 export function useDatasDisponiveis() {
   return useQuery({
