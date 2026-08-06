@@ -1,97 +1,89 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { Layout, Painel } from "@/components/farol/Layout";
-import { Donut } from "@/components/farol/Donut";
-import { BarrasRealizadoPendente, Indicadores, Ranking } from "@/components/farol/Graficos";
-import {
-  ATIVIDADES,
-  calcAderencia,
-  fmtPct,
-  fmtTempo,
-  porFilial,
-  rankingFiliais,
-} from "@/lib/farol";
-import { useFarol, useFiltros } from "@/lib/farol-data";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Gauge, LineChart } from "lucide-react";
+import { LogoDHL } from "@/components/farol/Layout";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Farol de Lançamentos Diário | Operação DHL" },
+      { title: "Hub Operacional DHL | Farol e PD/PC" },
       {
         name: "description",
         content:
-          "Painel diário de aderência dos lançamentos ISTART, PAUSA, LUNCH e IEND por filial, região e turno.",
+          "Escolha entre o módulo Farol de Lançamentos e o módulo PD/PC da operação DHL em um hub único e rápido.",
       },
-      { property: "og:title", content: "Farol de Lançamentos Diário | Operação DHL" },
+      { property: "og:title", content: "Hub Operacional DHL | Farol e PD/PC" },
       {
         property: "og:description",
-        content: "Painel diário de aderência dos lançamentos ISTART, PAUSA, LUNCH e IEND por filial, região e turno.",
+        content: "Portal de acesso aos módulos Farol de Lançamentos e PD/PC da operação DHL.",
       },
     ],
   }),
-  component: Dashboard,
+  component: Hub,
 });
 
-function Dashboard() {
-  const { rows, comDados, isLoading } = useFarol();
-  const { filtros, toggleFilial } = useFiltros();
+type CardHub = {
+  to: "/farol" | "/pdpc";
+  titulo: string;
+  descricao: string;
+  Icone: typeof Gauge;
+  alinhamento: string;
+  atraso: string;
+};
 
-  const escopo = useMemo(() => rows.filter((r) => comDados.has(r.filial)), [rows, comDados]);
-  const ader = useMemo(() => calcAderencia(escopo), [escopo]);
+const CARDS: CardHub[] = [
+  {
+    to: "/farol",
+    titulo: "FAROL",
+    descricao: "Aderência diária dos lançamentos por filial, turno e colaborador.",
+    Icone: Gauge,
+    alinhamento: "md:mr-auto md:-translate-x-2 animate-in slide-in-from-left-8",
+    atraso: "",
+  },
+  {
+    to: "/pdpc",
+    titulo: "PD / PC",
+    descricao: "Indicadores de produtividade e performance da operação.",
+    Icone: LineChart,
+    alinhamento: "md:ml-auto md:translate-x-2 animate-in slide-in-from-right-8",
+    atraso: "delay-150",
+  },
+];
 
-  const geral = useMemo(() => {
-    const tot = ATIVIDADES.reduce(
-      (acc, a) => {
-        acc.ok += ader[a].realizado;
-        acc.total += ader[a].realizado + ader[a].pendente;
-        return acc;
-      },
-      { ok: 0, total: 0 },
-    );
-    return tot.total ? tot.ok / tot.total : 0;
-  }, [ader]);
-
-  const ranking = useMemo(() => rankingFiliais(rows, comDados), [rows, comDados]);
+function Hub() {
+  const navigate = useNavigate();
 
   return (
-    <Layout titulo="Farol de Lançamentos Diário">
-      {isLoading ? (
-        <p className="p-6 text-center text-sm font-bold text-dhl-red">Carregando dados…</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-          <div className="flex flex-col gap-2">
-            <Painel titulo="Padronização dos Lançamentos">
-              <Donut realizado={geral} />
-            </Painel>
-            <Painel titulo="Ranking das Melhores Filiais" className="min-h-[300px]">
-              <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
-            </Painel>
-          </div>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-dhl-yellow px-4 py-10">
+      <header className="animate-in fade-in-0 slide-in-from-top-4 mb-8 text-center duration-500">
+        <LogoDHL className="text-5xl sm:text-6xl" />
+        <p className="mt-2 text-sm font-bold tracking-[0.3em] text-dhl-red/70 uppercase">
+          Sistemas da Operação
+        </p>
+      </header>
 
-          <div className="flex flex-col gap-2">
-            <Painel titulo="Resumo das Filiais (Aderência)">
-              <Indicadores
-                itens={ATIVIDADES.map((a) => ({ label: a, valor: fmtPct(ader[a].pct) }))}
-              />
-            </Painel>
-            <Painel titulo="Resumo das Filiais (Tempo Médio)">
-              <Indicadores
-                itens={ATIVIDADES.map((a) => ({ label: a, valor: fmtTempo(ader[a].tempo) }))}
-              />
-            </Painel>
-
-            {(["ISTART", "LUNCH", "IEND"] as const).map((a) => (
-              <Painel key={a} titulo={`Realizado x Pendente (${a})`}>
-                <BarrasRealizadoPendente
-                  dados={porFilial(rows, a, comDados)}
-                  selecionadas={filtros.filiais}
-                  onToggle={toggleFilial}
-                />
-              </Painel>
-            ))}
-          </div>
-        </div>
-      )}
-    </Layout>
+      <div className="flex w-full max-w-4xl flex-col gap-6">
+        {CARDS.map(({ to, titulo, descricao, Icone, alinhamento, atraso }) => (
+          <button
+            key={to}
+            onClick={() => navigate({ to })}
+            className={`group w-full rounded-[2rem] border border-white/60 bg-dhl-cream/70 p-7 text-left shadow-lg ring-1 ring-dhl-red/10 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.99] md:w-[85%] ${alinhamento} ${atraso} fade-in-0`}
+          >
+            <div className="flex items-center gap-5">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-dhl-red text-dhl-cream shadow-md transition-transform duration-500 group-hover:scale-110 sm:size-20">
+                <Icone className="size-9 sm:size-11" />
+              </span>
+              <span>
+                <span className="block text-2xl font-black tracking-tight text-dhl-red sm:text-4xl">
+                  {titulo}
+                </span>
+                <span className="mt-1 block text-xs font-semibold text-neutral-700 sm:text-sm">
+                  {descricao}
+                </span>
+              </span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </main>
   );
 }
