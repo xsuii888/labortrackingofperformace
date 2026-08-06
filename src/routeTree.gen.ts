@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ColaboradoresRouteImport } from './routes/colaboradores'
+import { Route as FarolRouteImport } from './routes/farol'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const ColaboradoresRoute = ColaboradoresRouteImport.update({
   path: '/colaboradores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FarolRoute = FarolRouteImport.update({
+  id: '/farol',
+  path: '/farol',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/colaboradores': typeof ColaboradoresRoute
+  '/farol': typeof FarolRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/colaboradores': typeof ColaboradoresRoute
+  '/farol': typeof FarolRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/colaboradores': typeof ColaboradoresRoute
+  '/farol': typeof FarolRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/colaboradores'
+  fullPaths: '/' | '/admin' | '/colaboradores' | '/farol'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/colaboradores'
-  id: '__root__' | '/' | '/admin' | '/colaboradores'
+  to: '/' | '/admin' | '/colaboradores' | '/farol'
+  id: '__root__' | '/' | '/admin' | '/colaboradores' | '/farol'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ColaboradoresRoute: typeof ColaboradoresRoute
+  FarolRoute: typeof FarolRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ColaboradoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/farol': {
+      id: '/farol'
+      path: '/farol'
+      fullPath: '/farol'
+      preLoaderRoute: typeof FarolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ColaboradoresRoute: ColaboradoresRoute,
+  FarolRoute: FarolRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
