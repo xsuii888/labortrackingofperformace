@@ -161,3 +161,12 @@ export function porFilial(rows: ColabRow[], a: Atividade, comDados: Set<string>)
     .map(([filial, v]) => ({ filial, pct: v.total ? v.ok / v.total : 0 }))
     .sort((x, y) => x.pct - y.pct);
 }
+
+/** Normaliza texto para busca: sem acentos, maiúsculo e sem espaços extras. */
+export function limparAcentos(v: string) {
+  return v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+}
