@@ -72,7 +72,7 @@
 
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0.75rem;
   --dhl-yellow: oklch(0.872 0.174 91.5);
   --dhl-red: oklch(0.53 0.223 28.5);
   --dhl-red-dark: oklch(0.455 0.19 28.5);
