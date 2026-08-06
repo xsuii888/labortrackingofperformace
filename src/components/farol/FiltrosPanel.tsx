@@ -25,7 +25,7 @@ function Opcao({
   return (
     <button
       onClick={onClick}
-      className={`m-0.5 rounded-sm border border-dhl-red px-2 py-1 text-[11px] font-semibold transition-colors ${
+      className={`m-0.5 rounded-xl border border-dhl-red px-2 py-1 text-[11px] font-semibold transition-colors ${
         ativo ? "bg-dhl-red text-dhl-cream" : "bg-white text-dhl-red hover:bg-dhl-yellow"
       }`}
     >
@@ -59,7 +59,7 @@ export function FiltrosPanel() {
         <h2 className="text-sm font-extrabold text-dhl-red uppercase">Filtros</h2>
         <button
           onClick={limpar}
-          className="rounded-sm border border-dhl-red px-2 py-1 text-[11px] font-bold text-dhl-red hover:bg-dhl-yellow"
+          className="rounded-xl border border-dhl-red px-2 py-1 text-[11px] font-bold text-dhl-red hover:bg-dhl-yellow"
         >
           Limpar
         </button>
@@ -70,7 +70,7 @@ export function FiltrosPanel() {
           type="date"
           value={filtros.data}
           onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))}
-          className="w-full rounded-sm border border-dhl-red bg-white px-2 py-1 text-sm"
+          className="w-full rounded-xl border border-dhl-red bg-white px-2 py-1 text-sm"
         />
         {!!datas?.length && (
           <div className="mt-1 flex flex-wrap">

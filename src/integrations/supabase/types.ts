@@ -41,6 +41,48 @@ export type Database = {
         }
         Relationships: []
       }
+      gestores_base: {
+        Row: {
+          created_at: string
+          dia_ausente: string | null
+          gestor_abs: string | null
+          gestor_hc: string | null
+          gestor_lms: string | null
+          id: string
+          matricula: string | null
+          nome: string | null
+          updated_at: string
+          user_norm: string
+          usuario: string
+        }
+        Insert: {
+          created_at?: string
+          dia_ausente?: string | null
+          gestor_abs?: string | null
+          gestor_hc?: string | null
+          gestor_lms?: string | null
+          id?: string
+          matricula?: string | null
+          nome?: string | null
+          updated_at?: string
+          user_norm: string
+          usuario: string
+        }
+        Update: {
+          created_at?: string
+          dia_ausente?: string | null
+          gestor_abs?: string | null
+          gestor_hc?: string | null
+          gestor_lms?: string | null
+          id?: string
+          matricula?: string | null
+          nome?: string | null
+          updated_at?: string
+          user_norm?: string
+          usuario?: string
+        }
+        Relationships: []
+      }
       head_count: {
         Row: {
           cargo: string

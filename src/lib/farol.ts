@@ -2,7 +2,7 @@ export const ATIVIDADES = ["ISTART", "PAUSA", "LUNCH", "IEND"] as const;
 export type Atividade = (typeof ATIVIDADES)[number];
 
 export const REGIOES: Record<string, string[]> = {
-  "Nordeste/Centro-Oeste": ["SSA", "REC", "FOR", "GYN"],
+  NONECO: ["SSA", "REC", "FOR", "GYN"],
   Sul: ["POA", "JOI", "CWB"],
   Sudeste: ["VIX", "RIO", "BHZ"],
   "Sao Paulo": ["SPB", "SPG", "RAO", "LOU"],
@@ -160,4 +160,13 @@ export function porFilial(rows: ColabRow[], a: Atividade, comDados: Set<string>)
   return [...map.entries()]
     .map(([filial, v]) => ({ filial, pct: v.total ? v.ok / v.total : 0 }))
     .sort((x, y) => x.pct - y.pct);
+}
+
+/** Normaliza texto para busca: sem acentos, maiúsculo e sem espaços extras. */
+export function limparAcentos(v: string) {
+  return v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
 }

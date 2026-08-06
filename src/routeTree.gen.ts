@@ -11,7 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ColaboradoresRouteImport } from './routes/colaboradores'
+import { Route as FarolRouteImport } from './routes/farol'
+import { Route as PdpcRouteImport } from './routes/pdpc'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +24,49 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ColaboradoresRoute = ColaboradoresRouteImport.update({
-  id: '/colaboradores',
-  path: '/colaboradores',
+const FarolRoute = FarolRouteImport.update({
+  id: '/farol',
+  path: '/farol',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PdpcRoute = PdpcRouteImport.update({
+  id: '/pdpc',
+  path: '/pdpc',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/colaboradores': typeof ColaboradoresRoute
+  '/farol': typeof FarolRoute
+  '/pdpc': typeof PdpcRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/colaboradores': typeof ColaboradoresRoute
+  '/farol': typeof FarolRoute
+  '/pdpc': typeof PdpcRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/colaboradores': typeof ColaboradoresRoute
+  '/farol': typeof FarolRoute
+  '/pdpc': typeof PdpcRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/colaboradores'
+  fullPaths: '/' | '/admin' | '/farol' | '/pdpc'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/colaboradores'
-  id: '__root__' | '/' | '/admin' | '/colaboradores'
+  to: '/' | '/admin' | '/farol' | '/pdpc'
+  id: '__root__' | '/' | '/admin' | '/farol' | '/pdpc'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  ColaboradoresRoute: typeof ColaboradoresRoute
+  FarolRoute: typeof FarolRoute
+  PdpcRoute: typeof PdpcRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +85,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/colaboradores': {
-      id: '/colaboradores'
-      path: '/colaboradores'
-      fullPath: '/colaboradores'
-      preLoaderRoute: typeof ColaboradoresRouteImport
+    '/farol': {
+      id: '/farol'
+      path: '/farol'
+      fullPath: '/farol'
+      preLoaderRoute: typeof FarolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pdpc': {
+      id: '/pdpc'
+      path: '/pdpc'
+      fullPath: '/pdpc'
+      preLoaderRoute: typeof PdpcRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +105,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  ColaboradoresRoute: ColaboradoresRoute,
+  FarolRoute: FarolRoute,
+  PdpcRoute: PdpcRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

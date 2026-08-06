@@ -1,0 +1,147 @@
+import { useMemo, useState } from "react";
+import { ArrowUpDown, Search } from "lucide-react";
+import { ATIVIDADES, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
+import { useFarol } from "@/lib/farol-data";
+
+type Col = { key: string; label: string; get: (r: ColabRow) => string };
+
+const COLS: Col[] = [
+  { key: "filial", label: "Filial", get: (r) => r.filial },
+  { key: "matricula", label: "Registro", get: (r) => r.matricula },
+  { key: "user_lms", label: "User LMS", get: (r) => r.user_lms },
+  { key: "nome", label: "Nome", get: (r) => r.nome },
+  { key: "gestor", label: "Gestor", get: (r) => r.gestor },
+  { key: "cargo", label: "Cargo", get: (r) => r.cargo },
+  { key: "turno", label: "Turno", get: (r) => r.turno },
+];
+
+/** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
+export function TabelaColaboradores() {
+  const { rows, isLoading } = useFarol();
+  const [ordem, setOrdem] = useState<{ key: string; asc: boolean }>({ key: "filial", asc: true });
+  const [busca, setBusca] = useState("");
+
+  const ordenadas = useMemo(() => {
+    const termo = limparAcentos(busca);
+    const filtradas = termo
+      ? rows.filter((r) =>
+          limparAcentos(`${r.nome} ${r.user_lms} ${r.matricula} ${r.gestor}`).includes(termo),
+        )
+      : rows;
+    const col = COLS.find((c) => c.key === ordem.key);
+    const val = (r: ColabRow) => {
+      if (col) return col.get(r);
+      const [tipo, at] = ordem.key.split(":") as [string, (typeof ATIVIDADES)[number]];
+      if (tipo === "mark") return r.marcas[at].feito ? "1" : "0";
+      return String(r.marcas[at].tempo ?? -1).padStart(8, "0");
+    };
+    return [...filtradas].sort((a, b) => (val(a) > val(b) ? 1 : -1) * (ordem.asc ? 1 : -1));
+  }, [rows, ordem, busca]);
+
+  const sort = (key: string) => setOrdem((p) => ({ key, asc: p.key === key ? !p.asc : true }));
+
+  return (
+    <section className="animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden rounded-2xl border border-dhl-red/40 bg-dhl-cream shadow-sm duration-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-dhl-red px-3 py-2">
+        <h2 className="text-[11px] font-bold text-dhl-cream uppercase">
+          Colaboradores — {ordenadas.length}
+        </h2>
+        <label className="flex items-center gap-1 rounded-xl bg-white px-2 py-1">
+          <Search className="size-3.5 text-dhl-red" />
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar colaborador, gestor ou matrícula"
+            className="w-52 bg-transparent text-[11px] outline-none sm:w-72"
+          />
+        </label>
+      </div>
+      <div className="max-h-[70vh] overflow-auto bg-white">
+        <table className="w-full border-collapse text-[10px]">
+          <thead className="sticky top-0 z-10">
+            <tr className="bg-dhl-red text-dhl-cream">
+              {COLS.map((c) => (
+                <th
+                  key={c.key}
+                  onClick={() => sort(c.key)}
+                  className="cursor-pointer px-2 py-1.5 text-left font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                >
+                  <span className="inline-flex items-center gap-0.5">
+                    {c.label} <ArrowUpDown className="size-2.5 opacity-70" />
+                  </span>
+                </th>
+              ))}
+              {ATIVIDADES.map((a) => [
+                <th
+                  key={a}
+                  onClick={() => sort(`mark:${a}`)}
+                  className="cursor-pointer px-2 py-1.5 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                >
+                  {a}
+                </th>,
+                <th
+                  key={`${a}-t`}
+                  onClick={() => sort(`time:${a}`)}
+                  className="cursor-pointer px-2 py-1.5 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                >
+                  Tempo {a}
+                </th>,
+              ])}
+              <th className="px-2 py-1.5 font-bold uppercase">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ordenadas.map((r) => (
+              <tr
+                key={r.user_lms}
+                className={`transition-colors ${
+                  r.presente ? "hover:bg-dhl-yellow/40" : "bg-dhl-blue-soft font-semibold"
+                }`}
+              >
+                {COLS.map((c) => (
+                  <td
+                    key={c.key}
+                    className="border-b border-neutral-200 px-2 py-1 whitespace-nowrap"
+                  >
+                    {c.get(r)}
+                  </td>
+                ))}
+                {ATIVIDADES.map((a) => [
+                  <td key={a} className="border-b border-neutral-200 px-1 py-1 text-center">
+                    <span
+                      className={`inline-flex min-w-6 justify-center rounded-md px-1.5 py-0.5 font-bold text-white ${
+                        !r.presente
+                          ? "bg-dhl-blue"
+                          : r.marcas[a].feito
+                            ? "bg-dhl-green"
+                            : "bg-dhl-red"
+                      }`}
+                    >
+                      {r.presente ? (r.marcas[a].feito ? 1 : 0) : "–"}
+                    </span>
+                  </td>,
+                  <td
+                    key={`${a}-t`}
+                    className="border-b border-neutral-200 px-2 py-1 text-center whitespace-nowrap"
+                  >
+                    {fmtTempo(r.marcas[a].tempo)}
+                  </td>,
+                ])}
+                <td className="border-b border-neutral-200 px-2 py-1 whitespace-nowrap">
+                  {r.motivo ?? ""}
+                </td>
+              </tr>
+            ))}
+            {!ordenadas.length && !isLoading && (
+              <tr>
+                <td colSpan={16} className="p-4 text-center font-bold text-dhl-red">
+                  Nenhum colaborador para os filtros selecionados
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
