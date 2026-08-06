@@ -16,7 +16,7 @@ export function Donut({
   return (
     <div className="flex h-full w-full items-center justify-center gap-3">
       <div className="relative">
-        <svg viewBox="0 0 120 120" className="h-40 w-40 -rotate-90">
+        <svg viewBox="0 0 120 120" className="h-40 w-40 -rotate-90 transition-transform duration-500 hover:scale-105">
           <circle
             cx="60"
             cy="60"
