@@ -1,24 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { trabalhaNoDia } from "./escala";
 import {
+  FILTROS_PADRAO,
   aplicaFiltros,
   buildRows,
   filiaisComDados,
-  type AbsEntry,
+  type Ausencia,
   type Filtros,
   type HeadCount,
-  type LmsEntry,
+  type Lancamento,
+  type UserMaint,
 } from "./farol";
 
-async function fetchAll<T>(table: string, cols: string, data?: string) {
+async function fetchAll<T>(table: string, cols: string, filtro?: { campo: string; valor: string }) {
   const out: T[] = [];
   const size = 1000;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   for (let from = 0; ; from += size) {
     let q = client.from(table).select(cols).range(from, from + size - 1);
-    if (data) q = q.eq("data", data);
+    if (filtro) q = q.eq(filtro.campo, filtro.valor);
     const { data: rows, error } = await q;
     if (error) throw error;
     out.push(...((rows ?? []) as unknown as T[]));
@@ -27,18 +30,18 @@ async function fetchAll<T>(table: string, cols: string, data?: string) {
   return out;
 }
 
-
 export function useDatasDisponiveis() {
   return useQuery({
     queryKey: ["datas"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lms_entries")
-        .select("data")
-        .order("data", { ascending: false })
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any)
+        .from("report_summary")
+        .select("dia")
+        .order("dia", { ascending: false })
         .limit(5000);
       if (error) throw error;
-      return [...new Set((data ?? []).map((d) => d.data as string))];
+      return [...new Set(((data ?? []) as { dia: string }[]).map((d) => d.dia))];
     },
   });
 }
@@ -47,12 +50,23 @@ export function useFarolData(dataSel: string) {
   return useQuery({
     queryKey: ["farol", dataSel],
     queryFn: async () => {
-      const [hc, lms, abs] = await Promise.all([
-        fetchAll<HeadCount>("head_count", "matricula,user_lms,nome,gestor,cargo,filial,regiao,turno,status"),
-        fetchAll<LmsEntry>("lms_entries", "data,user_lms,atividade,total_seg,jnpdbrk_seg", dataSel),
-        fetchAll<AbsEntry>("abs_plus", "data,user_lms,presente,motivo", dataSel),
+      const [hc, users, lanc, aus] = await Promise.all([
+        fetchAll<HeadCount>(
+          "abs_head_count",
+          "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
+        ),
+        fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,gestor,status"),
+        fetchAll<Lancamento>(
+          "report_summary",
+          "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
+          { campo: "dia", valor: dataSel },
+        ),
+        fetchAll<Ausencia>("abs_ausencia", "dia,registro,nome_norm,motivo", {
+          campo: "dia",
+          valor: dataSel,
+        }),
       ]);
-      return buildRows(hc, lms, abs);
+      return buildRows(hc, users, lanc, aus, dataSel, trabalhaNoDia);
     },
     enabled: !!dataSel,
   });
@@ -72,13 +86,7 @@ function hoje() {
 }
 
 export function FiltrosProvider({ children }: { children: ReactNode }) {
-  const [filtros, setFiltros] = useState<Filtros>({
-    data: hoje(),
-    regiao: null,
-    filiais: [],
-    turno: null,
-    gestor: null,
-  });
+  const [filtros, setFiltros] = useState<Filtros>(() => FILTROS_PADRAO(hoje()));
 
   const value = useMemo<Ctx>(
     () => ({
@@ -89,8 +97,7 @@ export function FiltrosProvider({ children }: { children: ReactNode }) {
           ...p,
           filiais: p.filiais.includes(f) ? p.filiais.filter((x) => x !== f) : [...p.filiais, f],
         })),
-      limpar: () =>
-        setFiltros((p) => ({ data: p.data, regiao: null, filiais: [], turno: null, gestor: null })),
+      limpar: () => setFiltros((p) => FILTROS_PADRAO(p.data)),
     }),
     [filtros],
   );
@@ -105,9 +112,19 @@ export function useFiltros() {
 }
 
 export function useFarol() {
-  const { filtros } = useFiltros();
+  const { filtros, setFiltros } = useFiltros();
+  const { data: datas } = useDatasDisponiveis();
+  const ajustado = useRef(false);
+
+  // Na primeira carga, posiciona na data mais recente com lançamentos.
+  useEffect(() => {
+    if (ajustado.current || !datas?.length) return;
+    ajustado.current = true;
+    if (!datas.includes(filtros.data)) setFiltros((p) => ({ ...p, data: datas[0] as string }));
+  }, [datas, filtros.data, setFiltros]);
+
   const query = useFarolData(filtros.data);
-  const todas = query.data ?? [];
+  const todas = useMemo(() => query.data ?? [], [query.data]);
   const rows = useMemo(() => aplicaFiltros(todas, filtros), [todas, filtros]);
   const comDados = useMemo(() => filiaisComDados(rows), [rows]);
   return { ...query, todas, rows, comDados };
