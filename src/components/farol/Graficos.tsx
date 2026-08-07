@@ -1,4 +1,4 @@
-import { fmtPct } from "@/lib/farol";
+import { fmtPct, type LinhaTurno } from "@/lib/farol";
 
 /** Barra empilhada realizado x pendente por filial, com hover/click animados. */
 export function BarrasRealizadoPendente({
@@ -126,6 +126,50 @@ export function Indicadores({
             {i.valor}
           </div>
         </button>
+      ))}
+    </div>
+  );
+}
+
+/** Aderência média por turno — barras horizontais com detalhamento no hover. */
+export function AderenciaTurno({ dados }: { dados: LinhaTurno[] }) {
+  if (!dados.length)
+    return (
+      <p className="py-6 text-center text-[11px] font-semibold text-neutral-600">
+        Sem dados de turno para os filtros selecionados
+      </p>
+    );
+
+  const max = Math.max(...dados.map((d) => d.pct), 0.01);
+
+  return (
+    <div className="flex flex-col gap-2">
+      {dados.map((d, i) => (
+        <div
+          key={d.turno}
+          title={`${d.turno} · ${d.pessoas} colaborador(es) · ${fmtPct(d.pct)} · ${d.realizado} realizados · ${d.pendente} pendências`}
+          className="group animate-in fade-in-0 slide-in-from-left-4 grid grid-cols-[7rem_1fr_auto] items-center gap-2 duration-500"
+          style={{ animationDelay: `${i * 60}ms` }}
+        >
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-bold text-neutral-800">{d.turno}</p>
+            <p className="text-[10px] text-neutral-500">{d.pessoas} colab.</p>
+          </div>
+          <div className="h-6 overflow-hidden rounded-full bg-dhl-cream ring-1 ring-dhl-red/20">
+            <div
+              className="flex h-full items-center justify-end rounded-full bg-dhl-red pr-2 text-[10px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110"
+              style={{ width: `${Math.max((d.pct / max) * 100, 6)}%` }}
+            >
+              {d.pct > 0.12 ? fmtPct(d.pct) : ""}
+            </div>
+          </div>
+          <div className="w-24 text-right">
+            <span className="text-xs font-extrabold text-dhl-red">{fmtPct(d.pct)}</span>
+            <p className="text-[10px] text-neutral-500">
+              {d.realizado} ok · {d.pendente} pend.
+            </p>
+          </div>
+        </div>
       ))}
     </div>
   );
