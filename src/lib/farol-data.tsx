@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { trabalhaNoDia } from "./escala";
 import {
@@ -112,7 +112,17 @@ export function useFiltros() {
 }
 
 export function useFarol() {
-  const { filtros } = useFiltros();
+  const { filtros, setFiltros } = useFiltros();
+  const { data: datas } = useDatasDisponiveis();
+  const ajustado = useRef(false);
+
+  // Na primeira carga, posiciona na data mais recente com lançamentos.
+  useEffect(() => {
+    if (ajustado.current || !datas?.length) return;
+    ajustado.current = true;
+    if (!datas.includes(filtros.data)) setFiltros((p) => ({ ...p, data: datas[0] as string }));
+  }, [datas, filtros.data, setFiltros]);
+
   const query = useFarolData(filtros.data);
   const todas = useMemo(() => query.data ?? [], [query.data]);
   const rows = useMemo(() => aplicaFiltros(todas, filtros), [todas, filtros]);
