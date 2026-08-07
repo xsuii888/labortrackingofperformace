@@ -51,7 +51,8 @@ export function Layout({
   const path = useRouterState({ select: (s) => s.location.pathname });
   const abas = [
     { to: "/farol", label: "Farol" },
-    { to: "/admin", label: "Importar" },
+    { to: "/pdpc", label: "PD/PC" },
+    { to: "/adm", label: "ADM" },
   ];
 
   return (
@@ -93,7 +94,7 @@ export function Layout({
             <SheetTrigger className="flex w-14 shrink-0 items-center justify-center rounded-2xl border border-dhl-red/30 bg-dhl-cream text-dhl-red shadow-sm transition-all hover:scale-[1.03] hover:bg-dhl-yellow">
               <Filter className="size-5" />
             </SheetTrigger>
-            <SheetContent className="w-[320px] overflow-y-auto bg-dhl-cream p-0 sm:w-[360px]">
+            <SheetContent className="flex w-[320px] flex-col bg-dhl-cream p-0 sm:w-[360px] [&>button:first-of-type]:hidden">
               <FiltrosPanel />
             </SheetContent>
           </Sheet>
