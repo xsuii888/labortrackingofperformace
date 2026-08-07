@@ -1,28 +1,30 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Gauge, LineChart } from "lucide-react";
+import { Gauge, LineChart, Settings } from "lucide-react";
 import { LogoDHL } from "@/components/farol/Layout";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hub Operacional DHL | Farol e PD/PC" },
+      { title: "Hub Operacional DHL | Farol, PD/PC e ADM" },
       {
         name: "description",
         content:
-          "Escolha entre o módulo Farol de Lançamentos e o módulo PD/PC da operação DHL em um hub único e rápido.",
+          "Escolha entre os módulos Farol de Lançamentos, PD/PC e ADM da operação DHL em um hub único e rápido.",
       },
-      { property: "og:title", content: "Hub Operacional DHL | Farol e PD/PC" },
+      { property: "og:title", content: "Hub Operacional DHL | Farol, PD/PC e ADM" },
       {
         property: "og:description",
-        content: "Portal de acesso aos módulos Farol de Lançamentos e PD/PC da operação DHL.",
+        content: "Portal de acesso aos módulos Farol de Lançamentos, PD/PC e ADM da operação DHL.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Hub,
 });
 
 type CardHub = {
-  to: "/farol" | "/pdpc";
+  to: "/farol" | "/pdpc" | "/adm";
   titulo: string;
   descricao: string;
   Icone: typeof Gauge;
@@ -47,6 +49,14 @@ const CARDS: CardHub[] = [
     alinhamento: "md:ml-auto md:translate-x-2 animate-in slide-in-from-right-8",
     atraso: "delay-150",
   },
+  {
+    to: "/adm",
+    titulo: "ADM",
+    descricao: "Importação e manutenção de todas as bases do sistema.",
+    Icone: Settings,
+    alinhamento: "md:mr-auto md:-translate-x-2 animate-in slide-in-from-left-8",
+    atraso: "delay-300",
+  },
 ];
 
 function Hub() {
@@ -61,16 +71,16 @@ function Hub() {
         </p>
       </header>
 
-      <div className="flex w-full max-w-4xl flex-col gap-6">
+      <div className="flex w-full max-w-4xl flex-col gap-5">
         {CARDS.map(({ to, titulo, descricao, Icone, alinhamento, atraso }) => (
           <button
             key={to}
             onClick={() => navigate({ to })}
-            className={`group w-full rounded-[2rem] border border-white/60 bg-dhl-cream/70 p-7 text-left shadow-lg ring-1 ring-dhl-red/10 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.99] md:w-[85%] ${alinhamento} ${atraso} fade-in-0`}
+            className={`group w-full rounded-[2rem] border border-white/60 bg-dhl-cream/70 p-6 text-left shadow-lg ring-1 ring-dhl-red/10 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.99] md:w-[85%] ${alinhamento} ${atraso} fade-in-0`}
           >
             <div className="flex items-center gap-5">
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-dhl-red text-dhl-cream shadow-md transition-transform duration-500 group-hover:scale-110 sm:size-20">
-                <Icone className="size-9 sm:size-11" />
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-dhl-red text-dhl-cream shadow-md transition-transform duration-500 group-hover:scale-110 sm:size-18">
+                <Icone className="size-8 sm:size-10" />
               </span>
               <span>
                 <span className="block text-2xl font-black tracking-tight text-dhl-red sm:text-4xl">

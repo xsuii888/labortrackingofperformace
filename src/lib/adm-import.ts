@@ -1,0 +1,294 @@
+/**
+ * Importações do módulo ADM — quatro bases oficiais do sistema.
+ * Todas as leituras são posicionais (coluna A = índice 0) e independem do
+ * programa que gerou a planilha.
+ */
+import { supabase } from "@/integrations/supabase/client";
+import { chaveNome, col, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
+import { colunasAusentes } from "@/lib/planilha";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const client = supabase as any;
+
+export type BaseAdm = "user_maintenance" | "report_summary" | "abs_head_count" | "abs_ausencia";
+
+export type DefinicaoBase = {
+  id: BaseAdm;
+  titulo: string;
+  descricao: string;
+  colunas: { letra: string; rotulo: string }[];
+  obrigatorias: string[];
+};
+
+export const BASES: DefinicaoBase[] = [
+  {
+    id: "user_maintenance",
+    titulo: "User Maintenance",
+    descricao: "Cadastro de usuários, gestor direto e status.",
+    colunas: [
+      { letra: "A", rotulo: "User" },
+      { letra: "B", rotulo: "Gestor Direto" },
+      { letra: "E", rotulo: "Status" },
+    ],
+    obrigatorias: ["A"],
+  },
+  {
+    id: "report_summary",
+    titulo: "Report Summary",
+    descricao: "Lançamentos diários — base de todos os cálculos de aderência.",
+    colunas: [
+      { letra: "A", rotulo: "Dia do lançamento" },
+      { letra: "B", rotulo: "User" },
+      { letra: "C", rotulo: "Lançamento" },
+      { letra: "M", rotulo: "Tempo sem Lunch" },
+      { letra: "N", rotulo: "Tempo com Lunch" },
+    ],
+    obrigatorias: ["A", "B", "C"],
+  },
+  {
+    id: "abs_head_count",
+    titulo: "ABS Head Count",
+    descricao: "Cadastro de colaboradores, turno e escala de trabalho.",
+    colunas: [
+      { letra: "A", rotulo: "Registro" },
+      { letra: "B", rotulo: "Nome" },
+      { letra: "E", rotulo: "Gestor Direto" },
+      { letra: "F", rotulo: "Filial" },
+      { letra: "G", rotulo: "Cargo" },
+      { letra: "I", rotulo: "Turno" },
+      { letra: "P", rotulo: "Escala" },
+    ],
+    obrigatorias: ["A", "B"],
+  },
+  {
+    id: "abs_ausencia",
+    titulo: "ABS Ausência",
+    descricao: "Ausências do período — cruzadas com Head Count e Report Summary.",
+    colunas: [
+      { letra: "B", rotulo: "Registro" },
+      { letra: "C", rotulo: "Nome" },
+      { letra: "D", rotulo: "Cargo" },
+      { letra: "F", rotulo: "Gestor Direto" },
+      { letra: "G", rotulo: "Motivo da Ausência" },
+      { letra: "H", rotulo: "Turno" },
+      { letra: "I", rotulo: "Filial" },
+      { letra: "K", rotulo: "Dia da Ausência" },
+    ],
+    obrigatorias: ["K"],
+  },
+];
+
+export type Opcoes = {
+  /** Substitui os dados existentes da base/período em vez de somar ao histórico. */
+  substituir: boolean;
+  onProgresso?: (pct: number) => void;
+};
+
+const LOTE = 500;
+
+async function gravar(
+  tabela: string,
+  linhas: object[],
+  onConflict: string | null,
+  onProgresso?: (p: number) => void,
+) {
+  for (let i = 0; i < linhas.length; i += LOTE) {
+    const parte = linhas.slice(i, i + LOTE);
+    const q = client.from(tabela);
+    const { error } = onConflict ? await q.upsert(parte, { onConflict }) : await q.insert(parte);
+    if (error) throw new Error(error.message);
+    onProgresso?.(Math.min(100, Math.round(((i + parte.length) / linhas.length) * 100)));
+  }
+}
+
+function valida(linhas: LinhaBruta[], def: DefinicaoBase) {
+  const obrig = def.colunas.filter((c) => def.obrigatorias.includes(c.letra));
+  const faltando = colunasAusentes(linhas, obrig);
+  if (faltando.length)
+    throw new Error(`Colunas obrigatórias ausentes ou vazias: ${faltando.join(", ")}`);
+}
+
+export type Resultado = { linhas: number; mensagem: string };
+
+/** User Maintenance — A: User, B: Gestor Direto, E: Status. */
+async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
+  const mapa = new Map<string, object>();
+  for (const l of linhas) {
+    const usuario = col(l, "A").toUpperCase();
+    if (!usuario) continue;
+    mapa.set(usuario, {
+      usuario,
+      user_norm: usuario,
+      gestor: col(l, "B"),
+      status: col(l, "E") || "Ativo",
+    });
+  }
+  const regs = [...mapa.values()];
+  if (!regs.length) throw new Error("Nenhum usuário válido encontrado na planilha");
+  if (o.substituir) await client.from("user_maintenance").delete().neq("usuario", "");
+  await gravar("user_maintenance", regs, "usuario", o.onProgresso);
+  return { linhas: regs.length, mensagem: `${regs.length} usuários importados` };
+}
+
+/** Report Summary — A: dia, B: user, C: lançamento, M/N: tempos. */
+async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
+  const regs = linhas
+    .map((l) => {
+      const usuario = col(l, "B").toUpperCase();
+      return {
+        dia: paraData(col(l, "A")),
+        usuario,
+        user_norm: usuario,
+        lancamento: col(l, "C").toUpperCase(),
+        tempo_sem_lunch_seg: paraSeg(col(l, "M")),
+        tempo_com_lunch_seg: paraSeg(col(l, "N")),
+      };
+    })
+    .filter((r) => r.dia && r.usuario && r.lancamento);
+  if (!regs.length)
+    throw new Error("Nenhum lançamento válido — confira as colunas A (dia), B (user) e C (lançamento)");
+
+  const dias = [...new Set(regs.map((r) => r.dia))];
+  if (o.substituir) await client.from("report_summary").delete().in("dia", dias);
+  await gravar("report_summary", regs, null, o.onProgresso);
+  return {
+    linhas: regs.length,
+    mensagem: `${regs.length} lançamentos importados (${dias.length} dia(s))`,
+  };
+}
+
+/** ABS Head Count — A: registro, B: nome, E: gestor, F: filial, G: cargo, I: turno, P: escala. */
+async function impAbsHeadCount(
+  cabecalho: string[],
+  linhas: LinhaBruta[],
+  o: Opcoes,
+): Promise<Resultado> {
+  const iUser = cabecalho.findIndex((h) => /\bUSER\b|USUARIO|LOGIN/.test(limpaTexto(h)));
+  const mapa = new Map<string, object>();
+  for (const l of linhas) {
+    const registro = col(l, "A");
+    const nome = col(l, "B");
+    if (!registro && !nome) continue;
+    const usuario = (iUser >= 0 ? (l[iUser] ?? "") : "").toUpperCase().trim();
+    mapa.set(registro || nome, {
+      registro: registro || nome,
+      nome,
+      nome_norm: chaveNome(nome),
+      gestor: col(l, "E"),
+      filial: col(l, "F").toUpperCase(),
+      cargo: col(l, "G"),
+      turno: col(l, "I") || "Sem turno",
+      escala: col(l, "P"),
+      usuario,
+      user_norm: usuario,
+    });
+  }
+  const regs = [...mapa.values()];
+  if (!regs.length) throw new Error("Nenhum colaborador válido encontrado na planilha");
+  if (o.substituir) await client.from("abs_head_count").delete().neq("registro", "");
+  await gravar("abs_head_count", regs, "registro", o.onProgresso);
+  await vincularUsuarios();
+  return { linhas: regs.length, mensagem: `${regs.length} colaboradores importados` };
+}
+
+/** ABS Ausência — B: registro, C: nome, D: cargo, F: gestor, G: motivo, H: turno, I: filial, K: dia. */
+async function impAbsAusencia(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
+  const regs = linhas
+    .map((l) => ({
+      registro: col(l, "B"),
+      nome: col(l, "C"),
+      nome_norm: chaveNome(col(l, "C")),
+      cargo: col(l, "D"),
+      gestor: col(l, "F"),
+      motivo: col(l, "G") || "Ausência",
+      turno: col(l, "H"),
+      filial: col(l, "I").toUpperCase(),
+      dia: paraData(col(l, "K")),
+    }))
+    .filter((r) => r.dia && (r.registro || r.nome));
+  if (!regs.length)
+    throw new Error("Nenhuma ausência válida — confira a coluna K (dia da ausência)");
+
+  const dias = [...new Set(regs.map((r) => r.dia))];
+  if (o.substituir) await client.from("abs_ausencia").delete().in("dia", dias);
+  await gravar("abs_ausencia", regs, null, o.onProgresso);
+  return { linhas: regs.length, mensagem: `${regs.length} ausências importadas` };
+}
+
+/**
+ * Liga o "User" do Report Summary ao colaborador do Head Count quando a
+ * planilha de cadastro não traz o usuário: usa o registro ou o nome normalizado.
+ */
+async function vincularUsuarios() {
+  const { data: users } = await client.from("user_maintenance").select("usuario,user_norm");
+  const { data: hc } = await client.from("abs_head_count").select("registro,nome_norm,usuario");
+  if (!users?.length || !hc?.length) return;
+  const porChave = new Map<string, string>();
+  for (const u of users as { usuario: string }[]) porChave.set(chaveNome(u.usuario), u.usuario);
+
+  const updates = (hc as { registro: string; nome_norm: string; usuario: string }[])
+    .filter((h) => !h.usuario)
+    .map((h) => {
+      const achado =
+        porChave.get(chaveNome(h.registro)) ?? porChave.get(h.nome_norm) ?? null;
+      return achado ? { registro: h.registro, usuario: achado, user_norm: achado } : null;
+    })
+    .filter((x): x is { registro: string; usuario: string; user_norm: string } => !!x);
+
+  if (updates.length) await gravar("abs_head_count", updates, "registro");
+}
+
+export async function importarBase(
+  base: BaseAdm,
+  cabecalho: string[],
+  linhas: LinhaBruta[],
+  opcoes: Opcoes,
+): Promise<Resultado> {
+  const def = BASES.find((b) => b.id === base);
+  if (!def) throw new Error("Base desconhecida");
+  if (!linhas.length) throw new Error("A planilha selecionada está vazia");
+  valida(linhas, def);
+
+  if (base === "user_maintenance") return impUserMaintenance(linhas, opcoes);
+  if (base === "report_summary") return impReportSummary(linhas, opcoes);
+  if (base === "abs_head_count") return impAbsHeadCount(cabecalho, linhas, opcoes);
+  return impAbsAusencia(linhas, opcoes);
+}
+
+export type Importacao = {
+  id: string;
+  base: string;
+  arquivo: string;
+  arquivo_hash: string;
+  aba: string;
+  linhas: number;
+  status: string;
+  mensagem: string;
+  created_at: string;
+};
+
+export async function registrarImportacao(reg: Omit<Importacao, "id" | "created_at">) {
+  await client.from("importacoes_adm").insert(reg);
+}
+
+export async function ultimasImportacoes(): Promise<Importacao[]> {
+  const { data, error } = await client
+    .from("importacoes_adm")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Importacao[];
+}
+
+/** Verifica se o mesmo arquivo já foi importado com sucesso nesta base. */
+export async function jaImportado(base: BaseAdm, hash: string) {
+  const { data } = await client
+    .from("importacoes_adm")
+    .select("id,arquivo,created_at")
+    .eq("base", base)
+    .eq("arquivo_hash", hash)
+    .eq("status", "sucesso")
+    .limit(1);
+  return (data ?? [])[0] as { arquivo: string; created_at: string } | undefined;
+}

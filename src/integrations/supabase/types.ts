@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      abs_ausencia: {
+        Row: {
+          cargo: string
+          created_at: string
+          dia: string
+          filial: string
+          gestor: string
+          id: string
+          motivo: string
+          nome: string
+          nome_norm: string
+          registro: string
+          turno: string
+        }
+        Insert: {
+          cargo?: string
+          created_at?: string
+          dia: string
+          filial?: string
+          gestor?: string
+          id?: string
+          motivo?: string
+          nome?: string
+          nome_norm?: string
+          registro?: string
+          turno?: string
+        }
+        Update: {
+          cargo?: string
+          created_at?: string
+          dia?: string
+          filial?: string
+          gestor?: string
+          id?: string
+          motivo?: string
+          nome?: string
+          nome_norm?: string
+          registro?: string
+          turno?: string
+        }
+        Relationships: []
+      }
+      abs_head_count: {
+        Row: {
+          cargo: string
+          created_at: string
+          escala: string
+          filial: string
+          gestor: string
+          id: string
+          nome: string
+          nome_norm: string
+          registro: string
+          turno: string
+          updated_at: string
+          user_norm: string
+          usuario: string
+        }
+        Insert: {
+          cargo?: string
+          created_at?: string
+          escala?: string
+          filial?: string
+          gestor?: string
+          id?: string
+          nome?: string
+          nome_norm?: string
+          registro: string
+          turno?: string
+          updated_at?: string
+          user_norm?: string
+          usuario?: string
+        }
+        Update: {
+          cargo?: string
+          created_at?: string
+          escala?: string
+          filial?: string
+          gestor?: string
+          id?: string
+          nome?: string
+          nome_norm?: string
+          registro?: string
+          turno?: string
+          updated_at?: string
+          user_norm?: string
+          usuario?: string
+        }
+        Relationships: []
+      }
       abs_plus: {
         Row: {
           created_at: string
@@ -152,6 +242,42 @@ export type Database = {
         }
         Relationships: []
       }
+      importacoes_adm: {
+        Row: {
+          aba: string
+          arquivo: string
+          arquivo_hash: string
+          base: string
+          created_at: string
+          id: string
+          linhas: number
+          mensagem: string
+          status: string
+        }
+        Insert: {
+          aba?: string
+          arquivo?: string
+          arquivo_hash?: string
+          base: string
+          created_at?: string
+          id?: string
+          linhas?: number
+          mensagem?: string
+          status?: string
+        }
+        Update: {
+          aba?: string
+          arquivo?: string
+          arquivo_hash?: string
+          base?: string
+          created_at?: string
+          id?: string
+          linhas?: number
+          mensagem?: string
+          status?: string
+        }
+        Relationships: []
+      }
       lms_entries: {
         Row: {
           atividade: string
@@ -179,6 +305,69 @@ export type Database = {
           jnpdbrk_seg?: number | null
           total_seg?: number | null
           user_lms?: string
+        }
+        Relationships: []
+      }
+      report_summary: {
+        Row: {
+          created_at: string
+          dia: string
+          id: string
+          lancamento: string
+          tempo_com_lunch_seg: number | null
+          tempo_sem_lunch_seg: number | null
+          user_norm: string
+          usuario: string
+        }
+        Insert: {
+          created_at?: string
+          dia: string
+          id?: string
+          lancamento: string
+          tempo_com_lunch_seg?: number | null
+          tempo_sem_lunch_seg?: number | null
+          user_norm: string
+          usuario: string
+        }
+        Update: {
+          created_at?: string
+          dia?: string
+          id?: string
+          lancamento?: string
+          tempo_com_lunch_seg?: number | null
+          tempo_sem_lunch_seg?: number | null
+          user_norm?: string
+          usuario?: string
+        }
+        Relationships: []
+      }
+      user_maintenance: {
+        Row: {
+          created_at: string
+          gestor: string
+          id: string
+          status: string
+          updated_at: string
+          user_norm: string
+          usuario: string
+        }
+        Insert: {
+          created_at?: string
+          gestor?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_norm: string
+          usuario: string
+        }
+        Update: {
+          created_at?: string
+          gestor?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_norm?: string
+          usuario?: string
         }
         Relationships: []
       }

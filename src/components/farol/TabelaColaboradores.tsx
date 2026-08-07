@@ -1,18 +1,20 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Search } from "lucide-react";
 import { ATIVIDADES, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
+import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
 
 type Col = { key: string; label: string; get: (r: ColabRow) => string };
 
 const COLS: Col[] = [
   { key: "filial", label: "Filial", get: (r) => r.filial },
-  { key: "matricula", label: "Registro", get: (r) => r.matricula },
-  { key: "user_lms", label: "User LMS", get: (r) => r.user_lms },
+  { key: "registro", label: "Registro", get: (r) => r.registro },
+  { key: "usuario", label: "User", get: (r) => r.usuario },
   { key: "nome", label: "Nome", get: (r) => r.nome },
   { key: "gestor", label: "Gestor", get: (r) => r.gestor },
   { key: "cargo", label: "Cargo", get: (r) => r.cargo },
   { key: "turno", label: "Turno", get: (r) => r.turno },
+  { key: "escala", label: "Escala", get: (r) => rotuloEscala(r.escala) },
 ];
 
 /** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
@@ -25,7 +27,7 @@ export function TabelaColaboradores() {
     const termo = limparAcentos(busca);
     const filtradas = termo
       ? rows.filter((r) =>
-          limparAcentos(`${r.nome} ${r.user_lms} ${r.matricula} ${r.gestor}`).includes(termo),
+          limparAcentos(`${r.nome} ${r.usuario} ${r.registro} ${r.gestor}`).includes(termo),
         )
       : rows;
     const col = COLS.find((c) => c.key === ordem.key);
@@ -93,9 +95,13 @@ export function TabelaColaboradores() {
           <tbody>
             {ordenadas.map((r) => (
               <tr
-                key={r.user_lms}
+                key={r.registro}
                 className={`transition-colors ${
-                  r.presente ? "hover:bg-dhl-yellow/40" : "bg-dhl-blue-soft font-semibold"
+                  r.ausente
+                    ? "bg-dhl-blue-soft font-semibold"
+                    : !r.escalado
+                      ? "bg-neutral-100 text-neutral-500"
+                      : "hover:bg-dhl-yellow/40"
                 }`}
               >
                 {COLS.map((c) => (
@@ -110,14 +116,16 @@ export function TabelaColaboradores() {
                   <td key={a} className="border-b border-neutral-200 px-1 py-1 text-center">
                     <span
                       className={`inline-flex min-w-6 justify-center rounded-md px-1.5 py-0.5 font-bold text-white ${
-                        !r.presente
+                        r.ausente
                           ? "bg-dhl-blue"
-                          : r.marcas[a].feito
-                            ? "bg-dhl-green"
-                            : "bg-dhl-red"
+                          : !r.escalado
+                            ? "bg-neutral-400"
+                            : r.marcas[a].feito
+                              ? "bg-dhl-green"
+                              : "bg-dhl-red"
                       }`}
                     >
-                      {r.presente ? (r.marcas[a].feito ? 1 : 0) : "–"}
+                      {r.considerado ? (r.marcas[a].feito ? 1 : 0) : "–"}
                     </span>
                   </td>,
                   <td
@@ -128,13 +136,13 @@ export function TabelaColaboradores() {
                   </td>,
                 ])}
                 <td className="border-b border-neutral-200 px-2 py-1 whitespace-nowrap">
-                  {r.motivo ?? ""}
+                  {r.motivo ?? (!r.escalado ? "Fora de escala" : "")}
                 </td>
               </tr>
             ))}
             {!ordenadas.length && !isLoading && (
               <tr>
-                <td colSpan={16} className="p-4 text-center font-bold text-dhl-red">
+                <td colSpan={18} className="p-4 text-center font-bold text-dhl-red">
                   Nenhum colaborador para os filtros selecionados
                 </td>
               </tr>
