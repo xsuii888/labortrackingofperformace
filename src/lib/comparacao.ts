@@ -21,6 +21,8 @@ export type LinhaComparacao = {
   gestorHc: string;
   usuarioUm: string | null;
   gestorUm: string;
+  /** Usuário (login) do gestor do colaborador, quando encontrado. */
+  usuarioGestor: string;
   statusUm: string;
   lancamentos: number;
   marcas: Record<Atividade, number>;
@@ -32,6 +34,13 @@ export type DadosComparacao = { dias: string[]; linhas: LinhaComparacao[] };
 
 const vazio = (): Record<Atividade, number> => ({ ISTART: 0, PAUSA: 0, LUNCH: 0, IEND: 0 });
 
+const norm = (v: string | null | undefined) =>
+  (v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toUpperCase();
+
 export async function carregarComparacao(dia: string | null): Promise<DadosComparacao> {
   const q = client
     .from("report_summary")
@@ -41,7 +50,7 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
 
   const [{ data: hc }, { data: um }, { data: rs }] = await Promise.all([
     client.from("abs_head_count").select("registro,nome,gestor,filial,cargo,turno").limit(20000),
-    client.from("user_maintenance").select("usuario,gestor,status").limit(20000),
+    client.from("user_maintenance").select("usuario,registro,nome,gestor,status").limit(20000),
     dia ? q.eq("dia", dia) : q,
   ]);
 
@@ -50,20 +59,36 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
 
   const dias = [...new Set(lanc.map((l) => l.dia))].sort().reverse();
 
-  const users = new Map<string, { gestor: string; status: string }>();
-  for (const u of (um ?? []) as { usuario: string; gestor: string; status: string }[]) {
-    users.set((u.usuario ?? "").trim().toUpperCase(), { gestor: u.gestor, status: u.status });
+  type Um = {
+    usuario: string;
+    registro: string;
+    nome: string;
+    gestor: string;
+    status: string;
+  };
+  const usersUm = (um ?? []) as Um[];
+
+  /** Registro (ABS Head Count) → linha do User Maintenance. */
+  const porRegistro = new Map<string, Um>();
+  /** Nome do gestor → usuário dele no User Maintenance. */
+  const porNome = new Map<string, string>();
+  for (const u of usersUm) {
+    const reg = norm(u.registro);
+    if (reg) porRegistro.set(reg, u);
+    const n = norm(u.nome);
+    if (n) porNome.set(n, u.usuario);
   }
 
   const porUsuario = new Map<string, Rs[]>();
   for (const l of lanc) {
-    const k = (l.usuario ?? "").trim().toUpperCase();
+    const k = norm(l.usuario);
     if (!k) continue;
     const lista = porUsuario.get(k);
     if (lista) lista.push(l);
     else porUsuario.set(k, [l]);
   }
 
+  /** Nome do gestor vindo do Head Count → registro dele, para achar o usuário. */
   type Hc = {
     registro: string;
     nome: string;
@@ -72,11 +97,27 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     cargo: string;
     turno: string;
   };
+  const listaHc = (hc ?? []) as Hc[];
+  const registroPorNomeHc = new Map<string, string>();
+  for (const h of listaHc) {
+    const n = norm(h.nome);
+    if (n) registroPorNomeHc.set(n, norm(h.registro));
+  }
 
-  const linhas = ((hc ?? []) as Hc[]).map((h) => {
-    const chave = (h.registro ?? "").trim().toUpperCase();
-    const u = users.get(chave);
-    const registros = porUsuario.get(chave) ?? [];
+  const usuarioDoGestor = (nomeGestor: string) => {
+    const n = norm(nomeGestor);
+    if (!n) return "";
+    const direto = porNome.get(n);
+    if (direto) return direto;
+    const reg = registroPorNomeHc.get(n);
+    return (reg && porRegistro.get(reg)?.usuario) || "";
+  };
+
+  const linhas = listaHc.map((h) => {
+    const chave = norm(h.registro);
+    const u = porRegistro.get(chave);
+    const usuario = u ? norm(u.usuario) : "";
+    const registros = usuario ? (porUsuario.get(usuario) ?? []) : [];
     const marcas = vazio();
     for (const r of registros) {
       const a = chaveAtividade(r.lancamento);
@@ -98,8 +139,9 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
       turno: h.turno,
       cargo: h.cargo,
       gestorHc: h.gestor,
-      usuarioUm: u ? h.registro : null,
+      usuarioUm: u?.usuario ?? null,
       gestorUm: u?.gestor ?? "",
+      usuarioGestor: usuarioDoGestor(u?.gestor || h.gestor),
       statusUm: u?.status ?? "",
       lancamentos: registros.length,
       marcas,
@@ -110,3 +152,4 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
   linhas.sort((a, b) => a.nome.localeCompare(b.nome));
   return { dias, linhas };
 }
+
