@@ -67,24 +67,24 @@ export function Ranking({
 }) {
   const max = Math.max(...dados.map((d) => d.pct), 0.01);
   return (
-    <div className="flex h-full flex-col justify-between gap-1 overflow-y-auto">
+    <div className="flex h-full flex-col items-stretch gap-2 overflow-y-auto">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         return (
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`flex items-center gap-1.5 transition-all duration-300 hover:translate-x-0.5 active:scale-[0.98] ${
+            className={`flex w-full shrink-0 items-center gap-2 transition-all duration-300 hover:translate-x-0.5 active:scale-[0.98] ${
               dim ? "opacity-35" : ""
             }`}
           >
-            <span className="w-8 shrink-0 text-left text-[10px] font-bold text-neutral-800">
+            <span className="w-12 shrink-0 text-left text-[11px] font-bold text-neutral-800">
               {d.filial}
             </span>
             <span className="flex-1">
               <span
-                className="flex h-4 items-center justify-center rounded-full bg-dhl-red px-1 text-[9px] font-bold text-dhl-cream transition-[width] duration-500 ease-out"
-                style={{ width: `${Math.max((d.pct / max) * 100, 8)}%` }}
+                className="flex h-6 items-center justify-center rounded-full bg-dhl-red px-2 text-[10px] font-bold text-dhl-cream transition-[width] duration-500 ease-out"
+                style={{ width: `${Math.max((d.pct / max) * 100, 12)}%` }}
               >
                 {fmtPct(d.pct)}
               </span>
@@ -92,6 +92,7 @@ export function Ranking({
           </button>
         );
       })}
+
       {!dados.length && (
         <p className="py-4 text-center text-[11px] font-semibold text-neutral-600">Sem dados</p>
       )}
