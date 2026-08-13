@@ -41,21 +41,42 @@ const norm = (v: string | null | undefined) =>
     .trim()
     .toUpperCase();
 
-export async function carregarComparacao(dia: string | null): Promise<DadosComparacao> {
-  const q = client
-    .from("report_summary")
-    .select("dia,usuario,lancamento")
-    .order("dia", { ascending: false })
-    .limit(50000);
+/** Registro sem pontuação residual de planilhas (ex.: "9861103."). */
+const normRegistro = (v: string | null | undefined) => norm(v).replace(/[^A-Z0-9]/g, "");
 
-  const [{ data: hc }, { data: um }, { data: rs }] = await Promise.all([
-    client.from("abs_head_count").select("registro,nome,gestor,filial,cargo,turno").limit(20000),
-    client.from("user_maintenance").select("usuario,registro,nome,gestor,status").limit(20000),
-    dia ? q.eq("dia", dia) : q,
+const PAGINA = 1000;
+
+/**
+ * O backend limita cada resposta a 1.000 registros. Busca todas as páginas
+ * para que bases grandes não deixem usuários ou lançamentos fora do cruzamento.
+ */
+async function carregarTodos(
+  tabela: string,
+  colunas: string,
+  dia?: string | null,
+): Promise<Record<string, unknown>[]> {
+  const resultado: Record<string, unknown>[] = [];
+  for (let inicio = 0; ; inicio += PAGINA) {
+    let consulta = client.from(tabela).select(colunas).range(inicio, inicio + PAGINA - 1);
+    if (dia) consulta = consulta.eq("dia", dia);
+    const { data, error } = await consulta;
+    if (error) throw new Error(error.message);
+    const pagina = (data ?? []) as Record<string, unknown>[];
+    resultado.push(...pagina);
+    if (pagina.length < PAGINA) break;
+  }
+  return resultado;
+}
+
+export async function carregarComparacao(dia: string | null): Promise<DadosComparacao> {
+  const [hc, um, rs] = await Promise.all([
+    carregarTodos("abs_head_count", "registro,nome,gestor,filial,cargo,turno"),
+    carregarTodos("user_maintenance", "usuario,registro,nome,gestor,status"),
+    carregarTodos("report_summary", "dia,usuario,lancamento", dia),
   ]);
 
   type Rs = { dia: string; usuario: string; lancamento: string };
-  const lanc = (rs ?? []) as Rs[];
+  const lanc = rs as Rs[];
 
   const dias = [...new Set(lanc.map((l) => l.dia))].sort().reverse();
 
@@ -66,14 +87,14 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     gestor: string;
     status: string;
   };
-  const usersUm = (um ?? []) as Um[];
+  const usersUm = um as Um[];
 
   /** Registro (ABS Head Count) → linha do User Maintenance. */
   const porRegistro = new Map<string, Um>();
   /** Nome do gestor → usuário dele no User Maintenance. */
   const porNome = new Map<string, string>();
   for (const u of usersUm) {
-    const reg = norm(u.registro);
+    const reg = normRegistro(u.registro);
     if (reg) porRegistro.set(reg, u);
     const n = norm(u.nome);
     if (n) porNome.set(n, u.usuario);
@@ -102,12 +123,12 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     const c = norm(cargo).replace(/[^A-Z0-9]+/g, " ").trim();
     return /^AUX(ILIAR)? LOG(ISTICO)? (I|II|1|2)$/.test(c);
   };
-  const todosHc = (hc ?? []) as Hc[];
+  const todosHc = hc as Hc[];
   const listaHc = todosHc.filter((h) => ehAuxiliar(h.cargo));
   const registroPorNomeHc = new Map<string, string>();
   for (const h of todosHc) {
     const n = norm(h.nome);
-    if (n) registroPorNomeHc.set(n, norm(h.registro));
+    if (n) registroPorNomeHc.set(n, normRegistro(h.registro));
   }
 
   const usuarioDoGestor = (nomeGestor: string) => {
@@ -120,7 +141,7 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
   };
 
   const linhas = listaHc.map((h) => {
-    const chave = norm(h.registro);
+    const chave = normRegistro(h.registro);
     const u = porRegistro.get(chave);
     const usuario = u ? norm(u.usuario) : "";
     const registros = usuario ? (porUsuario.get(usuario) ?? []) : [];
