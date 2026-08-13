@@ -161,3 +161,32 @@
     color: var(--color-foreground);
   }
 }
+
+/* Palavras (OMS, LMS, E.E) caindo ao fundo do Farol. */
+@keyframes farol-cair {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(-6deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+.farol-cair {
+  animation: farol-cair linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farol-cair {
+    animation: none;
+    opacity: 0.08;
+  }
+}

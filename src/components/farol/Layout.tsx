@@ -3,6 +3,7 @@ import { Filter, Home } from "lucide-react";
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { FiltrosPanel } from "./FiltrosPanel";
+import { FundoPalavras } from "./FundoPalavras";
 
 /** Marca textual da DHL — apenas escrita, em vermelho. */
 export function LogoDHL({ className = "" }: { className?: string }) {
@@ -56,8 +57,9 @@ export function Layout({
   ];
 
   return (
-    <div className="min-h-screen w-full bg-dhl-yellow">
-    <div className="mx-auto w-full max-w-[1600px] p-3 text-[clamp(13px,0.85vw+9px,16px)] text-foreground 2xl:p-5">
+    <div className="relative min-h-screen w-full bg-dhl-yellow">
+    <FundoPalavras />
+    <div className="relative z-10 mx-auto w-full max-w-[1600px] p-3 text-[clamp(13px,0.85vw+9px,16px)] text-foreground 2xl:p-5">
       <header className="mb-3 flex items-stretch gap-2">
         <Link
           to="/"
