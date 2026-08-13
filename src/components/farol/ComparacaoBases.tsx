@@ -148,13 +148,18 @@ export function ComparacaoBases() {
                 <tr key={l.registro} className="border-b border-dhl-red/10 hover:bg-dhl-yellow/30">
                   <td className="px-2 py-1 font-semibold whitespace-nowrap">{l.registro}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.nome}</td>
+                  <td className="px-2 py-1 font-semibold whitespace-nowrap">
+                    {l.usuarioUm || <span className="text-red-600">não achado</span>}
+                  </td>
                   <td className="px-2 py-1">{l.filial}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.turno}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.gestorHc}</td>
                   <td className="px-2 py-1 whitespace-nowrap">
                     {l.usuarioUm ? l.gestorUm || "—" : <span className="text-red-600">não achado</span>}
                   </td>
+                  <td className="px-2 py-1 whitespace-nowrap">{l.usuarioGestor || "—"}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.statusUm || "—"}</td>
+
                   {ATIVIDADES.map((a) => (
                     <td key={a} className="px-2 py-1 text-center">
                       {l.marcas[a] > 0 ? (
