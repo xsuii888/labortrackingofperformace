@@ -112,7 +112,7 @@ function valida(linhas: LinhaBruta[], def: DefinicaoBase) {
 
 export type Resultado = { linhas: number; mensagem: string };
 
-/** User Maintenance — A: User, B: Gestor Direto, E: Status. */
+/** User Maintenance — A: User, B: Registro, C: Gestor Direto, E: Status. */
 async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
   const mapa = new Map<string, object>();
   for (const l of linhas) {
@@ -121,10 +121,12 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
     mapa.set(usuario, {
       usuario,
       user_norm: usuario,
-      gestor: col(l, "B"),
+      registro: col(l, "B").toUpperCase(),
+      gestor: col(l, "C"),
       status: col(l, "E") || "Ativo",
     });
   }
+
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum usuário válido encontrado na planilha");
   if (o.substituir) await client.from("user_maintenance").delete().neq("usuario", "");
