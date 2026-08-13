@@ -55,7 +55,7 @@ export function useFarolData(dataSel: string) {
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
         ),
-        fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,gestor,status"),
+        fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
         fetchAll<Lancamento>(
           "report_summary",
           "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
