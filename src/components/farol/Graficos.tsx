@@ -107,28 +107,39 @@ export function Indicadores({
   onClick,
   ativo,
 }: {
-  itens: { label: string; valor: string }[];
+  itens: { label: string; valor: string; pct?: number }[];
   onClick?: (label: string) => void;
   ativo?: string | null;
 }) {
   return (
     <div className="grid h-full grid-cols-2 gap-2 sm:grid-cols-4">
-      {itens.map((i) => (
-        <button
-          key={i.label}
-          onClick={() => onClick?.(i.label)}
-          className={`flex flex-col overflow-hidden rounded-xl border border-dhl-red/40 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${
-            ativo && ativo !== i.label ? "opacity-40" : ""
-          }`}
-        >
-          <div className="bg-dhl-red px-1 py-1 text-[10px] font-bold text-dhl-cream">
-            {i.label}
-          </div>
-          <div className="flex flex-1 items-center justify-center px-1 py-2 text-base font-extrabold text-dhl-red sm:text-xl">
-            {i.valor}
-          </div>
-        </button>
-      ))}
+      {itens.map((i) => {
+        const preenche = Math.max(0, Math.min(1, i.pct ?? 0));
+        return (
+          <button
+            key={i.label}
+            onClick={() => onClick?.(i.label)}
+            className={`flex flex-col overflow-hidden rounded-xl border border-dhl-red/40 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${
+              ativo && ativo !== i.label ? "opacity-40" : ""
+            }`}
+          >
+            <div className="bg-dhl-red px-1 py-1 text-[10px] font-bold text-dhl-cream">
+              {i.label}
+            </div>
+            <div className="relative flex flex-1 items-end justify-center overflow-hidden">
+              {i.pct !== undefined && (
+                <div
+                  className="absolute inset-x-0 bottom-0 bg-dhl-yellow/70 transition-[height] duration-700 ease-out"
+                  style={{ height: `${preenche * 100}%` }}
+                />
+              )}
+              <div className="relative flex h-full w-full items-center justify-center px-1 py-2 text-base font-extrabold text-dhl-red sm:text-xl">
+                {i.valor}
+              </div>
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }
