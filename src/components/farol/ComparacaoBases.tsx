@@ -117,13 +117,24 @@ export function ComparacaoBases() {
           <table className="w-full border-collapse text-[11px]">
             <thead className="sticky top-0 z-10 bg-dhl-red text-dhl-cream">
               <tr>
-                {["Registro", "Nome", "Filial", "Turno", "Gestor HC", "Gestor UM", "Status UM"].map(
+                {[
+                  "Registro",
+                  "Nome",
+                  "Usuário",
+                  "Filial",
+                  "Turno",
+                  "Gestor HC",
+                  "Gestor UM",
+                  "Usuário Gestor",
+                  "Status UM",
+                ].map(
                   (h) => (
                     <th key={h} className="px-2 py-1.5 text-left font-bold whitespace-nowrap">
                       {h}
                     </th>
                   ),
                 )}
+
                 {ATIVIDADES.map((a) => (
                   <th key={a} className="px-2 py-1.5 text-center font-bold">
                     {a}
