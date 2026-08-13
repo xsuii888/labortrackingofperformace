@@ -210,6 +210,17 @@ export function buildRows(
   });
 }
 
+/** Somente auxiliares logísticos I e II (usado na tabela de colaboradores). */
+export function ehAuxiliar(cargo: string) {
+  const c = (cargo ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, " ")
+    .trim();
+  return /^AUX(ILIAR)? LOG(ISTICO)? (I|II|1|2)$/.test(c);
+}
+
 export function aplicaFiltros(rows: ColabRow[], f: Filtros) {
   return rows.filter((r) => {
     if (f.regiao && r.regiao !== f.regiao) return false;
