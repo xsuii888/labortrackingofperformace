@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Search } from "lucide-react";
-import { ATIVIDADES, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
+import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
 
@@ -25,11 +25,14 @@ export function TabelaColaboradores() {
 
   const ordenadas = useMemo(() => {
     const termo = limparAcentos(busca);
+    // O cálculo de aderência considera todos os cargos; a tabela mostra só AUX LOG I e II.
+    const base = rows.filter((r) => ehAuxiliar(r.cargo));
     const filtradas = termo
-      ? rows.filter((r) =>
+      ? base.filter((r) =>
           limparAcentos(`${r.nome} ${r.usuario} ${r.registro} ${r.gestor}`).includes(termo),
         )
-      : rows;
+      : base;
+
     const col = COLS.find((c) => c.key === ordem.key);
     const val = (r: ColabRow) => {
       if (col) return col.get(r);
