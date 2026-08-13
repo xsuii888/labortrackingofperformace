@@ -18,32 +18,33 @@ export function BarrasRealizadoPendente({
     );
 
   return (
-    <div className="flex h-full min-h-[150px] items-end gap-1.5 overflow-x-auto pb-1">
+    <div className="grid h-full min-h-[150px] auto-cols-fr grid-flow-col gap-2 overflow-x-auto">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
+        const pend = 1 - d.pct;
         return (
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`group flex min-w-[34px] flex-1 flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+            className={`group flex h-full min-w-[60px] flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
               dim ? "opacity-35" : ""
             }`}
           >
-            <div className="flex h-full max-h-[150px] min-h-[110px] w-full flex-col overflow-hidden rounded-lg border border-dhl-red/40 transition-shadow group-hover:shadow-md">
-              {d.pct < 1 && (
+            <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-lg border border-dhl-red/40 transition-shadow group-hover:shadow-md">
+              {pend > 0 && (
                 <div
-                  className="flex items-start justify-center bg-dhl-red pt-0.5 text-[8px] font-bold text-dhl-cream transition-[height] duration-500 ease-out"
-                  style={{ height: `${(1 - d.pct) * 100}%` }}
+                  className="flex min-h-0 items-center justify-center bg-dhl-red text-[10px] font-bold text-dhl-cream transition-[height] duration-700 ease-out"
+                  style={{ height: `${pend * 100}%` }}
                 >
-                  {1 - d.pct > 0.08 ? fmtPct(1 - d.pct) : ""}
+                  {pend > 0.06 ? fmtPct(pend) : ""}
                 </div>
               )}
               {d.pct > 0 && (
                 <div
-                  className="flex items-end justify-center bg-dhl-yellow pb-0.5 text-[8px] font-bold text-neutral-900 transition-[height] duration-500 ease-out"
+                  className="flex min-h-0 items-center justify-center bg-dhl-yellow text-[10px] font-bold text-neutral-900 transition-[height] duration-700 ease-out"
                   style={{ height: `${d.pct * 100}%` }}
                 >
-                  {d.pct > 0.08 ? fmtPct(d.pct) : ""}
+                  {d.pct > 0.06 ? fmtPct(d.pct) : ""}
                 </div>
               )}
             </div>
