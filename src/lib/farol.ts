@@ -92,9 +92,21 @@ export function fmtPct(v: number) {
   return `${(v * 100).toFixed(1).replace(".", ",")}%`;
 }
 
-function chaveAtividade(v: string): Atividade | null {
-  const t = (v ?? "").toUpperCase();
-  return ATIVIDADES.find((a) => t.includes(a)) ?? null;
+/** Lançamentos que contam como PAUSA além do próprio "PAUSA". */
+export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA", "COFFE", "DISP"];
+
+/** Classifica o texto da coluna C do Report Summary em uma das 4 atividades. */
+export function chaveAtividade(v: string): Atividade | null {
+  const t = (v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+  if (!t) return null;
+  if (t.includes("LUNCH")) return "LUNCH";
+  if (t.includes("ISTART")) return "ISTART";
+  if (t.includes("IEND")) return "IEND";
+  if (t.includes("PAUSA") || ALIAS_PAUSA.some((a) => t.includes(a))) return "PAUSA";
+  return null;
 }
 
 /**
