@@ -3,6 +3,7 @@ import { Filter, Home } from "lucide-react";
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { FiltrosPanel } from "./FiltrosPanel";
+import { FundoPalavras } from "./FundoPalavras";
 
 /** Marca textual da DHL — apenas escrita, em vermelho. */
 export function LogoDHL({ className = "" }: { className?: string }) {
