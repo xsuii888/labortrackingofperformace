@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Search } from "lucide-react";
-import { ATIVIDADES, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
+import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
 
