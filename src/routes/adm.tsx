@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
+import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
 import { BASES } from "@/lib/adm-import";
 
 export const Route = createFileRoute("/adm")({
@@ -27,11 +28,16 @@ export const Route = createFileRoute("/adm")({
 });
 
 function Adm() {
+  const abas = [...BASES.map((b) => ({ id: b.id, titulo: b.titulo })), {
+    id: "comparacao",
+    titulo: "Comparação",
+  }];
+
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
       <Tabs defaultValue={BASES[0]!.id} className="gap-3">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream p-1.5">
-          {BASES.map((b) => (
+          {abas.map((b) => (
             <TabsTrigger
               key={b.id}
               value={b.id}
@@ -46,6 +52,9 @@ function Adm() {
             <PainelBaseAdm base={b.id} />
           </TabsContent>
         ))}
+        <TabsContent value="comparacao" className="mt-0">
+          <ComparacaoBases />
+        </TabsContent>
       </Tabs>
     </Layout>
   );
