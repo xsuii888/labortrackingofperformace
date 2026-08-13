@@ -47,7 +47,23 @@ export type Ausencia = {
 };
 
 /** User Maintenance — usuário, gestor direto e status. */
-export type UserMaint = { usuario: string; user_norm: string; gestor: string; status: string };
+export type UserMaint = {
+  usuario: string;
+  user_norm: string;
+  registro: string;
+  gestor: string;
+  status: string;
+};
+
+/** Normaliza chaves (registro/usuário) removendo acentos e pontuação. */
+const chave = (v: string | null | undefined) =>
+  (v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+
+const chaveRegistro = (v: string | null | undefined) => chave(v).replace(/[^A-Z0-9]/g, "");
 
 export type ColabRow = HeadCount & {
   regiao: string;
@@ -121,30 +137,39 @@ export function buildRows(
   data: string,
   trabalhaNoDia: (escala: string, data: string) => boolean,
 ): ColabRow[] {
-  const statusPorUser = new Map(users.map((u) => [u.user_norm, u.status]));
-  const gestorPorUser = new Map(users.map((u) => [u.user_norm, u.gestor]));
-
-  // Índices para casar o "User" do Report Summary com o colaborador.
-  const porUser = new Map<string, HeadCount>();
-  const porRegistro = new Map<string, HeadCount>();
-  const porNome = new Map<string, HeadCount>();
-  for (const h of hc) {
-    if (h.user_norm) porUser.set(h.user_norm, h);
-    if (h.registro) porRegistro.set(h.registro.trim().toUpperCase(), h);
-    if (h.nome_norm) porNome.set(h.nome_norm, h);
+  // Registro do ABS Head Count → linha do User Maintenance (coluna B = registro).
+  const umPorRegistro = new Map<string, UserMaint>();
+  const umPorUsuario = new Map<string, UserMaint>();
+  for (const u of users) {
+    const reg = chaveRegistro(u.registro);
+    if (reg) umPorRegistro.set(reg, u);
+    const us = chave(u.usuario || u.user_norm);
+    if (us) umPorUsuario.set(us, u);
   }
-  const resolve = (chave: string) => {
-    const k = (chave ?? "").trim().toUpperCase();
-    return porUser.get(k) ?? porRegistro.get(k) ?? porNome.get(k) ?? null;
-  };
+
+  // Usuário efetivo de cada colaborador: User Maintenance pelo registro,
+  // caindo para o usuário já gravado no Head Count.
+  const usuarioDe = new Map<string, string>();
+  for (const h of hc) {
+    const reg = chaveRegistro(h.registro);
+    const um = umPorRegistro.get(reg);
+    const us = chave(um?.usuario || h.usuario || h.user_norm);
+    if (reg) usuarioDe.set(reg, us);
+  }
+
+  // Usuário (coluna B do Report Summary) → registro do colaborador.
+  const registroPorUsuario = new Map<string, string>();
+  for (const [reg, us] of usuarioDe) if (us) registroPorUsuario.set(us, reg);
+  const porNome = new Map<string, string>();
+  for (const h of hc) if (h.nome_norm) porNome.set(chave(h.nome_norm), chaveRegistro(h.registro));
 
   const lancPorColab = new Map<string, Lancamento[]>();
   for (const l of lanc) {
-    const alvo = resolve(l.user_norm || l.usuario);
-    const chave = alvo ? alvo.registro : `?${l.user_norm}`;
-    const arr = lancPorColab.get(chave);
+    const k = chave(l.usuario || l.user_norm);
+    const reg = registroPorUsuario.get(k) ?? porNome.get(k) ?? chaveRegistro(k);
+    const arr = lancPorColab.get(reg);
     if (arr) arr.push(l);
-    else lancPorColab.set(chave, [l]);
+    else lancPorColab.set(reg, [l]);
   }
 
   const ausPorRegistro = new Map<string, Ausencia>();
@@ -155,7 +180,10 @@ export function buildRows(
   }
 
   return hc.map((h) => {
-    const entradas = lancPorColab.get(h.registro) ?? [];
+    const reg = chaveRegistro(h.registro);
+    const um = umPorRegistro.get(reg);
+    const usuario = usuarioDe.get(reg) ?? "";
+    const entradas = lancPorColab.get(reg) ?? [];
     const marcas = {} as ColabRow["marcas"];
     for (const at of ATIVIDADES) {
       const e = entradas.find((x) => chaveAtividade(x.lancamento) === at);
@@ -164,14 +192,15 @@ export function buildRows(
         tempo: e ? (at === "LUNCH" ? e.tempo_com_lunch_seg : e.tempo_sem_lunch_seg) : null,
       };
     }
-    const falta =
-      ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
+    const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
     const escalado = trabalhaNoDia(h.escala, data);
     return {
       ...h,
-      gestor: h.gestor || gestorPorUser.get(h.user_norm) || "",
+      usuario: usuario || h.usuario,
+      user_norm: usuario || h.user_norm,
+      gestor: h.gestor || um?.gestor || "",
       regiao: regiaoDaFilial(h.filial),
-      status: statusPorUser.get(h.user_norm) ?? "",
+      status: um?.status ?? umPorUsuario.get(usuario)?.status ?? "",
       escalado,
       ausente: !!falta,
       motivo: falta?.motivo ?? null,
