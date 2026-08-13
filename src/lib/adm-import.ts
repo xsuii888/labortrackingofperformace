@@ -27,9 +27,11 @@ export const BASES: DefinicaoBase[] = [
     descricao: "Cadastro de usuários, gestor direto e status.",
     colunas: [
       { letra: "A", rotulo: "User" },
-      { letra: "B", rotulo: "Gestor Direto" },
+      { letra: "B", rotulo: "Registro" },
+      { letra: "C", rotulo: "Gestor Direto" },
       { letra: "E", rotulo: "Status" },
     ],
+
     obrigatorias: ["A"],
   },
   {
