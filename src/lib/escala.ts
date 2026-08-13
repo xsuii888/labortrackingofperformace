@@ -40,8 +40,14 @@ export function diasDaEscala(escala: string): Set<number> {
 
   if (/\bADM\b|\bADMINISTRATIVO\b/.test(txt)) return new Set([1, 2, 3, 4, 5]);
 
-  // Intervalo: "SEG A SEX", "SEG ATE SAB"
-  const intervalo = txt.match(/\b(DOM|SEG|TER|QUA|QUI|SEX|SAB)\b\s+(?:A|ATE)\s+\b(DOM|SEG|TER|QUA|QUI|SEX|SAB)\b/);
+  // Intervalo: "SEG A SEX", "SEG ATE SAB", "SEG/SEX", "SEG-SAB"
+  const bruto = (escala ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+  const intervalo =
+    txt.match(/\b(DOM|SEG|TER|QUA|QUI|SEX|SAB)\b\s+(?:A|ATE)\s+\b(DOM|SEG|TER|QUA|QUI|SEX|SAB)\b/) ??
+    bruto.match(/\b(DOM|SEG|TER|QUA|QUI|SEX|SAB)[A-Z]*\s*[\/\-–]\s*(DOM|SEG|TER|QUA|QUI|SEX|SAB)[A-Z]*\b/);
   if (intervalo) {
     const ini = DIAS[intervalo[1] as string] ?? 1;
     const fim = DIAS[intervalo[2] as string] ?? 5;
