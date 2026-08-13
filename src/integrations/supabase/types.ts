@@ -384,6 +384,7 @@ export type Database = {
           id: string
           nome: string
           nome_norm: string
+          registro: string
           status: string
           updated_at: string
           user_norm: string
@@ -395,6 +396,7 @@ export type Database = {
           id?: string
           nome?: string
           nome_norm?: string
+          registro?: string
           status?: string
           updated_at?: string
           user_norm: string
@@ -406,6 +408,7 @@ export type Database = {
           id?: string
           nome?: string
           nome_norm?: string
+          registro?: string
           status?: string
           updated_at?: string
           user_norm?: string
