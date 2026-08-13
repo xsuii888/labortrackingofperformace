@@ -97,9 +97,15 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     cargo: string;
     turno: string;
   };
-  const listaHc = (hc ?? []) as Hc[];
+  /** Somente auxiliares logísticos I e II entram no farol. */
+  const ehAuxiliar = (cargo: string) => {
+    const c = norm(cargo).replace(/[^A-Z0-9]+/g, " ").trim();
+    return /^AUX(ILIAR)? LOG(ISTICO)? (I|II|1|2)$/.test(c);
+  };
+  const todosHc = (hc ?? []) as Hc[];
+  const listaHc = todosHc.filter((h) => ehAuxiliar(h.cargo));
   const registroPorNomeHc = new Map<string, string>();
-  for (const h of listaHc) {
+  for (const h of todosHc) {
     const n = norm(h.nome);
     if (n) registroPorNomeHc.set(n, norm(h.registro));
   }
