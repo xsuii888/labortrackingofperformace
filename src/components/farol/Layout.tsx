@@ -118,5 +118,6 @@ export function Layout({
 
       {children}
     </div>
+    </div>
   );
 }
