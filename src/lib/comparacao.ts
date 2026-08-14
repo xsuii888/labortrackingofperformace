@@ -7,7 +7,7 @@
  * LUNCH, IEND) — NOTK, MPAUSA, COFFE e DISP também contam como PAUSA.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { ATIVIDADES, chaveAtividade, type Atividade } from "@/lib/farol";
+import { chaveAtividade, type Atividade } from "@/lib/farol";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const client = supabase as any;
@@ -20,19 +20,28 @@ export type LinhaComparacao = {
   cargo: string;
   gestorHc: string;
   usuarioUm: string | null;
+  /** Nome do gestor (via user do gestor → registro → ABS Head Count). */
   gestorUm: string;
-  /** Usuário (login) do gestor do colaborador, quando encontrado. */
+  /** Usuário (login) do gestor do colaborador. */
   usuarioGestor: string;
   statusUm: string;
+  /** Motivo da ausência do dia ou "Presente". */
+  situacaoMotivo: string;
+  /** Falta injustificada não é abonada. */
+  abonado: boolean;
+  statusLms: "Ativo" | "Inativo";
+  statusHc: "Ativo" | "Inativo";
+  divergenciaStatus: boolean;
   lancamentos: number;
   marcas: Record<Atividade, number>;
-  /** Situação do cruzamento entre as três bases. */
-  situacao: "completo" | "parcial" | "sem_lancamento" | "sem_usuario";
+  /** Divergência entre Gestor HC e Gestor UM. */
+  situacao: "divergente" | "nao_divergente";
 };
 
 export type DadosComparacao = { dias: string[]; linhas: LinhaComparacao[] };
 
 const vazio = (): Record<Atividade, number> => ({ ISTART: 0, PAUSA: 0, LUNCH: 0, IEND: 0 });
+
 
 const norm = (v: string | null | undefined) =>
   (v ?? "")
@@ -69,10 +78,11 @@ async function carregarTodos(
 }
 
 export async function carregarComparacao(dia: string | null): Promise<DadosComparacao> {
-  const [hc, um, rs] = await Promise.all([
+  const [hc, um, rs, aus] = await Promise.all([
     carregarTodos("abs_head_count", "registro,nome,gestor,filial,cargo,turno"),
     carregarTodos("user_maintenance", "usuario,registro,nome,gestor,status"),
     carregarTodos("report_summary", "dia,usuario,lancamento", dia),
+    carregarTodos("abs_ausencia", "dia,registro,motivo", dia),
   ]);
 
   type Rs = { dia: string; usuario: string; lancamento: string };
@@ -91,13 +101,13 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
 
   /** Registro (ABS Head Count) → linha do User Maintenance. */
   const porRegistro = new Map<string, Um>();
-  /** Nome do gestor → usuário dele no User Maintenance. */
-  const porNome = new Map<string, string>();
+  /** Usuário (coluna A) → linha do User Maintenance. */
+  const porUsuarioUm = new Map<string, Um>();
   for (const u of usersUm) {
     const reg = normRegistro(u.registro);
     if (reg) porRegistro.set(reg, u);
-    const n = norm(u.nome);
-    if (n) porNome.set(n, u.usuario);
+    const usr = norm(u.usuario);
+    if (usr) porUsuarioUm.set(usr, u);
   }
 
   const porUsuario = new Map<string, Rs[]>();
@@ -109,7 +119,6 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     else porUsuario.set(k, [l]);
   }
 
-  /** Nome do gestor vindo do Head Count → registro dele, para achar o usuário. */
   type Hc = {
     registro: string;
     nome: string;
@@ -125,19 +134,34 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
   };
   const todosHc = hc as Hc[];
   const listaHc = todosHc.filter((h) => ehAuxiliar(h.cargo));
-  const registroPorNomeHc = new Map<string, string>();
+  const hcPorRegistro = new Map<string, Hc>();
   for (const h of todosHc) {
-    const n = norm(h.nome);
-    if (n) registroPorNomeHc.set(n, normRegistro(h.registro));
+    const r = normRegistro(h.registro);
+    if (r) hcPorRegistro.set(r, h);
   }
 
-  const usuarioDoGestor = (nomeGestor: string) => {
-    const n = norm(nomeGestor);
-    if (!n) return "";
-    const direto = porNome.get(n);
-    if (direto) return direto;
-    const reg = registroPorNomeHc.get(n);
-    return (reg && porRegistro.get(reg)?.usuario) || "";
+  type Aus = { dia: string; registro: string; motivo: string };
+  const ausPorRegistro = new Map<string, Aus>();
+  for (const a of aus as Aus[]) {
+    const r = normRegistro(a.registro);
+    if (r) ausPorRegistro.set(r, a);
+  }
+
+  /**
+   * Gestor UM: o valor da coluna gestor é o usuário do gestor. Procura esse
+   * usuário no User Maintenance, pega o registro dele e busca o nome no ABS
+   * Head Count.
+   */
+  const nomeDoGestor = (userGestor: string) => {
+    const u = porUsuarioUm.get(norm(userGestor));
+    if (!u) return "";
+    const h = hcPorRegistro.get(normRegistro(u.registro));
+    return h?.nome || u.nome || "";
+  };
+
+  const ehAtivo = (status: string) => {
+    const s = norm(status);
+    return !!s && !s.includes("INATIV") && !s.includes("DESLIG");
   };
 
   const linhas = listaHc.map((h) => {
@@ -150,14 +174,20 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
       const a = chaveAtividade(r.lancamento);
       if (a) marcas[a] += 1;
     }
-    const feitas = ATIVIDADES.filter((a) => marcas[a] > 0).length;
-    const situacao: LinhaComparacao["situacao"] = !u
-      ? "sem_usuario"
-      : feitas === ATIVIDADES.length
-        ? "completo"
-        : feitas === 0
-          ? "sem_lancamento"
-          : "parcial";
+
+    const userGestor = u?.gestor ?? "";
+    const gestorUm = nomeDoGestor(userGestor);
+    const situacao: LinhaComparacao["situacao"] =
+      gestorUm && norm(gestorUm) === norm(h.gestor) ? "nao_divergente" : "divergente";
+
+    const ausencia = ausPorRegistro.get(chave);
+    const motivo = ausencia?.motivo ?? "";
+    const injustificada = norm(motivo).includes("INJUSTIFICAD");
+    const situacaoMotivo = motivo || "Presente";
+    const abonado = !!motivo && !injustificada;
+
+    const statusLms: "Ativo" | "Inativo" = u && ehAtivo(u.status) ? "Ativo" : "Inativo";
+    const statusHc: "Ativo" | "Inativo" = "Ativo";
 
     return {
       registro: h.registro,
@@ -167,9 +197,14 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
       cargo: h.cargo,
       gestorHc: h.gestor,
       usuarioUm: u?.usuario ?? null,
-      gestorUm: u?.gestor ?? "",
-      usuarioGestor: usuarioDoGestor(u?.gestor || h.gestor),
+      gestorUm,
+      usuarioGestor: userGestor,
       statusUm: u?.status ?? "",
+      situacaoMotivo,
+      abonado,
+      statusLms,
+      statusHc,
+      divergenciaStatus: statusLms !== statusHc,
       lancamentos: registros.length,
       marcas,
       situacao,
@@ -179,4 +214,5 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
   linhas.sort((a, b) => a.nome.localeCompare(b.nome));
   return { dias, linhas };
 }
+
 

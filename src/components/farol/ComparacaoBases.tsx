@@ -2,20 +2,15 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Loader2, Search, X } from "lucide-react";
 import { carregarComparacao, type LinhaComparacao } from "@/lib/comparacao";
-import { ATIVIDADES } from "@/lib/farol";
 
 const ROTULO: Record<LinhaComparacao["situacao"], string> = {
-  completo: "Completo",
-  parcial: "Parcial",
-  sem_lancamento: "Sem lançamento",
-  sem_usuario: "Sem usuário",
+  divergente: "Divergente",
+  nao_divergente: "Não divergente",
 };
 
 const COR: Record<LinhaComparacao["situacao"], string> = {
-  completo: "bg-emerald-100 text-emerald-800 border-emerald-300",
-  parcial: "bg-amber-100 text-amber-800 border-amber-300",
-  sem_lancamento: "bg-orange-100 text-orange-800 border-orange-300",
-  sem_usuario: "bg-red-100 text-red-800 border-red-300",
+  divergente: "bg-red-100 text-red-800 border-red-300",
+  nao_divergente: "bg-emerald-100 text-emerald-800 border-emerald-300",
 };
 
 /** Cruzamento ABS Head Count → User Maintenance → Report Summary. */
@@ -44,7 +39,7 @@ export function ComparacaoBases() {
   }, [linhas, busca, situacao]);
 
   const resumo = useMemo(() => {
-    const c = { completo: 0, parcial: 0, sem_lancamento: 0, sem_usuario: 0 };
+    const c = { divergente: 0, nao_divergente: 0 };
     for (const l of linhas) c[l.situacao] += 1;
     return c;
   }, [linhas]);
@@ -127,20 +122,17 @@ export function ComparacaoBases() {
                   "Gestor UM",
                   "Usuário Gestor",
                   "Status UM",
-                ].map(
-                  (h) => (
-                    <th key={h} className="px-2 py-1.5 text-left font-bold whitespace-nowrap">
-                      {h}
-                    </th>
-                  ),
-                )}
-
-                {ATIVIDADES.map((a) => (
-                  <th key={a} className="px-2 py-1.5 text-center font-bold">
-                    {a}
+                  "Situação",
+                ].map((h) => (
+                  <th key={h} className="px-2 py-1.5 text-left font-bold whitespace-nowrap">
+                    {h}
                   </th>
                 ))}
-                <th className="px-2 py-1.5 text-left font-bold">Situação</th>
+                <th className="px-2 py-1.5 text-center font-bold">IEND</th>
+                <th className="px-2 py-1.5 text-left font-bold whitespace-nowrap">LMS</th>
+                <th className="px-2 py-1.5 text-left font-bold whitespace-nowrap">HC</th>
+                <th className="px-2 py-1.5 text-left font-bold whitespace-nowrap">Status LMS x HC</th>
+                <th className="px-2 py-1.5 text-left font-bold">Gestor HC x UM</th>
               </tr>
             </thead>
             <tbody>
@@ -155,23 +147,45 @@ export function ComparacaoBases() {
                   <td className="px-2 py-1 whitespace-nowrap">{l.turno}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.gestorHc}</td>
                   <td className="px-2 py-1 whitespace-nowrap">
-                    {l.usuarioUm ? l.gestorUm || "—" : <span className="text-red-600">não achado</span>}
+                    {l.gestorUm || <span className="text-red-600">não achado</span>}
                   </td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.usuarioGestor || "—"}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.statusUm || "—"}</td>
-
-                  {ATIVIDADES.map((a) => (
-                    <td key={a} className="px-2 py-1 text-center">
-                      {l.marcas[a] > 0 ? (
-                        <span className="inline-flex items-center gap-0.5 font-bold text-emerald-700">
-                          <Check className="size-3" />
-                          {l.marcas[a] > 1 ? l.marcas[a] : ""}
-                        </span>
-                      ) : (
-                        <X className="mx-auto size-3 text-red-600" />
-                      )}
-                    </td>
-                  ))}
+                  <td className="px-2 py-1 whitespace-nowrap">
+                    <span
+                      className={`rounded-full border px-1.5 py-0.5 font-bold ${
+                        l.situacaoMotivo === "Presente"
+                          ? "border-emerald-300 bg-emerald-100 text-emerald-800"
+                          : l.abonado
+                            ? "border-amber-300 bg-amber-100 text-amber-800"
+                            : "border-red-300 bg-red-100 text-red-800"
+                      }`}
+                    >
+                      {l.situacaoMotivo}
+                      {l.situacaoMotivo !== "Presente" && (l.abonado ? " (abonado)" : " (não abonado)")}
+                    </span>
+                  </td>
+                  <td className="px-2 py-1 text-center">
+                    {l.marcas.IEND > 0 ? (
+                      <span className="inline-flex items-center gap-0.5 font-bold text-emerald-700">
+                        <Check className="size-3" />
+                        {l.marcas.IEND > 1 ? l.marcas.IEND : ""}
+                      </span>
+                    ) : (
+                      <X className="mx-auto size-3 text-red-600" />
+                    )}
+                  </td>
+                  <td className="px-2 py-1 whitespace-nowrap">{l.statusLms}</td>
+                  <td className="px-2 py-1 whitespace-nowrap">{l.statusHc}</td>
+                  <td className="px-2 py-1 whitespace-nowrap">
+                    <span
+                      className={`rounded-full border px-1.5 py-0.5 font-bold ${
+                        l.divergenciaStatus ? COR.divergente : COR.nao_divergente
+                      }`}
+                    >
+                      {l.divergenciaStatus ? "Divergente" : "Não divergente"}
+                    </span>
+                  </td>
                   <td className="px-2 py-1">
                     <span className={`rounded-full border px-1.5 py-0.5 font-bold ${COR[l.situacao]}`}>
                       {ROTULO[l.situacao]}
