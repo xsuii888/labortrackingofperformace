@@ -7,7 +7,7 @@
  * LUNCH, IEND) — NOTK, MPAUSA, COFFE e DISP também contam como PAUSA.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { ATIVIDADES, chaveAtividade, type Atividade } from "@/lib/farol";
+import { chaveAtividade, type Atividade } from "@/lib/farol";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const client = supabase as any;
