@@ -20,19 +20,28 @@ export type LinhaComparacao = {
   cargo: string;
   gestorHc: string;
   usuarioUm: string | null;
+  /** Nome do gestor (via user do gestor → registro → ABS Head Count). */
   gestorUm: string;
-  /** Usuário (login) do gestor do colaborador, quando encontrado. */
+  /** Usuário (login) do gestor do colaborador. */
   usuarioGestor: string;
   statusUm: string;
+  /** Motivo da ausência do dia ou "Presente". */
+  situacaoMotivo: string;
+  /** Falta injustificada não é abonada. */
+  abonado: boolean;
+  statusLms: "Ativo" | "Inativo";
+  statusHc: "Ativo" | "Inativo";
+  divergenciaStatus: boolean;
   lancamentos: number;
   marcas: Record<Atividade, number>;
-  /** Situação do cruzamento entre as três bases. */
-  situacao: "completo" | "parcial" | "sem_lancamento" | "sem_usuario";
+  /** Divergência entre Gestor HC e Gestor UM. */
+  situacao: "divergente" | "nao_divergente";
 };
 
 export type DadosComparacao = { dias: string[]; linhas: LinhaComparacao[] };
 
 const vazio = (): Record<Atividade, number> => ({ ISTART: 0, PAUSA: 0, LUNCH: 0, IEND: 0 });
+
 
 const norm = (v: string | null | undefined) =>
   (v ?? "")
