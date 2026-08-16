@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowUpDown, Check, Search, X } from "lucide-react";
+import { ArrowUpDown, Search } from "lucide-react";
 import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
@@ -99,11 +99,11 @@ export function TabelaColaboradores() {
             {ordenadas.map((r) => (
               <tr
                 key={r.registro}
-                className={`transition-colors ${
+                className={`transition-colors odd:bg-white even:bg-dhl-cream/40 ${
                   r.ausente
                     ? "bg-dhl-blue-soft font-semibold"
                     : !r.escalado
-                      ? "bg-neutral-100 text-neutral-500"
+                      ? "text-neutral-500"
                       : "hover:bg-dhl-yellow/40"
                 }`}
               >
