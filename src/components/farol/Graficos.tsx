@@ -45,7 +45,9 @@ export function BarrasRealizadoPendente({
               )}
               {d.pct > 0 && (
                 <div
-                  className="flex min-h-0 items-center justify-center bg-dhl-yellow text-[10px] font-bold text-neutral-900 transition-[height] duration-700 ease-out"
+                  className={`flex min-h-0 items-center justify-center text-[10px] font-bold transition-[height] duration-700 ease-out ${
+                    bom(d.pct) ? "bg-dhl-green text-white" : "bg-dhl-yellow text-neutral-900"
+                  }`}
                   style={{ height: `${d.pct * 100}%` }}
                 >
                   {d.pct > 0.06 ? fmtPct(d.pct) : ""}
@@ -88,7 +90,9 @@ export function Ranking({
             </span>
             <span className="flex-1">
               <span
-                className="flex h-6 items-center justify-center rounded-full bg-dhl-red px-2 text-[10px] font-bold text-dhl-cream transition-[width] duration-500 ease-out"
+                className={`flex h-6 items-center justify-center rounded-full px-2 text-[10px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
+                  bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
+                }`}
                 style={{ width: `${Math.max((d.pct / max) * 100, 12)}%` }}
               >
                 {fmtPct(d.pct)}
