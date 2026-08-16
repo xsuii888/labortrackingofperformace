@@ -57,7 +57,6 @@ export function Donut({
           {fmtPct(1 - realizado)}
         </li>
       </ul>
-      </ul>
     </div>
   );
 }
