@@ -122,13 +122,12 @@ export function ComparacaoBases() {
                   "Gestor UM",
                   "Usuário Gestor",
                   "Status UM",
-                  "Situação",
                 ].map((h) => (
                   <th key={h} className="px-2 py-1.5 text-left font-bold whitespace-nowrap">
                     {h}
                   </th>
                 ))}
-                <th className="px-2 py-1.5 text-center font-bold">IEND</th>
+
                 <th className="px-2 py-1.5 text-left font-bold whitespace-nowrap">LMS</th>
                 <th className="px-2 py-1.5 text-left font-bold whitespace-nowrap">HC</th>
                 <th className="px-2 py-1.5 text-left font-bold whitespace-nowrap">Status LMS x HC</th>
