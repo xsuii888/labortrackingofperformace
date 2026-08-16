@@ -1,5 +1,9 @@
 import { fmtPct, type LinhaTurno } from "@/lib/farol";
 
+/** Acima de 85% o gráfico passa a ser verde. */
+const META = 0.85;
+const bom = (p: number) => p > META;
+
 /** Barra empilhada realizado x pendente por filial, com hover/click animados. */
 export function BarrasRealizadoPendente({
   dados,
