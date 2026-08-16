@@ -150,30 +150,6 @@ export function ComparacaoBases() {
                   </td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.usuarioGestor || "—"}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.statusUm || "—"}</td>
-                  <td className="px-2 py-1 whitespace-nowrap">
-                    <span
-                      className={`rounded-full border px-1.5 py-0.5 font-bold ${
-                        l.situacaoMotivo === "Presente"
-                          ? "border-emerald-300 bg-emerald-100 text-emerald-800"
-                          : l.abonado
-                            ? "border-amber-300 bg-amber-100 text-amber-800"
-                            : "border-red-300 bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {l.situacaoMotivo}
-                      {l.situacaoMotivo !== "Presente" && (l.abonado ? " (abonado)" : " (não abonado)")}
-                    </span>
-                  </td>
-                  <td className="px-2 py-1 text-center">
-                    {l.marcas.IEND > 0 ? (
-                      <span className="inline-flex items-center gap-0.5 font-bold text-emerald-700">
-                        <Check className="size-3" />
-                        {l.marcas.IEND > 1 ? l.marcas.IEND : ""}
-                      </span>
-                    ) : (
-                      <X className="mx-auto size-3 text-red-600" />
-                    )}
-                  </td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.statusLms}</td>
                   <td className="px-2 py-1 whitespace-nowrap">{l.statusHc}</td>
                   <td className="px-2 py-1 whitespace-nowrap">
