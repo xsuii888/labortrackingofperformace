@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Loader2, Search, X } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 import { carregarComparacao, type LinhaComparacao } from "@/lib/comparacao";
 
 const ROTULO: Record<LinhaComparacao["situacao"], string> = {
