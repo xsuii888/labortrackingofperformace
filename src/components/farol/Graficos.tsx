@@ -1,5 +1,9 @@
 import { fmtPct, type LinhaTurno } from "@/lib/farol";
 
+/** Acima de 85% o gráfico passa a ser verde. */
+const META = 0.85;
+const bom = (p: number) => p > META;
+
 /** Barra empilhada realizado x pendente por filial, com hover/click animados. */
 export function BarrasRealizadoPendente({
   dados,
@@ -41,7 +45,9 @@ export function BarrasRealizadoPendente({
               )}
               {d.pct > 0 && (
                 <div
-                  className="flex min-h-0 items-center justify-center bg-dhl-yellow text-[10px] font-bold text-neutral-900 transition-[height] duration-700 ease-out"
+                  className={`flex min-h-0 items-center justify-center text-[10px] font-bold transition-[height] duration-700 ease-out ${
+                    bom(d.pct) ? "bg-dhl-green text-white" : "bg-dhl-yellow text-neutral-900"
+                  }`}
                   style={{ height: `${d.pct * 100}%` }}
                 >
                   {d.pct > 0.06 ? fmtPct(d.pct) : ""}
@@ -84,7 +90,9 @@ export function Ranking({
             </span>
             <span className="flex-1">
               <span
-                className="flex h-6 items-center justify-center rounded-full bg-dhl-red px-2 text-[10px] font-bold text-dhl-cream transition-[width] duration-500 ease-out"
+                className={`flex h-6 items-center justify-center rounded-full px-2 text-[10px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
+                  bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
+                }`}
                 style={{ width: `${Math.max((d.pct / max) * 100, 12)}%` }}
               >
                 {fmtPct(d.pct)}
@@ -129,11 +137,17 @@ export function Indicadores({
             <div className="relative flex flex-1 items-end justify-center overflow-hidden">
               {i.pct !== undefined && (
                 <div
-                  className="absolute inset-x-0 bottom-0 bg-dhl-yellow/70 transition-[height] duration-700 ease-out"
+                  className={`absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out ${
+                    bom(i.pct) ? "bg-dhl-green/70" : "bg-dhl-yellow/70"
+                  }`}
                   style={{ height: `${preenche * 100}%` }}
                 />
               )}
-              <div className="relative flex h-full w-full items-center justify-center px-1 py-2 text-base font-extrabold text-dhl-red sm:text-xl">
+              <div
+                className={`relative flex h-full w-full items-center justify-center px-1 py-2 text-base font-extrabold sm:text-xl ${
+                  i.pct !== undefined && bom(i.pct) ? "text-dhl-green" : "text-dhl-red"
+                }`}
+              >
                 {i.valor}
               </div>
             </div>
@@ -170,14 +184,20 @@ export function AderenciaTurno({ dados }: { dados: LinhaTurno[] }) {
           </div>
           <div className="h-6 overflow-hidden rounded-full bg-dhl-cream ring-1 ring-dhl-red/20">
             <div
-              className="flex h-full items-center justify-end rounded-full bg-dhl-red pr-2 text-[10px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110"
+              className={`flex h-full items-center justify-end rounded-full pr-2 text-[10px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110 ${
+                bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
+              }`}
               style={{ width: `${Math.max((d.pct / max) * 100, 6)}%` }}
             >
               {d.pct > 0.12 ? fmtPct(d.pct) : ""}
             </div>
           </div>
           <div className="w-24 text-right">
-            <span className="text-xs font-extrabold text-dhl-red">{fmtPct(d.pct)}</span>
+            <span
+              className={`text-xs font-extrabold ${bom(d.pct) ? "text-dhl-green" : "text-dhl-red"}`}
+            >
+              {fmtPct(d.pct)}
+            </span>
             <p className="text-[10px] text-neutral-500">
               {d.realizado} ok · {d.pendente} pend.
             </p>

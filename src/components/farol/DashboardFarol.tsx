@@ -66,7 +66,9 @@ export function DashboardFarol() {
           <Donut realizado={geral} />
         </Painel>
         <Painel titulo="Aderência por Lançamento" className={TOPO}>
-          <Indicadores itens={ATIVIDADES.map((a) => ({ label: a, valor: fmtPct(ader[a].pct) }))} />
+          <Indicadores
+            itens={ATIVIDADES.map((a) => ({ label: a, valor: fmtPct(ader[a].pct), pct: ader[a].pct }))}
+          />
         </Painel>
         <Painel titulo="Tempo Médio por Lançamento" className={TOPO}>
           <Indicadores itens={ATIVIDADES.map((a) => ({ label: a, valor: fmtTempo(ader[a].tempo) }))} />
