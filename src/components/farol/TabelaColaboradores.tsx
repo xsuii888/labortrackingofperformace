@@ -118,18 +118,16 @@ export function TabelaColaboradores() {
                 {ATIVIDADES.map((a) => [
                   <td key={a} className="border-r border-b border-neutral-200 px-1 py-1 text-center">
                     <span
-                      className={`inline-flex size-7 items-center justify-center rounded-lg text-sm font-black text-white shadow-sm ring-1 ring-black/10 ${
-                        r.ausente
-                          ? "bg-dhl-blue"
-                          : !r.escalado
-                            ? "bg-neutral-400"
-                            : r.marcas[a].feito
-                              ? "bg-dhl-green"
-                              : "bg-dhl-red"
+                      className={`inline-flex size-9 items-center justify-center rounded-md text-lg font-black text-white shadow-sm ring-1 ring-black/10 ${
+                        !r.considerado
+                          ? "bg-neutral-400"
+                          : r.marcas[a].feito
+                            ? "bg-dhl-green"
+                            : "bg-dhl-red"
                       }`}
                       title={r.considerado ? (r.marcas[a].feito ? "Lançado" : "Não lançado") : "Não considerado"}
                     >
-                      {!r.considerado ? "–" : r.marcas[a].feito ? <Check className="size-4" strokeWidth={3.5} /> : <X className="size-4" strokeWidth={3.5} />}
+                      {!r.considerado ? "–" : r.marcas[a].feito ? "1" : "0"}
                     </span>
                   </td>,
                   <td
