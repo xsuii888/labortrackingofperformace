@@ -137,11 +137,17 @@ export function Indicadores({
             <div className="relative flex flex-1 items-end justify-center overflow-hidden">
               {i.pct !== undefined && (
                 <div
-                  className="absolute inset-x-0 bottom-0 bg-dhl-yellow/70 transition-[height] duration-700 ease-out"
+                  className={`absolute inset-x-0 bottom-0 transition-[height] duration-700 ease-out ${
+                    bom(i.pct) ? "bg-dhl-green/70" : "bg-dhl-yellow/70"
+                  }`}
                   style={{ height: `${preenche * 100}%` }}
                 />
               )}
-              <div className="relative flex h-full w-full items-center justify-center px-1 py-2 text-base font-extrabold text-dhl-red sm:text-xl">
+              <div
+                className={`relative flex h-full w-full items-center justify-center px-1 py-2 text-base font-extrabold sm:text-xl ${
+                  i.pct !== undefined && bom(i.pct) ? "text-dhl-green" : "text-dhl-red"
+                }`}
+              >
                 {i.valor}
               </div>
             </div>
