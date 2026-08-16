@@ -184,14 +184,20 @@ export function AderenciaTurno({ dados }: { dados: LinhaTurno[] }) {
           </div>
           <div className="h-6 overflow-hidden rounded-full bg-dhl-cream ring-1 ring-dhl-red/20">
             <div
-              className="flex h-full items-center justify-end rounded-full bg-dhl-red pr-2 text-[10px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110"
+              className={`flex h-full items-center justify-end rounded-full pr-2 text-[10px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110 ${
+                bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
+              }`}
               style={{ width: `${Math.max((d.pct / max) * 100, 6)}%` }}
             >
               {d.pct > 0.12 ? fmtPct(d.pct) : ""}
             </div>
           </div>
           <div className="w-24 text-right">
-            <span className="text-xs font-extrabold text-dhl-red">{fmtPct(d.pct)}</span>
+            <span
+              className={`text-xs font-extrabold ${bom(d.pct) ? "text-dhl-green" : "text-dhl-red"}`}
+            >
+              {fmtPct(d.pct)}
+            </span>
             <p className="text-[10px] text-neutral-500">
               {d.realizado} ok · {d.pendente} pend.
             </p>
