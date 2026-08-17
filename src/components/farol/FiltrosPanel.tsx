@@ -1,16 +1,25 @@
-import { useMemo } from "react";
-import { Eraser, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
 import { REGIOES } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 
 function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  const [aberto, setAberto] = useState(false);
   return (
-    <div className="mb-3">
-      <div className="mb-1 rounded-lg bg-dhl-red px-2 py-1 text-[11px] font-bold text-dhl-cream uppercase">
+    <div className="mb-2">
+      <button
+        type="button"
+        onClick={() => setAberto((v) => !v)}
+        aria-expanded={aberto}
+        className="flex w-full items-center justify-between rounded-lg bg-dhl-red px-2 py-1.5 text-[11px] font-bold text-dhl-cream uppercase transition-all active:scale-[0.99]"
+      >
         {titulo}
-      </div>
-      <div className="px-1">{children}</div>
+        <ChevronDown
+          className={`size-3.5 transition-transform ${aberto ? "rotate-180" : ""}`}
+        />
+      </button>
+      {aberto && <div className="px-1 pt-1">{children}</div>}
     </div>
   );
 }
@@ -52,7 +61,7 @@ export function FiltrosPanel() {
 
   const turnos = useMemo(() => unicos((r) => r.turno), [todas]);
   const gestores = useMemo(() => unicos((r) => r.gestor), [todas]);
-  const cargos = useMemo(() => unicos((r) => r.cargo), [todas]);
+  
   const status = useMemo(() => unicos((r) => r.status), [todas]);
 
   return (
@@ -131,19 +140,6 @@ export function FiltrosPanel() {
           </div>
         </Bloco>
 
-        <Bloco titulo="Cargo">
-          <div className="flex flex-wrap">
-            {cargos.map((c) => (
-              <Opcao
-                key={c}
-                ativo={filtros.cargo === c}
-                onClick={() => setFiltros((p) => ({ ...p, cargo: p.cargo === c ? null : c }))}
-              >
-                {c}
-              </Opcao>
-            ))}
-          </div>
-        </Bloco>
 
         {!!status.length && (
           <Bloco titulo="Status">
