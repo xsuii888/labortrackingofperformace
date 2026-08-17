@@ -81,9 +81,12 @@ export function useFarolData(datasSel: string[]) {
   });
 }
 
+type ChaveLista = "datas" | "regioes" | "filiais" | "turnos" | "gestores" | "status";
+
 type Ctx = {
   filtros: Filtros;
   setFiltros: (f: Filtros | ((p: Filtros) => Filtros)) => void;
+  toggle: (campo: ChaveLista, valor: string) => void;
   toggleFilial: (f: string) => void;
   limpar: () => void;
 };
