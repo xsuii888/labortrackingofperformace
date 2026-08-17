@@ -299,6 +299,25 @@ export function porFilial(rows: ColabRow[], a: Atividade, comDados: Set<string>)
     .sort((x, y) => x.pct - y.pct);
 }
 
+/** Turnos presentes nos dados (ordenados). */
+export function turnosDisponiveis(rows: ColabRow[], comDados: Set<string>) {
+  const set = new Set<string>();
+  for (const r of rows) if (r.considerado && comDados.has(r.filial) && r.turno) set.add(r.turno);
+  return [...set].sort();
+}
+
+/** Aderência por filial dentro de um turno específico. */
+export function porFilialNoTurno(rows: ColabRow[], turno: string, comDados: Set<string>) {
+  const map = agrupa(
+    rows.filter((r) => comDados.has(r.filial) && r.turno === turno),
+    (r) => r.filial,
+    ATIVIDADES,
+  );
+  return [...map.entries()]
+    .map(([filial, v]) => ({ filial, pct: v.total ? v.ok / v.total : 0 }))
+    .sort((a, b) => b.pct - a.pct);
+}
+
 export type LinhaTurno = {
   turno: string;
   pessoas: number;
