@@ -66,6 +66,8 @@ const chave = (v: string | null | undefined) =>
 const chaveRegistro = (v: string | null | undefined) => chave(v).replace(/[^A-Z0-9]/g, "");
 
 export type ColabRow = HeadCount & {
+  /** Dia a que a linha se refere (permite selecionar vários dias). */
+  dia: string;
   regiao: string;
   status: string;
   /** Escalado para trabalhar no dia selecionado. */
@@ -78,23 +80,21 @@ export type ColabRow = HeadCount & {
 };
 
 export type Filtros = {
-  data: string;
-  regiao: string | null;
+  datas: string[];
+  regioes: string[];
   filiais: string[];
-  turno: string | null;
-  gestor: string | null;
-  cargo: string | null;
-  status: string | null;
+  turnos: string[];
+  gestores: string[];
+  status: string[];
 };
 
-export const FILTROS_PADRAO = (data: string): Filtros => ({
-  data,
-  regiao: null,
+export const FILTROS_PADRAO = (datas: string[]): Filtros => ({
+  datas,
+  regioes: [],
   filiais: [],
-  turno: null,
-  gestor: null,
-  cargo: null,
-  status: null,
+  turnos: [],
+  gestores: [],
+  status: [],
 });
 
 export function fmtTempo(seg: number | null | undefined) {
