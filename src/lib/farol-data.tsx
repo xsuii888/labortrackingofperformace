@@ -46,35 +46,47 @@ export function useDatasDisponiveis() {
   });
 }
 
-export function useFarolData(dataSel: string) {
+export function useFarolData(datasSel: string[]) {
+  const chaveDatas = [...datasSel].sort().join(",");
   return useQuery({
-    queryKey: ["farol", dataSel],
+    queryKey: ["farol", chaveDatas],
     queryFn: async () => {
-      const [hc, users, lanc, aus] = await Promise.all([
+      const dias = chaveDatas.split(",").filter(Boolean);
+      const [hc, users] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
         ),
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
-        fetchAll<Lancamento>(
-          "report_summary",
-          "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
-          { campo: "dia", valor: dataSel },
-        ),
-        fetchAll<Ausencia>("abs_ausencia", "dia,registro,nome_norm,motivo", {
-          campo: "dia",
-          valor: dataSel,
-        }),
       ]);
-      return buildRows(hc, users, lanc, aus, dataSel, trabalhaNoDia);
+      const porDia = await Promise.all(
+        dias.map(async (dia) => {
+          const [lanc, aus] = await Promise.all([
+            fetchAll<Lancamento>(
+              "report_summary",
+              "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
+              { campo: "dia", valor: dia },
+            ),
+            fetchAll<Ausencia>("abs_ausencia", "dia,registro,nome_norm,motivo", {
+              campo: "dia",
+              valor: dia,
+            }),
+          ]);
+          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia);
+        }),
+      );
+      return porDia.flat();
     },
-    enabled: !!dataSel,
+    enabled: datasSel.length > 0,
   });
 }
+
+type ChaveLista = "datas" | "regioes" | "filiais" | "turnos" | "gestores" | "status";
 
 type Ctx = {
   filtros: Filtros;
   setFiltros: (f: Filtros | ((p: Filtros) => Filtros)) => void;
+  toggle: (campo: ChaveLista, valor: string) => void;
   toggleFilial: (f: string) => void;
   limpar: () => void;
 };
@@ -86,21 +98,24 @@ function hoje() {
 }
 
 export function FiltrosProvider({ children }: { children: ReactNode }) {
-  const [filtros, setFiltros] = useState<Filtros>(() => FILTROS_PADRAO(hoje()));
+  const [filtros, setFiltros] = useState<Filtros>(() => FILTROS_PADRAO([hoje()]));
 
-  const value = useMemo<Ctx>(
-    () => ({
+  const value = useMemo<Ctx>(() => {
+    const toggle = (campo: ChaveLista, valor: string) =>
+      setFiltros((p) => ({
+        ...p,
+        [campo]: p[campo].includes(valor)
+          ? p[campo].filter((x) => x !== valor)
+          : [...p[campo], valor],
+      }));
+    return {
       filtros,
       setFiltros,
-      toggleFilial: (f) =>
-        setFiltros((p) => ({
-          ...p,
-          filiais: p.filiais.includes(f) ? p.filiais.filter((x) => x !== f) : [...p.filiais, f],
-        })),
-      limpar: () => setFiltros((p) => FILTROS_PADRAO(p.data)),
-    }),
-    [filtros],
-  );
+      toggle,
+      toggleFilial: (f) => toggle("filiais", f),
+      limpar: () => setFiltros((p) => FILTROS_PADRAO(p.datas)),
+    };
+  }, [filtros]);
 
   return <FiltrosContext.Provider value={value}>{children}</FiltrosContext.Provider>;
 }
@@ -120,10 +135,11 @@ export function useFarol() {
   useEffect(() => {
     if (ajustado.current || !datas?.length) return;
     ajustado.current = true;
-    if (!datas.includes(filtros.data)) setFiltros((p) => ({ ...p, data: datas[0] as string }));
-  }, [datas, filtros.data, setFiltros]);
+    if (!filtros.datas.some((d) => datas.includes(d)))
+      setFiltros((p) => ({ ...p, datas: [datas[0] as string] }));
+  }, [datas, filtros.datas, setFiltros]);
 
-  const query = useFarolData(filtros.data);
+  const query = useFarolData(filtros.datas);
   const todas = useMemo(() => query.data ?? [], [query.data]);
   const rows = useMemo(() => aplicaFiltros(todas, filtros), [todas, filtros]);
   const comDados = useMemo(() => filiaisComDados(rows), [rows]);

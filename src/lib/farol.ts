@@ -66,6 +66,8 @@ const chave = (v: string | null | undefined) =>
 const chaveRegistro = (v: string | null | undefined) => chave(v).replace(/[^A-Z0-9]/g, "");
 
 export type ColabRow = HeadCount & {
+  /** Dia a que a linha se refere (permite selecionar vários dias). */
+  dia: string;
   regiao: string;
   status: string;
   /** Escalado para trabalhar no dia selecionado. */
@@ -78,23 +80,21 @@ export type ColabRow = HeadCount & {
 };
 
 export type Filtros = {
-  data: string;
-  regiao: string | null;
+  datas: string[];
+  regioes: string[];
   filiais: string[];
-  turno: string | null;
-  gestor: string | null;
-  cargo: string | null;
-  status: string | null;
+  turnos: string[];
+  gestores: string[];
+  status: string[];
 };
 
-export const FILTROS_PADRAO = (data: string): Filtros => ({
-  data,
-  regiao: null,
+export const FILTROS_PADRAO = (datas: string[]): Filtros => ({
+  datas,
+  regioes: [],
   filiais: [],
-  turno: null,
-  gestor: null,
-  cargo: null,
-  status: null,
+  turnos: [],
+  gestores: [],
+  status: [],
 });
 
 export function fmtTempo(seg: number | null | undefined) {
@@ -196,6 +196,7 @@ export function buildRows(
     const escalado = trabalhaNoDia(h.escala, data);
     return {
       ...h,
+      dia: data,
       usuario: usuario || h.usuario,
       user_norm: usuario || h.user_norm,
       gestor: h.gestor || um?.gestor || "",
@@ -222,15 +223,15 @@ export function ehAuxiliar(cargo: string) {
 }
 
 export function aplicaFiltros(rows: ColabRow[], f: Filtros) {
-  return rows.filter((r) => {
-    if (f.regiao && r.regiao !== f.regiao) return false;
-    if (f.filiais.length && !f.filiais.includes(r.filial)) return false;
-    if (f.turno && r.turno !== f.turno) return false;
-    if (f.gestor && r.gestor !== f.gestor) return false;
-    if (f.cargo && r.cargo !== f.cargo) return false;
-    if (f.status && r.status !== f.status) return false;
-    return true;
-  });
+  const ok = (sel: string[], v: string) => !sel.length || sel.includes(v);
+  return rows.filter(
+    (r) =>
+      ok(f.regioes, r.regiao) &&
+      ok(f.filiais, r.filial) &&
+      ok(f.turnos, r.turno) &&
+      ok(f.gestores, r.gestor) &&
+      ok(f.status, r.status),
+  );
 }
 
 /** Filiais que possuem ao menos um lançamento na data (regra: sem dados, não aparece). */
