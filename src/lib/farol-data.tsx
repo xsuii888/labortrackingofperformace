@@ -135,10 +135,11 @@ export function useFarol() {
   useEffect(() => {
     if (ajustado.current || !datas?.length) return;
     ajustado.current = true;
-    if (!datas.includes(filtros.data)) setFiltros((p) => ({ ...p, data: datas[0] as string }));
-  }, [datas, filtros.data, setFiltros]);
+    if (!filtros.datas.some((d) => datas.includes(d)))
+      setFiltros((p) => ({ ...p, datas: [datas[0] as string] }));
+  }, [datas, filtros.datas, setFiltros]);
 
-  const query = useFarolData(filtros.data);
+  const query = useFarolData(filtros.datas);
   const todas = useMemo(() => query.data ?? [], [query.data]);
   const rows = useMemo(() => aplicaFiltros(todas, filtros), [todas, filtros]);
   const comDados = useMemo(() => filiaisComDados(rows), [rows]);
