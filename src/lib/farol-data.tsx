@@ -46,29 +46,38 @@ export function useDatasDisponiveis() {
   });
 }
 
-export function useFarolData(dataSel: string) {
+export function useFarolData(datasSel: string[]) {
+  const chaveDatas = [...datasSel].sort().join(",");
   return useQuery({
-    queryKey: ["farol", dataSel],
+    queryKey: ["farol", chaveDatas],
     queryFn: async () => {
-      const [hc, users, lanc, aus] = await Promise.all([
+      const dias = chaveDatas.split(",").filter(Boolean);
+      const [hc, users] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
         ),
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
-        fetchAll<Lancamento>(
-          "report_summary",
-          "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
-          { campo: "dia", valor: dataSel },
-        ),
-        fetchAll<Ausencia>("abs_ausencia", "dia,registro,nome_norm,motivo", {
-          campo: "dia",
-          valor: dataSel,
-        }),
       ]);
-      return buildRows(hc, users, lanc, aus, dataSel, trabalhaNoDia);
+      const porDia = await Promise.all(
+        dias.map(async (dia) => {
+          const [lanc, aus] = await Promise.all([
+            fetchAll<Lancamento>(
+              "report_summary",
+              "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
+              { campo: "dia", valor: dia },
+            ),
+            fetchAll<Ausencia>("abs_ausencia", "dia,registro,nome_norm,motivo", {
+              campo: "dia",
+              valor: dia,
+            }),
+          ]);
+          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia);
+        }),
+      );
+      return porDia.flat();
     },
-    enabled: !!dataSel,
+    enabled: datasSel.length > 0,
   });
 }
 
