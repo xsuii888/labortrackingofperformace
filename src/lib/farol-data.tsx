@@ -98,21 +98,24 @@ function hoje() {
 }
 
 export function FiltrosProvider({ children }: { children: ReactNode }) {
-  const [filtros, setFiltros] = useState<Filtros>(() => FILTROS_PADRAO(hoje()));
+  const [filtros, setFiltros] = useState<Filtros>(() => FILTROS_PADRAO([hoje()]));
 
-  const value = useMemo<Ctx>(
-    () => ({
+  const value = useMemo<Ctx>(() => {
+    const toggle = (campo: ChaveLista, valor: string) =>
+      setFiltros((p) => ({
+        ...p,
+        [campo]: p[campo].includes(valor)
+          ? p[campo].filter((x) => x !== valor)
+          : [...p[campo], valor],
+      }));
+    return {
       filtros,
       setFiltros,
-      toggleFilial: (f) =>
-        setFiltros((p) => ({
-          ...p,
-          filiais: p.filiais.includes(f) ? p.filiais.filter((x) => x !== f) : [...p.filiais, f],
-        })),
-      limpar: () => setFiltros((p) => FILTROS_PADRAO(p.data)),
-    }),
-    [filtros],
-  );
+      toggle,
+      toggleFilial: (f) => toggle("filiais", f),
+      limpar: () => setFiltros((p) => FILTROS_PADRAO(p.datas)),
+    };
+  }, [filtros]);
 
   return <FiltrosContext.Provider value={value}>{children}</FiltrosContext.Provider>;
 }
