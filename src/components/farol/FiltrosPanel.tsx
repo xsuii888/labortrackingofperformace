@@ -61,7 +61,7 @@ export function FiltrosPanel() {
 
   const turnos = useMemo(() => unicos((r) => r.turno), [todas]);
   const gestores = useMemo(() => unicos((r) => r.gestor), [todas]);
-  const cargos = useMemo(() => unicos((r) => r.cargo), [todas]);
+  
   const status = useMemo(() => unicos((r) => r.status), [todas]);
 
   return (
@@ -140,19 +140,6 @@ export function FiltrosPanel() {
           </div>
         </Bloco>
 
-        <Bloco titulo="Cargo">
-          <div className="flex flex-wrap">
-            {cargos.map((c) => (
-              <Opcao
-                key={c}
-                ativo={filtros.cargo === c}
-                onClick={() => setFiltros((p) => ({ ...p, cargo: p.cargo === c ? null : c }))}
-              >
-                {c}
-              </Opcao>
-            ))}
-          </div>
-        </Bloco>
 
         {!!status.length && (
           <Bloco titulo="Status">
