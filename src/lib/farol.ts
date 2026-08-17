@@ -196,6 +196,7 @@ export function buildRows(
     const escalado = trabalhaNoDia(h.escala, data);
     return {
       ...h,
+      dia: data,
       usuario: usuario || h.usuario,
       user_norm: usuario || h.user_norm,
       gestor: h.gestor || um?.gestor || "",
@@ -222,15 +223,15 @@ export function ehAuxiliar(cargo: string) {
 }
 
 export function aplicaFiltros(rows: ColabRow[], f: Filtros) {
-  return rows.filter((r) => {
-    if (f.regiao && r.regiao !== f.regiao) return false;
-    if (f.filiais.length && !f.filiais.includes(r.filial)) return false;
-    if (f.turno && r.turno !== f.turno) return false;
-    if (f.gestor && r.gestor !== f.gestor) return false;
-    if (f.cargo && r.cargo !== f.cargo) return false;
-    if (f.status && r.status !== f.status) return false;
-    return true;
-  });
+  const ok = (sel: string[], v: string) => !sel.length || sel.includes(v);
+  return rows.filter(
+    (r) =>
+      ok(f.regioes, r.regiao) &&
+      ok(f.filiais, r.filial) &&
+      ok(f.turnos, r.turno) &&
+      ok(f.gestores, r.gestor) &&
+      ok(f.status, r.status),
+  );
 }
 
 /** Filiais que possuem ao menos um lançamento na data (regra: sem dados, não aparece). */
