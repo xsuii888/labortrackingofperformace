@@ -62,6 +62,51 @@ export function BarrasRealizadoPendente({
   );
 }
 
+/** Barras verticais arredondadas (resultado por filial em um turno). */
+export function BarrasVerticais({
+  dados,
+  selecionadas,
+  onToggle,
+}: {
+  dados: { filial: string; pct: number }[];
+  selecionadas: string[];
+  onToggle: (f: string) => void;
+}) {
+  if (!dados.length)
+    return (
+      <p className="py-4 text-center text-[11px] font-semibold text-neutral-600">Sem dados</p>
+    );
+
+  return (
+    <div className="flex h-full min-h-[150px] items-end gap-4 overflow-x-auto px-2 pb-1">
+      {dados.map((d) => {
+        const dim = selecionadas.length && !selecionadas.includes(d.filial);
+        return (
+          <button
+            key={d.filial}
+            onClick={() => onToggle(d.filial)}
+            className={`flex h-full w-12 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+              dim ? "opacity-35" : ""
+            }`}
+          >
+            <div
+              className={`flex w-9 items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
+                bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
+              }`}
+              style={{ height: `${Math.max(d.pct * 100, 14)}%` }}
+            >
+              <span className="rounded-full bg-white/95 px-1 text-[9px] font-extrabold text-neutral-800">
+                {fmtPct(d.pct)}
+              </span>
+            </div>
+            <span className="text-[10px] font-bold text-neutral-800">{d.filial}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Ranking horizontal de filiais. */
 export function Ranking({
   dados,
