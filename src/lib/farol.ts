@@ -126,6 +126,23 @@ export function chaveAtividade(v: string): Atividade | null {
 }
 
 /**
+ * Agrupamento de turnos usado em todo o sistema:
+ * 4º turno é contabilizado junto do 2º turno e ADM junto do 1º turno.
+ */
+export function normalizaTurno(turno: string) {
+  const t = (turno ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+  if (!t) return "";
+  if (/\bADM/.test(t) || /^1/.test(t)) return "1º TURNO";
+  if (/^4/.test(t) || /^2/.test(t)) return "2º TURNO";
+  if (/^3/.test(t)) return "3º TURNO";
+  return turno.trim();
+}
+
+/**
  * Cruza as quatro bases em uma única lista de colaboradores do dia.
  * Dias fora da escala e dias de ausência não geram pendência.
  */
