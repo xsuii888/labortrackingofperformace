@@ -62,15 +62,60 @@ export function nomeExibicao(v: string) {
   return partes.join(" ");
 }
 
-/** Converte datas em BR ou ISO para "AAAA-MM-DD". */
+const MESES: Record<string, number> = {
+  JAN: 1, FEV: 2, FEB: 2, MAR: 3, ABR: 4, APR: 4, MAI: 5, MAY: 5, JUN: 6,
+  JUL: 7, AGO: 8, AUG: 8, SET: 9, SEP: 9, OUT: 10, OCT: 10, NOV: 11, DEZ: 12, DEC: 12,
+};
+
+/** Converte datas em BR, ISO, com nome de mês ou serial do Excel para "AAAA-MM-DD". */
 export function paraData(v: string) {
-  if (!v) return "";
-  if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
-  const m = v.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-  if (!m) return "";
-  const ano = (m[3] ?? "").length === 2 ? `20${m[3]}` : m[3];
-  return `${ano}-${(m[2] ?? "").padStart(2, "0")}-${(m[1] ?? "").padStart(2, "0")}`;
+  const t = (v ?? "").trim();
+  if (!t) return "";
+  const iso2 = (a: string | number, m: string | number, d: string | number) =>
+    `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
+  if (/^\d{4}\/\d{1,2}\/\d{1,2}/.test(t)) {
+    const [a, m, d] = t.slice(0, 10).split("/");
+    return iso2(a as string, m as string, d as string);
+  }
+
+  // dd/mm/aaaa, dd-mm-aaaa ou dd.mm.aaaa
+  const br = t.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})/);
+  if (br) {
+    const ano = (br[3] as string).length === 2 ? `20${br[3]}` : br[3];
+    return iso2(ano as string, br[2] as string, br[1] as string);
+  }
+
+  // 18-ago-2026 / 18 Aug 26 / Aug 18, 2026
+  const nomeMes = t.match(/^(\d{1,2})[\s\-/]*([A-Za-zçÇ]{3,})[\s\-/]*(\d{2,4})/);
+  if (nomeMes) {
+    const m = MESES[limpaTexto(nomeMes[2] as string).slice(0, 3)];
+    if (m) {
+      const ano = (nomeMes[3] as string).length === 2 ? `20${nomeMes[3]}` : nomeMes[3];
+      return iso2(ano as string, m, nomeMes[1] as string);
+    }
+  }
+  const mesNome = t.match(/^([A-Za-zçÇ]{3,})[\s\-/]*(\d{1,2}),?[\s\-/]*(\d{2,4})/);
+  if (mesNome) {
+    const m = MESES[limpaTexto(mesNome[1] as string).slice(0, 3)];
+    if (m) {
+      const ano = (mesNome[3] as string).length === 2 ? `20${mesNome[3]}` : mesNome[3];
+      return iso2(ano as string, m, mesNome[2] as string);
+    }
+  }
+
+  // Serial do Excel (dias desde 1899-12-30)
+  if (/^\d{5}(\.\d+)?$/.test(t)) {
+    const d = new Date(Math.round(parseFloat(t)) * 86400000 + Date.UTC(1899, 11, 30));
+    return d.toISOString().slice(0, 10);
+  }
+
+  const parsed = new Date(t);
+  if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+  return "";
 }
+
 
 /** Converte "hh:mm:ss", "mm:ss" ou número em segundos. */
 export function paraSeg(v: string) {
