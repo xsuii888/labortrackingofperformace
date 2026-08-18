@@ -4,7 +4,15 @@ import { SheetClose } from "@/components/ui/sheet";
 import { REGIOES } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 
-function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Bloco({
+  titulo,
+  resumo,
+  children,
+}: {
+  titulo: string;
+  resumo?: string;
+  children: React.ReactNode;
+}) {
   const [aberto, setAberto] = useState(false);
   return (
     <div className="mb-2">
@@ -12,12 +20,11 @@ function Bloco({ titulo, children }: { titulo: string; children: React.ReactNode
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
-        className="flex w-full items-center justify-between rounded-lg bg-dhl-red px-2 py-1.5 text-[11px] font-bold text-dhl-cream uppercase transition-all active:scale-[0.99]"
+        className="flex w-full items-center justify-between gap-2 rounded-lg bg-dhl-red px-2 py-1.5 text-[11px] font-bold text-dhl-cream uppercase transition-all active:scale-[0.99]"
       >
-        {titulo}
-        <ChevronDown
-          className={`size-3.5 transition-transform ${aberto ? "rotate-180" : ""}`}
-        />
+        <span className="flex-1 text-left">{titulo}</span>
+        {resumo && <span className="truncate text-[10px] font-semibold normal-case opacity-90">{resumo}</span>}
+        <ChevronDown className={`size-3.5 shrink-0 transition-transform ${aberto ? "rotate-180" : ""}`} />
       </button>
       {aberto && <div className="px-1 pt-1">{children}</div>}
     </div>
@@ -46,14 +53,20 @@ function Opcao({
   );
 }
 
+const resumoDe = (sel: string[]) =>
+  !sel.length ? "todos" : sel.length === 1 ? (sel[0] as string) : `${sel.length} selecionados`;
+
 export function FiltrosPanel() {
-  const { filtros, setFiltros, toggleFilial, limpar } = useFiltros();
+  const { filtros, toggle, toggleFilial, limpar } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
   const { todas } = useFarol();
 
   const filiais = useMemo(
-    () => (filtros.regiao ? (REGIOES[filtros.regiao] ?? []) : Object.values(REGIOES).flat()),
-    [filtros.regiao],
+    () =>
+      filtros.regioes.length
+        ? filtros.regioes.flatMap((r) => REGIOES[r] ?? [])
+        : Object.values(REGIOES).flat(),
+    [filtros.regioes],
   );
 
   const unicos = (get: (r: (typeof todas)[number]) => string) =>
@@ -61,7 +74,6 @@ export function FiltrosPanel() {
 
   const turnos = useMemo(() => unicos((r) => r.turno), [todas]);
   const gestores = useMemo(() => unicos((r) => r.gestor), [todas]);
-  
   const status = useMemo(() => unicos((r) => r.status), [todas]);
 
   return (
@@ -85,30 +97,26 @@ export function FiltrosPanel() {
       </header>
 
       <div className="flex-1 overflow-y-auto p-3">
-        <Bloco titulo="Data">
-          <input
-            type="date"
-            value={filtros.data}
-            list="datas-disponiveis"
-            onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))}
-            className="w-full rounded-xl border border-dhl-red bg-white px-2 py-1.5 text-sm"
-          />
-          <datalist id="datas-disponiveis">
+        <Bloco titulo="Data" resumo={resumoDe(filtros.datas)}>
+          <p className="mb-1 px-1 text-[10px] font-semibold text-neutral-600">
+            Selecione um ou mais dias
+          </p>
+          <div className="flex flex-wrap">
             {(datas ?? []).map((d) => (
-              <option key={d} value={d} />
+              <Opcao key={d} ativo={filtros.datas.includes(d)} onClick={() => toggle("datas", d)}>
+                {d.split("-").reverse().join("/")}
+              </Opcao>
             ))}
-          </datalist>
+          </div>
         </Bloco>
 
-        <Bloco titulo="Região">
+        <Bloco titulo="Região" resumo={resumoDe(filtros.regioes)}>
           <div className="flex flex-wrap">
             {Object.keys(REGIOES).map((r) => (
               <Opcao
                 key={r}
-                ativo={filtros.regiao === r}
-                onClick={() =>
-                  setFiltros((p) => ({ ...p, regiao: p.regiao === r ? null : r, filiais: [] }))
-                }
+                ativo={filtros.regioes.includes(r)}
+                onClick={() => toggle("regioes", r)}
               >
                 {r}
               </Opcao>
@@ -116,7 +124,7 @@ export function FiltrosPanel() {
           </div>
         </Bloco>
 
-        <Bloco titulo="Filial">
+        <Bloco titulo="Filial" resumo={resumoDe(filtros.filiais)}>
           <div className="flex flex-wrap">
             {filiais.map((f) => (
               <Opcao key={f} ativo={filtros.filiais.includes(f)} onClick={() => toggleFilial(f)}>
@@ -126,29 +134,24 @@ export function FiltrosPanel() {
           </div>
         </Bloco>
 
-        <Bloco titulo="Turno">
+        <Bloco titulo="Turno" resumo={resumoDe(filtros.turnos)}>
           <div className="flex flex-wrap">
             {turnos.map((t) => (
-              <Opcao
-                key={t}
-                ativo={filtros.turno === t}
-                onClick={() => setFiltros((p) => ({ ...p, turno: p.turno === t ? null : t }))}
-              >
+              <Opcao key={t} ativo={filtros.turnos.includes(t)} onClick={() => toggle("turnos", t)}>
                 {t}
               </Opcao>
             ))}
           </div>
         </Bloco>
 
-
         {!!status.length && (
-          <Bloco titulo="Status">
+          <Bloco titulo="Status" resumo={resumoDe(filtros.status)}>
             <div className="flex flex-wrap">
               {status.map((s) => (
                 <Opcao
                   key={s}
-                  ativo={filtros.status === s}
-                  onClick={() => setFiltros((p) => ({ ...p, status: p.status === s ? null : s }))}
+                  ativo={filtros.status.includes(s)}
+                  onClick={() => toggle("status", s)}
                 >
                   {s}
                 </Opcao>
@@ -157,13 +160,13 @@ export function FiltrosPanel() {
           </Bloco>
         )}
 
-        <Bloco titulo="Gestor">
+        <Bloco titulo="Gestor" resumo={resumoDe(filtros.gestores)}>
           <div className="flex flex-wrap">
             {gestores.map((g) => (
               <Opcao
                 key={g}
-                ativo={filtros.gestor === g}
-                onClick={() => setFiltros((p) => ({ ...p, gestor: p.gestor === g ? null : g }))}
+                ativo={filtros.gestores.includes(g)}
+                onClick={() => toggle("gestores", g)}
               >
                 {g}
               </Opcao>

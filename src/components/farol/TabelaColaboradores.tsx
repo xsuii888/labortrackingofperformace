@@ -98,7 +98,7 @@ export function TabelaColaboradores() {
           <tbody>
             {ordenadas.map((r) => (
               <tr
-                key={r.registro}
+                key={`${r.dia}-${r.registro}`}
                 className={`transition-colors odd:bg-white even:bg-dhl-cream/40 ${
                   r.ausente
                     ? "bg-dhl-blue-soft font-semibold"
