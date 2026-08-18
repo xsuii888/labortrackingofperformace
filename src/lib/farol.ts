@@ -126,6 +126,23 @@ export function chaveAtividade(v: string): Atividade | null {
 }
 
 /**
+ * Agrupamento de turnos usado em todo o sistema:
+ * 4º turno é contabilizado junto do 2º turno e ADM junto do 1º turno.
+ */
+export function normalizaTurno(turno: string) {
+  const t = (turno ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+  if (!t) return "";
+  if (/\bADM/.test(t) || /^1/.test(t)) return "1º TURNO";
+  if (/^4/.test(t) || /^2/.test(t)) return "2º TURNO";
+  if (/^3/.test(t)) return "3º TURNO";
+  return turno.trim();
+}
+
+/**
  * Cruza as quatro bases em uma única lista de colaboradores do dia.
  * Dias fora da escala e dias de ausência não geram pendência.
  */
@@ -193,10 +210,13 @@ export function buildRows(
       };
     }
     const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
-    const escalado = trabalhaNoDia(h.escala, data);
+    // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
+    const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
+    const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
     return {
       ...h,
       dia: data,
+      turno: normalizaTurno(h.turno),
       usuario: usuario || h.usuario,
       user_norm: usuario || h.user_norm,
       gestor: h.gestor || um?.gestor || "",
