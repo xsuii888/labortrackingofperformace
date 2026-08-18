@@ -193,10 +193,13 @@ export function buildRows(
       };
     }
     const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
-    const escalado = trabalhaNoDia(h.escala, data);
+    // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
+    const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
+    const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
     return {
       ...h,
       dia: data,
+      turno: normalizaTurno(h.turno),
       usuario: usuario || h.usuario,
       user_norm: usuario || h.user_norm,
       gestor: h.gestor || um?.gestor || "",
