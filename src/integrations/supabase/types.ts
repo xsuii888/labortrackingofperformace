@@ -131,6 +131,45 @@ export type Database = {
         }
         Relationships: []
       }
+      colaboradores_removidos: {
+        Row: {
+          cargo: string
+          created_at: string
+          filial: string
+          id: string
+          motivo: string
+          nome: string
+          registro: string
+          removido_email: string
+          removido_por: string | null
+          updated_at: string
+        }
+        Insert: {
+          cargo?: string
+          created_at?: string
+          filial?: string
+          id?: string
+          motivo?: string
+          nome?: string
+          registro: string
+          removido_email?: string
+          removido_por?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cargo?: string
+          created_at?: string
+          filial?: string
+          id?: string
+          motivo?: string
+          nome?: string
+          registro?: string
+          removido_email?: string
+          removido_por?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gestores_base: {
         Row: {
           created_at: string
@@ -319,27 +358,39 @@ export type Database = {
       }
       profiles: {
         Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
           created_at: string
           email: string
           id: string
           must_change_password: boolean
           nome: string
+          senha_definida: boolean
+          status_acesso: string
           updated_at: string
         }
         Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
           created_at?: string
           email: string
           id: string
           must_change_password?: boolean
           nome?: string
+          senha_definida?: boolean
+          status_acesso?: string
           updated_at?: string
         }
         Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
           created_at?: string
           email?: string
           id?: string
           must_change_password?: boolean
           nome?: string
+          senha_definida?: boolean
+          status_acesso?: string
           updated_at?: string
         }
         Relationships: []

@@ -127,7 +127,7 @@ export function chaveAtividade(v: string): Atividade | null {
 
 /**
  * Agrupamento de turnos usado em todo o sistema:
- * 4º turno é contabilizado junto do 2º turno e ADM junto do 1º turno.
+ * 4º turno entra no 2º, 5º turno entra no 3º e ADM entra no 1º.
  */
 export function normalizaTurno(turno: string) {
   const t = (turno ?? "")
@@ -138,8 +138,17 @@ export function normalizaTurno(turno: string) {
   if (!t) return "";
   if (/\bADM/.test(t) || /^1/.test(t)) return "1º TURNO";
   if (/^4/.test(t) || /^2/.test(t)) return "2º TURNO";
-  if (/^3/.test(t)) return "3º TURNO";
+  if (/^3/.test(t) || /^5/.test(t)) return "3º TURNO";
   return turno.trim();
+}
+
+/** Falta injustificada não abona: conta como lançamento não realizado. */
+export function faltaInjustificada(motivo: string | null | undefined) {
+  return (motivo ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .includes("INJUSTIFICAD");
 }
 
 /**
@@ -210,9 +219,12 @@ export function buildRows(
       };
     }
     const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
+    // Falta injustificada não é ausência: conta como lançamento não realizado.
+    const injustificada = faltaInjustificada(falta?.motivo);
+    const ausente = !!falta && !injustificada;
     // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
     const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
-    const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
+    const escalado = trabalhaNoDia(h.escala, data) || temLancamento || injustificada;
     return {
       ...h,
       dia: data,
@@ -223,9 +235,9 @@ export function buildRows(
       regiao: regiaoDaFilial(h.filial),
       status: um?.status ?? umPorUsuario.get(usuario)?.status ?? "",
       escalado,
-      ausente: !!falta,
+      ausente,
       motivo: falta?.motivo ?? null,
-      considerado: escalado && !falta,
+      considerado: escalado && !ausente,
       marcas,
     };
   });
