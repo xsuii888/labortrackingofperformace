@@ -219,9 +219,12 @@ export function buildRows(
       };
     }
     const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
+    // Falta injustificada não é ausência: conta como lançamento não realizado.
+    const injustificada = faltaInjustificada(falta?.motivo);
+    const ausente = !!falta && !injustificada;
     // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
     const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
-    const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
+    const escalado = trabalhaNoDia(h.escala, data) || temLancamento || injustificada;
     return {
       ...h,
       dia: data,
@@ -232,9 +235,9 @@ export function buildRows(
       regiao: regiaoDaFilial(h.filial),
       status: um?.status ?? umPorUsuario.get(usuario)?.status ?? "",
       escalado,
-      ausente: !!falta,
+      ausente,
       motivo: falta?.motivo ?? null,
-      considerado: escalado && !falta,
+      considerado: escalado && !ausente,
       marcas,
     };
   });
