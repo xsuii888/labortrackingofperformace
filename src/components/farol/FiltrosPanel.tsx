@@ -61,13 +61,13 @@ export function FiltrosPanel() {
   const { data: datas } = useDatasDisponiveis();
   const { todas } = useFarol();
 
-  const filiais = useMemo(
-    () =>
-      filtros.regioes.length
-        ? filtros.regioes.flatMap((r) => REGIOES[r] ?? [])
-        : Object.values(REGIOES).flat(),
-    [filtros.regioes],
-  );
+  // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
+  const filiais = useMemo(() => {
+    const lista = [...new Set(todas.map((r) => r.filial))].filter(Boolean).sort();
+    return filtros.regioes.length
+      ? lista.filter((f) => filtros.regioes.includes(regiaoDaFilial(f)))
+      : lista;
+  }, [todas, filtros.regioes]);
 
   const unicos = (get: (r: (typeof todas)[number]) => string) =>
     [...new Set(todas.map(get))].filter(Boolean).sort();
