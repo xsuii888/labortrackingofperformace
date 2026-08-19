@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
-import { REGIOES } from "@/lib/farol";
+import { REGIOES, regiaoDaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 
 function Bloco({
