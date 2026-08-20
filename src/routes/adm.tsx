@@ -30,10 +30,12 @@ export const Route = createFileRoute("/adm")({
 });
 
 function Adm() {
-  const abas = [...BASES.map((b) => ({ id: b.id, titulo: b.titulo })), {
-    id: "comparacao",
-    titulo: "Comparação",
-  }];
+  const abas = [
+    ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
+    { id: "comparacao", titulo: "Comparação" },
+    { id: "aprovacoes", titulo: "Aprovações" },
+    { id: "removidos", titulo: "Removidos" },
+  ];
 
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
