@@ -1,9 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { Gauge, LineChart, Loader2, LogOut, Settings } from "lucide-react";
+import { Gauge, LineChart, Settings } from "lucide-react";
 import { LogoDHL } from "@/components/farol/Layout";
-import { sair, useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -64,20 +61,6 @@ const CARDS: CardHub[] = [
 
 function Hub() {
   const navigate = useNavigate();
-  const qc = useQueryClient();
-  const { sessao, isLoading } = useSessao();
-  const liberado = sessao.perfil?.status_acesso === "aprovado" && sessao.perfil.senha_definida;
-
-  useEffect(() => {
-    if (!isLoading && !liberado) navigate({ to: "/auth", replace: true });
-  }, [isLoading, liberado, navigate]);
-
-  if (!liberado)
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow">
-        <Loader2 className="size-8 animate-spin text-dhl-red" />
-      </main>
-    );
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-dhl-yellow px-4 py-10">
@@ -86,19 +69,6 @@ function Hub() {
         <p className="mt-2 text-sm font-bold tracking-[0.3em] text-dhl-red/70 uppercase">
           Sistemas da Operação
         </p>
-        <p className="mt-3 text-xs font-semibold text-neutral-700">
-          {sessao.email}
-          {sessao.isAdmin ? " · Administrador" : ""}
-        </p>
-        <button
-          onClick={async () => {
-            await sair(qc);
-            navigate({ to: "/auth", replace: true });
-          }}
-          className="mt-2 inline-flex items-center gap-1 rounded-xl border border-dhl-red/40 bg-dhl-cream px-3 py-1 text-[11px] font-bold text-dhl-red uppercase transition-colors hover:bg-white"
-        >
-          <LogOut className="size-3.5" /> Sair
-        </button>
       </header>
 
       <div className="flex w-full max-w-4xl flex-col gap-5">

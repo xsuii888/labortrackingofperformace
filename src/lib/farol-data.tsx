@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { registrosRemovidos } from "./acesso";
 import { trabalhaNoDia } from "./escala";
 import {
   FILTROS_PADRAO,
@@ -127,14 +126,9 @@ export function useFiltros() {
   return ctx;
 }
 
-export function useRegistrosRemovidos() {
-  return useQuery({ queryKey: ["registros-removidos"], queryFn: registrosRemovidos });
-}
-
 export function useFarol() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
-  const { data: removidos } = useRegistrosRemovidos();
   const ajustado = useRef(false);
 
   // Na primeira carga, posiciona na data mais recente com lançamentos.
@@ -146,14 +140,7 @@ export function useFarol() {
   }, [datas, filtros.datas, setFiltros]);
 
   const query = useFarolData(filtros.datas);
-  const ocultos = useMemo(() => new Set(removidos ?? []), [removidos]);
-  const todas = useMemo(
-    () =>
-      (query.data ?? []).filter(
-        (r) => !ocultos.has(r.registro.toUpperCase().replace(/[^A-Z0-9]/g, "")),
-      ),
-    [query.data, ocultos],
-  );
+  const todas = useMemo(() => query.data ?? [], [query.data]);
   const rows = useMemo(() => aplicaFiltros(todas, filtros), [todas, filtros]);
   const comDados = useMemo(() => filiaisComDados(rows), [rows]);
   return { ...query, todas, rows, comDados };

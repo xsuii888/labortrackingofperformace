@@ -1,12 +1,8 @@
 import { useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpDown, Search, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUpDown, Search } from "lucide-react";
 import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
-import { removerColaboradores } from "@/lib/acesso";
-import { useSessao } from "@/lib/auth";
 
 type Col = { key: string; label: string; get: (r: ColabRow) => string };
 
@@ -24,20 +20,8 @@ const COLS: Col[] = [
 /** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
 export function TabelaColaboradores() {
   const { rows, isLoading } = useFarol();
-  const qc = useQueryClient();
-  const { sessao } = useSessao();
   const [ordem, setOrdem] = useState<{ key: string; asc: boolean }>({ key: "filial", asc: true });
   const [busca, setBusca] = useState("");
-  const [sel, setSel] = useState<Set<string>>(new Set());
-  const [removendo, setRemovendo] = useState(false);
-
-  const marcar = (reg: string) =>
-    setSel((p) => {
-      const n = new Set(p);
-      if (n.has(reg)) n.delete(reg);
-      else n.add(reg);
-      return n;
-    });
 
   const ordenadas = useMemo(() => {
     const termo = limparAcentos(busca);
@@ -61,25 +45,6 @@ export function TabelaColaboradores() {
 
   const sort = (key: string) => setOrdem((p) => ({ key, asc: p.key === key ? !p.asc : true }));
 
-  async function remover() {
-    setRemovendo(true);
-    try {
-      const itens = ordenadas
-        .filter((r) => sel.has(r.registro))
-        .map((r) => ({ registro: r.registro, nome: r.nome, filial: r.filial, cargo: r.cargo }));
-      const unicos = [...new Map(itens.map((i) => [i.registro, i])).values()];
-      await removerColaboradores(unicos, { id: sessao.userId, email: sessao.email });
-      toast.success(`${unicos.length} colaborador(es) removido(s)`);
-      setSel(new Set());
-      qc.invalidateQueries({ queryKey: ["registros-removidos"] });
-      qc.invalidateQueries({ queryKey: ["removidos"] });
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setRemovendo(false);
-    }
-  }
-
   return (
     <section className="animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden rounded-2xl border border-dhl-red/40 bg-dhl-cream shadow-sm duration-500">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-dhl-red px-3 py-2">
@@ -95,32 +60,11 @@ export function TabelaColaboradores() {
             className="w-52 bg-transparent text-[11px] outline-none sm:w-72"
           />
         </label>
-        {sessao.isAdmin && (
-          <button
-            onClick={remover}
-            disabled={!sel.size || removendo}
-            className="flex items-center gap-1 rounded-xl bg-white px-3 py-1 text-[11px] font-bold text-dhl-red uppercase transition-colors hover:bg-dhl-yellow disabled:opacity-50"
-          >
-            <Trash2 className="size-3.5" /> Remover {sel.size ? `(${sel.size})` : ""}
-          </button>
-        )}
       </div>
       <div className="max-h-[70vh] overflow-auto bg-white">
         <table className="w-full border-collapse text-[10px]">
           <thead className="sticky top-0 z-10">
             <tr className="bg-dhl-red text-dhl-cream">
-              {sessao.isAdmin && (
-                <th className="border-r border-dhl-cream/25 px-2 py-1.5">
-                  <input
-                    type="checkbox"
-                    aria-label="Selecionar todos"
-                    checked={!!ordenadas.length && ordenadas.every((r) => sel.has(r.registro))}
-                    onChange={(e) =>
-                      setSel(e.target.checked ? new Set(ordenadas.map((r) => r.registro)) : new Set())
-                    }
-                  />
-                </th>
-              )}
               {COLS.map((c) => (
                 <th
                   key={c.key}
@@ -163,16 +107,6 @@ export function TabelaColaboradores() {
                       : "hover:bg-dhl-yellow/40"
                 }`}
               >
-                {sessao.isAdmin && (
-                  <td className="border-r border-b border-neutral-200 px-2 py-1 text-center">
-                    <input
-                      type="checkbox"
-                      aria-label={`Selecionar ${r.nome}`}
-                      checked={sel.has(r.registro)}
-                      onChange={() => marcar(r.registro)}
-                    />
-                  </td>
-                )}
                 {COLS.map((c) => (
                   <td
                     key={c.key}
