@@ -95,6 +95,15 @@ export function TabelaColaboradores() {
             className="w-52 bg-transparent text-[11px] outline-none sm:w-72"
           />
         </label>
+        {sessao.isAdmin && (
+          <button
+            onClick={remover}
+            disabled={!sel.size || removendo}
+            className="flex items-center gap-1 rounded-xl bg-white px-3 py-1 text-[11px] font-bold text-dhl-red uppercase transition-colors hover:bg-dhl-yellow disabled:opacity-50"
+          >
+            <Trash2 className="size-3.5" /> Remover {sel.size ? `(${sel.size})` : ""}
+          </button>
+        )}
       </div>
       <div className="max-h-[70vh] overflow-auto bg-white">
         <table className="w-full border-collapse text-[10px]">
