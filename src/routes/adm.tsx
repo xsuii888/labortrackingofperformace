@@ -59,6 +59,12 @@ function Adm() {
         <TabsContent value="comparacao" className="mt-0">
           <ComparacaoBases />
         </TabsContent>
+        <TabsContent value="aprovacoes" className="mt-0">
+          <PainelAprovacoes />
+        </TabsContent>
+        <TabsContent value="removidos" className="mt-0">
+          <PainelRemovidos />
+        </TabsContent>
       </Tabs>
     </Layout>
   );
