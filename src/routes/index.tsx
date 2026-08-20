@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Gauge, LineChart, Settings } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { Gauge, LineChart, Loader2, LogOut, Settings } from "lucide-react";
 import { LogoDHL } from "@/components/farol/Layout";
+import { sair, useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
