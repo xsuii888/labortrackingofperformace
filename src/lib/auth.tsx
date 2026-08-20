@@ -7,6 +7,8 @@ export type Perfil = {
   email: string;
   nome: string;
   must_change_password: boolean;
+  status_acesso: "pendente" | "aprovado" | "recusado";
+  senha_definida: boolean;
 };
 
 export type Sessao = {
