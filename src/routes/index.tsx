@@ -61,6 +61,20 @@ const CARDS: CardHub[] = [
 
 function Hub() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { sessao, isLoading } = useSessao();
+  const liberado = sessao.perfil?.status_acesso === "aprovado" && sessao.perfil.senha_definida;
+
+  useEffect(() => {
+    if (!isLoading && !liberado) navigate({ to: "/auth", replace: true });
+  }, [isLoading, liberado, navigate]);
+
+  if (!liberado)
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow">
+        <Loader2 className="size-8 animate-spin text-dhl-red" />
+      </main>
+    );
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-dhl-yellow px-4 py-10">
