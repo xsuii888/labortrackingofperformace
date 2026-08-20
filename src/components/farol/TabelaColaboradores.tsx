@@ -1,8 +1,12 @@
 import { useMemo, useState } from "react";
-import { ArrowUpDown, Search } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowUpDown, Search, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
+import { removerColaboradores } from "@/lib/acesso";
+import { useSessao } from "@/lib/auth";
 
 type Col = { key: string; label: string; get: (r: ColabRow) => string };
 
