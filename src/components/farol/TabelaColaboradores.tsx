@@ -109,6 +109,18 @@ export function TabelaColaboradores() {
         <table className="w-full border-collapse text-[10px]">
           <thead className="sticky top-0 z-10">
             <tr className="bg-dhl-red text-dhl-cream">
+              {sessao.isAdmin && (
+                <th className="border-r border-dhl-cream/25 px-2 py-1.5">
+                  <input
+                    type="checkbox"
+                    aria-label="Selecionar todos"
+                    checked={!!ordenadas.length && ordenadas.every((r) => sel.has(r.registro))}
+                    onChange={(e) =>
+                      setSel(e.target.checked ? new Set(ordenadas.map((r) => r.registro)) : new Set())
+                    }
+                  />
+                </th>
+              )}
               {COLS.map((c) => (
                 <th
                   key={c.key}
