@@ -24,8 +24,20 @@ const COLS: Col[] = [
 /** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
 export function TabelaColaboradores() {
   const { rows, isLoading } = useFarol();
+  const qc = useQueryClient();
+  const { sessao } = useSessao();
   const [ordem, setOrdem] = useState<{ key: string; asc: boolean }>({ key: "filial", asc: true });
   const [busca, setBusca] = useState("");
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [removendo, setRemovendo] = useState(false);
+
+  const marcar = (reg: string) =>
+    setSel((p) => {
+      const n = new Set(p);
+      if (n.has(reg)) n.delete(reg);
+      else n.add(reg);
+      return n;
+    });
 
   const ordenadas = useMemo(() => {
     const termo = limparAcentos(busca);
