@@ -86,6 +86,19 @@ function Hub() {
         <p className="mt-2 text-sm font-bold tracking-[0.3em] text-dhl-red/70 uppercase">
           Sistemas da Operação
         </p>
+        <p className="mt-3 text-xs font-semibold text-neutral-700">
+          {sessao.email}
+          {sessao.isAdmin ? " · Administrador" : ""}
+        </p>
+        <button
+          onClick={async () => {
+            await sair(qc);
+            navigate({ to: "/auth", replace: true });
+          }}
+          className="mt-2 inline-flex items-center gap-1 rounded-xl border border-dhl-red/40 bg-dhl-cream px-3 py-1 text-[11px] font-bold text-dhl-red uppercase transition-colors hover:bg-white"
+        >
+          <LogOut className="size-3.5" /> Sair
+        </button>
       </header>
 
       <div className="flex w-full max-w-4xl flex-col gap-5">
