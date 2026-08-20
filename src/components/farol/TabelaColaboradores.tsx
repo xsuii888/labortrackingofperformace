@@ -163,6 +163,16 @@ export function TabelaColaboradores() {
                       : "hover:bg-dhl-yellow/40"
                 }`}
               >
+                {sessao.isAdmin && (
+                  <td className="border-r border-b border-neutral-200 px-2 py-1 text-center">
+                    <input
+                      type="checkbox"
+                      aria-label={`Selecionar ${r.nome}`}
+                      checked={sel.has(r.registro)}
+                      onChange={() => marcar(r.registro)}
+                    />
+                  </td>
+                )}
                 {COLS.map((c) => (
                   <td
                     key={c.key}
