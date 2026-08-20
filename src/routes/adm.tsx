@@ -3,6 +3,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
+import { PainelAprovacoes } from "@/components/farol/PainelAprovacoes";
+import { PainelRemovidos } from "@/components/farol/PainelRemovidos";
 import { BASES } from "@/lib/adm-import";
 
 export const Route = createFileRoute("/adm")({
