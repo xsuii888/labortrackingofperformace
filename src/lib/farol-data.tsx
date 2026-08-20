@@ -146,7 +146,14 @@ export function useFarol() {
   }, [datas, filtros.datas, setFiltros]);
 
   const query = useFarolData(filtros.datas);
-  const todas = useMemo(() => query.data ?? [], [query.data]);
+  const ocultos = useMemo(() => new Set(removidos ?? []), [removidos]);
+  const todas = useMemo(
+    () =>
+      (query.data ?? []).filter(
+        (r) => !ocultos.has(r.registro.toUpperCase().replace(/[^A-Z0-9]/g, "")),
+      ),
+    [query.data, ocultos],
+  );
   const rows = useMemo(() => aplicaFiltros(todas, filtros), [todas, filtros]);
   const comDados = useMemo(() => filiaisComDados(rows), [rows]);
   return { ...query, todas, rows, comDados };
