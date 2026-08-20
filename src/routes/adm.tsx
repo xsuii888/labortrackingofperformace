@@ -3,6 +3,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
+import { PainelAprovacoes } from "@/components/farol/PainelAprovacoes";
+import { PainelRemovidos } from "@/components/farol/PainelRemovidos";
 import { BASES } from "@/lib/adm-import";
 
 export const Route = createFileRoute("/adm")({
@@ -28,10 +30,12 @@ export const Route = createFileRoute("/adm")({
 });
 
 function Adm() {
-  const abas = [...BASES.map((b) => ({ id: b.id, titulo: b.titulo })), {
-    id: "comparacao",
-    titulo: "Comparação",
-  }];
+  const abas = [
+    ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
+    { id: "comparacao", titulo: "Comparação" },
+    { id: "aprovacoes", titulo: "Aprovações" },
+    { id: "removidos", titulo: "Removidos" },
+  ];
 
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
@@ -54,6 +58,12 @@ function Adm() {
         ))}
         <TabsContent value="comparacao" className="mt-0">
           <ComparacaoBases />
+        </TabsContent>
+        <TabsContent value="aprovacoes" className="mt-0">
+          <PainelAprovacoes />
+        </TabsContent>
+        <TabsContent value="removidos" className="mt-0">
+          <PainelRemovidos />
         </TabsContent>
       </Tabs>
     </Layout>
