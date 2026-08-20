@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { registrosRemovidos } from "./acesso";
 import { trabalhaNoDia } from "./escala";
 import {
   FILTROS_PADRAO,
