@@ -126,9 +126,14 @@ export function useFiltros() {
   return ctx;
 }
 
+export function useRegistrosRemovidos() {
+  return useQuery({ queryKey: ["registros-removidos"], queryFn: registrosRemovidos });
+}
+
 export function useFarol() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
+  const { data: removidos } = useRegistrosRemovidos();
   const ajustado = useRef(false);
 
   // Na primeira carga, posiciona na data mais recente com lançamentos.
