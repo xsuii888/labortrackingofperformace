@@ -61,6 +61,25 @@ export function TabelaColaboradores() {
 
   const sort = (key: string) => setOrdem((p) => ({ key, asc: p.key === key ? !p.asc : true }));
 
+  async function remover() {
+    setRemovendo(true);
+    try {
+      const itens = ordenadas
+        .filter((r) => sel.has(r.registro))
+        .map((r) => ({ registro: r.registro, nome: r.nome, filial: r.filial, cargo: r.cargo }));
+      const unicos = [...new Map(itens.map((i) => [i.registro, i])).values()];
+      await removerColaboradores(unicos, { id: sessao.userId, email: sessao.email });
+      toast.success(`${unicos.length} colaborador(es) removido(s)`);
+      setSel(new Set());
+      qc.invalidateQueries({ queryKey: ["registros-removidos"] });
+      qc.invalidateQueries({ queryKey: ["removidos"] });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setRemovendo(false);
+    }
+  }
+
   return (
     <section className="animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden rounded-2xl border border-dhl-red/40 bg-dhl-cream shadow-sm duration-500">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-dhl-red px-3 py-2">
