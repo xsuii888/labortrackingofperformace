@@ -7,7 +7,7 @@ import { useFarol } from "@/lib/farol-data";
 /** Mostra apenas a sigla da filial (remove "FILIAL", "CD", códigos etc.). */
 function siglaFilial(v: string) {
   const limpo = (v ?? "")
-    .replace(/\bFILIAIS?\b/gi, "")
+    .replace(/\bFILIA(?:L|IS)\b/gi, "")
     .replace(/[-–—]/g, " ")
     .trim();
   const partes = limpo.split(/\s+/).filter(Boolean);
