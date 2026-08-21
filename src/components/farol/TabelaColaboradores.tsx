@@ -1,18 +1,8 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Search } from "lucide-react";
-import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "@/lib/farol";
+import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, siglaFilial, type ColabRow } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
-
-/** Mostra apenas a sigla da filial (remove "FILIAL", "CD", códigos etc.). */
-function siglaFilial(v: string) {
-  const limpo = (v ?? "")
-    .replace(/\bFILIA(?:L|IS)\b/gi, "")
-    .replace(/[-–—]/g, " ")
-    .trim();
-  const partes = limpo.split(/\s+/).filter(Boolean);
-  return (partes[0] ?? "").toUpperCase();
-}
 
 type Col = { key: string; label: string; w: string; get: (r: ColabRow) => string };
 

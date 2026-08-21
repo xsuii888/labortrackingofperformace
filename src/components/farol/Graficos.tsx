@@ -1,4 +1,4 @@
-import { fmtPct, type LinhaTurno } from "@/lib/farol";
+import { fmtPct, siglaFilial, type LinhaTurno } from "@/lib/farol";
 
 /** Acima de 85% o gráfico passa a ser verde. */
 const META = 0.85;
@@ -54,7 +54,7 @@ export function BarrasRealizadoPendente({
                 </div>
               )}
             </div>
-            <span className="text-[9px] font-bold text-neutral-800">{d.filial}</span>
+            <span className="text-[9px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
           </button>
         );
       })}
@@ -99,7 +99,7 @@ export function BarrasVerticais({
                 {fmtPct(d.pct)}
               </span>
             </div>
-            <span className="text-[10px] font-bold text-neutral-800">{d.filial}</span>
+            <span className="text-[10px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
           </button>
         );
       })}
