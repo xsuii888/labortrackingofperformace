@@ -152,9 +152,16 @@ function Hub() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black">
+    <main className="flex h-screen w-screen items-center justify-center overflow-hidden bg-black">
       <h1 className="sr-only">Operational Performance Hub — DHL Supply Chain</h1>
-      <div className="relative w-full" style={{ aspectRatio: "1920 / 1080" }}>
+      <div
+        className="relative"
+        style={{
+          aspectRatio: "1920 / 1080",
+          width: "min(100vw, calc(100vh * 1920 / 1080))",
+          height: "min(100vh, calc(100vw * 1080 / 1920))",
+        }}
+      >
         <img
           src={hubImg.url}
           alt="Operational Performance Hub da DHL Supply Chain com os painéis Farol de Lançamentos, Farol de Cultura, Process Confirmation e Span of Control"
