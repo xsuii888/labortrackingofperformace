@@ -241,62 +241,130 @@ export function MapaBrasil() {
 
 
 
+  /** Rótulos posicionados dentro do território do estado, em colunas separadas por linhas. */
+  const rotulos = useMemo(() => {
+    if (!estado) return [];
+    const bx = b.x * k + tx;
+    const by = b.y * k + ty;
+    const bw = b.w * k;
+    const bh = b.h * k;
+    const marcas = estado.filiais.map((f) => ({
+      f,
+      sx: px(f.lon) * k + tx,
+      sy: py(f.lat) * k + ty,
+    }));
+    const cx = bx + bw / 2;
+    const esq = marcas.filter((m) => m.sx <= cx).sort((a, c) => a.sy - c.sy);
+    const dir = marcas.filter((m) => m.sx > cx).sort((a, c) => a.sy - c.sy);
+    const dentro = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+    const posicionar = (lista: typeof marcas, lado: "esq" | "dir") =>
+      lista.map((m, i) => {
+        const lx =
+          lado === "esq"
+            ? dentro(bx + 14, 8, W - LARGURA_ROTULO - 8)
+            : dentro(bx + bw - LARGURA_ROTULO - 14, 8, W - LARGURA_ROTULO - 8);
+        const passo = ALTURA_ROTULO + 12;
+        const inicio = dentro(
+          by + bh / 2 - ((lista.length - 1) * passo) / 2,
+          12,
+          H - lista.length * passo,
+        );
+        return { ...m, lx, ly: inicio + i * passo, lado };
+      });
+    return [...posicionar(esq, "esq"), ...posicionar(dir, "dir")];
+  }, [estado, b.x, b.y, b.w, b.h, k, tx, ty]);
+
   return (
-    <div className="relative overflow-hidden rounded-xl border border-dhl-red/30 bg-dhl-cream/40">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(120%_120%_at_50%_0%,#1b2333_0%,#0a0e17_60%,#05070c_100%)] shadow-[0_20px_60px_-20px_rgba(0,0,0,.8)]">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Mapa do Brasil com as filiais DHL">
+        <defs>
+          <pattern id="malha" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.05)" strokeWidth="1" />
+          </pattern>
+          <filter id="brilho" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="6" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <rect width={W} height={H} fill="url(#malha)" />
+
         <g style={{ transform: `translate(${tx}px, ${ty}px) scale(${k})`, transition: "transform 600ms ease" }}>
-          <path d={path(BRASIL)} className="fill-neutral-200 stroke-neutral-400" strokeWidth={1.5} />
+          <path
+            d={path(BRASIL)}
+            fill="rgba(255,255,255,.04)"
+            stroke="rgba(255,255,255,.18)"
+            strokeWidth={1.2}
+          />
           {ESTADOS.map((e) => (
             <path
               key={e.uf}
               d={path(e.poly)}
               onMouseEnter={() => setAtivo(e.uf)}
               onMouseLeave={() => setAtivo((a) => (a === e.uf ? null : a))}
-              className={`cursor-pointer transition-colors ${ativo === e.uf ? "fill-dhl-red/80" : "fill-dhl-red/40"} stroke-dhl-red`}
-              strokeWidth={1.5}
+              className="cursor-pointer transition-all"
+              fill={ativo === e.uf ? "rgba(212,0,0,.55)" : "rgba(212,0,0,.16)"}
+              stroke={ativo === e.uf ? "#FFCC00" : "rgba(212,0,0,.75)"}
+              strokeWidth={ativo === e.uf ? 2 / k : 1.2 / k}
             />
           ))}
-          {estado?.filiais.map((f) => {
-              const x = px(f.lon);
-              const y = py(f.lat);
-              const pct = pcts.get(f.sigla);
-              return (
-                <g key={f.sigla} style={{ transform: `translate(${x}px, ${y}px) scale(${1 / k})` }}>
-                  <line
-                    x1={0}
-                    y1={0}
-                    x2={f.dx + (f.dx < 0 ? LARGURA_ROTULO : 0)}
-                    y2={f.dy + ALTURA_ROTULO / 2}
-                    className="stroke-dhl-red/70"
-                    strokeWidth={1.5}
+        </g>
+
+        {/* Demarcações e rótulos em coordenadas de tela, sempre dentro do território */}
+        <g>
+          {rotulos.map(({ f, sx, sy, lx, ly, lado }) => {
+            const pct = pcts.get(f.sigla);
+            const ax = lado === "esq" ? lx + LARGURA_ROTULO : lx;
+            return (
+              <g key={f.sigla}>
+                <line
+                  x1={sx}
+                  y1={sy}
+                  x2={ax}
+                  y2={ly + ALTURA_ROTULO / 2}
+                  stroke="rgba(255,204,0,.7)"
+                  strokeWidth={1.2}
+                  strokeDasharray="4 3"
+                />
+                <circle cx={sx} cy={sy} r={8} fill="rgba(255,204,0,.25)" filter="url(#brilho)" />
+                <circle cx={sx} cy={sy} r={4} fill="#FFCC00" stroke="#D40511" strokeWidth={1.5} />
+                <g transform={`translate(${lx},${ly})`}>
+                  <rect
+                    width={LARGURA_ROTULO}
+                    height={ALTURA_ROTULO}
+                    rx={8}
+                    fill="rgba(10,14,23,.85)"
+                    stroke="rgba(255,255,255,.15)"
                   />
-                  <circle r={5} className="fill-dhl-yellow stroke-dhl-red" strokeWidth={2} />
-                  <g transform={`translate(${f.dx},${f.dy})`}>
-                    <rect
-                      width={LARGURA_ROTULO}
-                      height={ALTURA_ROTULO}
-                      rx={6}
-                      className="fill-white stroke-dhl-red/40"
-                      strokeWidth={1}
-                    />
-                    <text x={7} y={13} className="fill-dhl-red text-[10px] font-extrabold">
-                      {f.sigla} — {pct != null ? fmtPct(pct) : "sem dados"}
-                    </text>
-                    <text x={7} y={24} className="fill-neutral-600 text-[9px] font-semibold">
-                      {f.cidade}
-                    </text>
-                  </g>
+                  <rect width={3} height={ALTURA_ROTULO} rx={2} fill="#D40511" />
+                  <text x={11} y={13} className="text-[10px] font-extrabold" fill="#FFCC00">
+                    {f.sigla}
+                    <tspan fill="#ffffff"> · {pct != null ? fmtPct(pct) : "sem dados"}</tspan>
+                  </text>
+                  <text x={11} y={24} className="text-[9px] font-semibold" fill="rgba(255,255,255,.6)">
+                    {f.cidade}
+                  </text>
                 </g>
-              );
-            })}
+              </g>
+            );
+          })}
         </g>
       </svg>
 
-      <div className="pointer-events-none absolute top-3 left-3 rounded-lg bg-white/90 px-3 py-2 text-[11px] font-bold text-dhl-red shadow">
-        {estado ? `${estado.nome} — média ${media != null ? fmtPct(media) : "—"}` : "Passe o mouse sobre os estados do Sudeste"}
-
-        {dia && <span className="ml-2 font-semibold text-neutral-500">{dia}</span>}
+      <div className="pointer-events-none absolute top-3 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
+        {estado ? (
+          <>
+            <span className="text-dhl-yellow">{estado.nome}</span> · média{" "}
+            {media != null ? fmtPct(media) : "—"}
+          </>
+        ) : (
+          "Passe o mouse sobre um estado para ampliar"
+        )}
+        {dia && <span className="ml-2 font-semibold text-white/50">{dia}</span>}
       </div>
     </div>
   );
 }
+
