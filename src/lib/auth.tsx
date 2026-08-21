@@ -29,7 +29,12 @@ async function carregarSessao(): Promise<Sessao> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const [{ data: perfil }, { data: papeis }] = await Promise.all([
-    client.from("profiles").select("id,email,nome,must_change_password").eq("id", user.id).maybeSingle(),
+    client
+      .from("profiles")
+      .select("id,email,nome,must_change_password,senha_definida,status_acesso")
+      .eq("id", user.id)
+      .maybeSingle(),
+
     client.from("user_roles").select("role").eq("user_id", user.id),
   ]);
 
