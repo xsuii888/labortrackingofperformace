@@ -66,6 +66,21 @@ function bboxPath(d: string) {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
+/** Centro do maior polígono do estado (para posicionar a sigla). */
+function centroPath(d: string) {
+  const partes = d.split("M").filter(Boolean);
+  let melhor = { area: -1, x: 0, y: 0 };
+  for (const p of partes) {
+    const b = bboxPath(p);
+    const area = b.w * b.h;
+    if (area > melhor.area) melhor = { area, x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  }
+  return { x: melhor.x, y: melhor.y };
+}
+
+const CENTROS = new Map(ESTADOS_GEO.map((e) => [e.uf, centroPath(e.d)]));
+
+
 export function MapaBrasil() {
   const [ativo, setAtivo] = useState<string | null>(null);
   const { data: datas } = useDatasDisponiveis();
@@ -164,6 +179,28 @@ export function MapaBrasil() {
                 strokeWidth={(sel ? 1.6 : 0.8) / k}
                 strokeLinejoin="round"
               />
+            );
+          })}
+
+          {/* Siglas dos estados */}
+          {ESTADOS_GEO.map((e) => {
+            const c = CENTROS.get(e.uf)!;
+            const temFilial = !!FILIAIS[e.uf];
+            if (ativo && ativo !== e.uf) return null;
+            return (
+              <text
+                key={`uf-${e.uf}`}
+                x={c.x}
+                y={c.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                pointerEvents="none"
+                fontSize={(temFilial ? 12 : 10) / k}
+                fontWeight={800}
+                fill={ativo === e.uf ? "#FFCC00" : temFilial ? "rgba(255,255,255,.85)" : "rgba(255,255,255,.4)"}
+              >
+                {e.uf}
+              </text>
             );
           })}
 
