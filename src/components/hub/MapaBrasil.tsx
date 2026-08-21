@@ -339,9 +339,12 @@ export function MapaBrasil() {
                   stroke="rgba(255,204,0,.7)"
                   strokeWidth={1.2}
                   strokeDasharray="4 3"
+                  className="mapa-linha"
                 />
+                <circle cx={sx} cy={sy} r={6} fill="none" stroke="#FFCC00" strokeWidth={1.5} className="mapa-pulso" />
                 <circle cx={sx} cy={sy} r={8} fill="rgba(255,204,0,.25)" filter="url(#brilho)" />
                 <circle cx={sx} cy={sy} r={4} fill="#FFCC00" stroke="#D40511" strokeWidth={1.5} />
+
                 <g transform={`translate(${lx},${ly})`}>
                   <rect
                     width={LARGURA_ROTULO}
