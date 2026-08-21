@@ -62,14 +62,14 @@ export function TabelaColaboradores() {
         </label>
       </div>
       <div className="max-h-[70vh] overflow-auto bg-white">
-        <table className="w-full border-collapse text-[10px]">
+        <table className="w-full border-collapse text-[11px] leading-none font-bold">
           <thead className="sticky top-0 z-10">
             <tr className="bg-dhl-red text-dhl-cream">
               {COLS.map((c) => (
                 <th
                   key={c.key}
                   onClick={() => sort(c.key)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1.5 text-left font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1 text-left font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   <span className="inline-flex items-center gap-0.5">
                     {c.label} <ArrowUpDown className="size-2.5 opacity-70" />
@@ -80,19 +80,19 @@ export function TabelaColaboradores() {
                 <th
                   key={a}
                   onClick={() => sort(`mark:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1.5 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   {a}
                 </th>,
                 <th
                   key={`${a}-t`}
                   onClick={() => sort(`time:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1.5 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   Tempo {a}
                 </th>,
               ])}
-              <th className="px-2 py-1.5 font-bold uppercase">Motivo</th>
+              <th className="px-2 py-1 font-bold uppercase">Motivo</th>
             </tr>
           </thead>
           <tbody>
@@ -110,15 +110,15 @@ export function TabelaColaboradores() {
                 {COLS.map((c) => (
                   <td
                     key={c.key}
-                    className="border-r border-b border-neutral-200 px-2 py-1 whitespace-nowrap"
+                    className="border-r border-b border-neutral-200 px-2 py-0 whitespace-nowrap"
                   >
                     {c.get(r)}
                   </td>
                 ))}
                 {ATIVIDADES.map((a) => [
-                  <td key={a} className="border-r border-b border-neutral-200 px-1 py-1 text-center">
+                  <td key={a} className="border-r border-b border-neutral-200 px-1 py-0 text-center">
                     <span
-                      className={`inline-flex size-9 items-center justify-center rounded-md text-lg font-black text-white shadow-sm ring-1 ring-black/10 ${
+                      className={`inline-flex size-5 items-center justify-center rounded text-[11px] font-black leading-none text-white shadow-sm ring-1 ring-black/10 ${
                         !r.considerado
                           ? "bg-neutral-400"
                           : r.marcas[a].feito
@@ -132,12 +132,12 @@ export function TabelaColaboradores() {
                   </td>,
                   <td
                     key={`${a}-t`}
-                    className="border-r border-b border-neutral-200 px-2 py-1 text-center whitespace-nowrap"
+                    className="border-r border-b border-neutral-200 px-2 py-0 text-center whitespace-nowrap"
                   >
                     {fmtTempo(r.marcas[a].tempo)}
                   </td>,
                 ])}
-                <td className="border-r border-b border-neutral-200 px-2 py-1 whitespace-nowrap">
+                <td className="border-r border-b border-neutral-200 px-2 py-0 whitespace-nowrap">
                   {r.motivo ?? (!r.escalado ? "Fora de escala" : "")}
                 </td>
               </tr>
