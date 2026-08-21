@@ -358,18 +358,37 @@ export function MapaBrasil() {
         </g>
       </svg>
 
-      <div className="pointer-events-none absolute top-3 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
+      {/* Identidade DHL */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-dhl-red via-dhl-yellow to-dhl-red" />
+      <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur">
+        <span className="text-[15px] font-black italic tracking-tight text-dhl-red">DHL</span>
+        <span className="h-4 w-px bg-white/20" />
+        <span className="text-[10px] font-bold uppercase tracking-widest text-dhl-yellow">Supply Chain</span>
+      </div>
+
+      <div className="pointer-events-none absolute top-4 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
         {estado ? (
           <>
             <span className="text-dhl-yellow">{estado.nome}</span> · média{" "}
             {media != null ? fmtPct(media) : "—"}
           </>
         ) : (
-          "Passe o mouse sobre um estado para ampliar"
+          "Clique em um estado para ampliar"
         )}
         {dia && <span className="ml-2 font-semibold text-white/50">{dia}</span>}
       </div>
+
+      {estado && (
+        <button
+          type="button"
+          onClick={() => setAtivo(null)}
+          className="absolute bottom-3 left-3 rounded-lg border border-dhl-yellow/40 bg-dhl-yellow/10 px-3 py-1.5 text-[11px] font-bold text-dhl-yellow transition hover:bg-dhl-yellow/20"
+        >
+          ← Ver Brasil
+        </button>
+      )}
     </div>
+
   );
 }
 
