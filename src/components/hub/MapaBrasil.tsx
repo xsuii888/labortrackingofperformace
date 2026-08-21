@@ -32,6 +32,8 @@ const SAO_PAULO: [number, number][] = [
 type Filial = {
   sigla: string;
   cidade: string;
+  /** Nomes possíveis da filial no banco (já normalizados). */
+  chaves: string[];
   lon: number;
   lat: number;
   /** Deslocamento do rótulo (px de tela) para não sobrepor os vizinhos. */
@@ -42,12 +44,17 @@ type Filial = {
 const LARGURA_ROTULO = 132;
 const ALTURA_ROTULO = 30;
 
+/** "FILIAL SPG" -> "SPG", "HUB" -> "HUB". */
+const normFilial = (s: string) =>
+  s.toUpperCase().replace(/^FILIAL\s+/, "").replace(/\s+/g, " ").trim();
+
 const FILIAIS_SP: Filial[] = [
-  { sigla: "RAO", cidade: "Ribeirão Preto", lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
-  { sigla: "LOU", cidade: "Louveira", lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
-  { sigla: "SPG", cidade: "Guarulhos", lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
-  { sigla: "SPB", cidade: "Jandira (SPB / HUB)", lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
+  { sigla: "RAO", cidade: "Ribeirão Preto", chaves: ["RAO"], lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
+  { sigla: "LOU", cidade: "Louveira", chaves: ["LOU"], lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
+  { sigla: "SPG", cidade: "Guarulhos", chaves: ["SPG"], lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
+  { sigla: "SPB", cidade: "Jandira (SPB / HUB)", chaves: ["SPB", "SP", "HUB"], lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
 ];
+
 
 function bbox(pts: [number, number][]) {
   const xs = pts.map(([lo]) => px(lo));
@@ -69,7 +76,13 @@ export function MapaBrasil() {
   const pcts = useMemo(() => {
     const lista = rows ?? [];
     const ranking = rankingFiliais(lista, filiaisComDados(lista));
-    return new Map(ranking.map((r) => [r.filial.toUpperCase(), r.pct]));
+    const porNome = new Map(ranking.map((r) => [normFilial(r.filial), r.pct]));
+    const out = new Map<string, number>();
+    for (const f of FILIAIS_SP) {
+      const achados = f.chaves.map((c) => porNome.get(c)).filter((v): v is number => v != null);
+      if (achados.length) out.set(f.sigla, achados.reduce((s, v) => s + v, 0) / achados.length);
+    }
+    return out;
   }, [rows]);
 
   const b = bbox(SAO_PAULO);
@@ -82,6 +95,7 @@ export function MapaBrasil() {
     const vals = FILIAIS_SP.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
     return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
   }, [pcts]);
+
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-dhl-red/30 bg-dhl-cream/40">
