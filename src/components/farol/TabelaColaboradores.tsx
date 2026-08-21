@@ -4,10 +4,20 @@ import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, type ColabRow } from "
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
 
+/** Mostra apenas a sigla da filial (remove "FILIAL", "CD", códigos etc.). */
+function siglaFilial(v: string) {
+  const limpo = (v ?? "")
+    .replace(/\bFILIAIS?\b/gi, "")
+    .replace(/[-–—]/g, " ")
+    .trim();
+  const partes = limpo.split(/\s+/).filter(Boolean);
+  return (partes[0] ?? "").toUpperCase();
+}
+
 type Col = { key: string; label: string; get: (r: ColabRow) => string };
 
 const COLS: Col[] = [
-  { key: "filial", label: "Filial", get: (r) => r.filial },
+  { key: "filial", label: "Filial", get: (r) => siglaFilial(r.filial) },
   { key: "registro", label: "Registro", get: (r) => r.registro },
   { key: "usuario", label: "User", get: (r) => r.usuario },
   { key: "nome", label: "Nome", get: (r) => r.nome },
