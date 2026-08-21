@@ -190,3 +190,39 @@
     opacity: 0.08;
   }
 }
+
+@keyframes mapa-tracejado {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes mapa-pulso {
+  0% {
+    r: 6;
+    opacity: 0.55;
+  }
+  70% {
+    r: 16;
+    opacity: 0;
+  }
+  100% {
+    r: 16;
+    opacity: 0;
+  }
+}
+
+.mapa-linha {
+  animation: mapa-tracejado 1s linear infinite;
+}
+
+.mapa-pulso {
+  animation: mapa-pulso 2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa-linha,
+  .mapa-pulso {
+    animation: none;
+  }
+}
