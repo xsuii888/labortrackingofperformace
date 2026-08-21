@@ -99,16 +99,18 @@ export function FiltrosPanel() {
       <div className="flex-1 overflow-y-auto p-3">
         <Bloco titulo="Data" resumo={resumoDe(filtros.datas)}>
           <p className="mb-1 px-1 text-[10px] font-semibold text-neutral-600">
-            Selecione um ou mais dias
+            Escolha um ou mais dias no calendário
           </p>
-          <div className="flex flex-wrap">
-            {(datas ?? []).map((d) => (
-              <Opcao key={d} ativo={filtros.datas.includes(d)} onClick={() => toggle("datas", d)}>
-                {d.split("-").reverse().join("/")}
-              </Opcao>
-            ))}
-          </div>
+          <Calendar
+            mode="multiple"
+            selected={filtros.datas.map(paraDate)}
+            onSelect={(dias) => definir("datas", (dias ?? []).map(paraISO).sort())}
+            disabled={(d) => !disponiveis.has(paraISO(d))}
+            defaultMonth={filtros.datas[0] ? paraDate(filtros.datas[0]) : undefined}
+            className="pointer-events-auto rounded-xl border border-dhl-red/30 bg-white p-2"
+          />
         </Bloco>
+
 
         <Bloco titulo="Região" resumo={resumoDe(filtros.regioes)}>
           <div className="flex flex-wrap">
