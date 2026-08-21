@@ -89,7 +89,7 @@ export function TabelaColaboradores() {
                 <th
                   key={c.key}
                   onClick={() => sort(c.key)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-1 py-1 text-left text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/60 px-1 py-1 text-left text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   <span className="inline-flex items-center gap-0.5">
                     {c.label} <ArrowUpDown className="size-2.5 opacity-70" />
@@ -100,14 +100,14 @@ export function TabelaColaboradores() {
                 <th
                   key={a}
                   onClick={() => sort(`mark:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/60 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   {a}
                 </th>,
                 <th
                   key={`${a}-t`}
                   onClick={() => sort(`time:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/60 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   Tempo de {a}
                 </th>,
@@ -130,14 +130,14 @@ export function TabelaColaboradores() {
                 {COLS.map((c) => (
                   <td
                     key={c.key}
-                    className="truncate border-r border-b border-neutral-200 px-1 py-0 whitespace-nowrap"
+                    className="truncate border-r border-b border-dhl-red/40 px-1 py-0 whitespace-nowrap"
                     title={c.get(r)}
                   >
                     {c.get(r)}
                   </td>
                 ))}
                 {ATIVIDADES.map((a) => [
-                  <td key={a} className="border-r border-b border-neutral-200 px-1 py-0 text-center">
+                  <td key={a} className="border-r border-b border-dhl-red/40 px-1 py-0 text-center">
                     <span
                       className={`inline-flex size-5 items-center justify-center rounded text-[11px] font-black leading-none text-white shadow-sm ring-1 ring-black/10 ${
                         !r.considerado
@@ -153,12 +153,12 @@ export function TabelaColaboradores() {
                   </td>,
                   <td
                     key={`${a}-t`}
-                    className="border-r border-b border-neutral-200 px-1 py-0 text-center whitespace-nowrap"
+                    className="border-r border-b border-dhl-red/40 px-1 py-0 text-center whitespace-nowrap"
                   >
                     {fmtTempo(r.marcas[a].tempo)}
                   </td>,
                 ])}
-                <td className="truncate border-r border-b border-neutral-200 px-1 py-0 whitespace-nowrap">
+                <td className="truncate border-r border-b border-dhl-red/40 px-1 py-0 whitespace-nowrap">
                   {r.motivo ?? (!r.escalado ? "Fora de escala" : "")}
                 </td>
               </tr>
