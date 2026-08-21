@@ -67,9 +67,13 @@ const resumoDe = (sel: string[]) =>
   !sel.length ? "todos" : sel.length === 1 ? (sel[0] as string) : `${sel.length} selecionados`;
 
 export function FiltrosPanel() {
-  const { filtros, toggle, toggleFilial, limpar } = useFiltros();
+  const { filtros, setFiltros, toggle, toggleFilial, limpar } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
   const { todas } = useFarol();
+
+  const disponiveis = useMemo(() => new Set(datas ?? []), [datas]);
+  const mesInicial = paraDate(filtros.datas[0] ?? datas?.[0] ?? paraISO(new Date()));
+
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
   const filiais = useMemo(() => {
