@@ -91,8 +91,6 @@ type Filial = {
   /** Deslocamento do rótulo (px de tela) para não sobrepor os vizinhos. */
   dx: number;
   dy: number;
-  /** Força o lado da coluna de rótulos. */
-  lado?: "esq" | "dir";
 };
 
 const LARGURA_ROTULO = 132;
@@ -112,9 +110,8 @@ const ESTADOS: Estado[] = [
     filiais: [
       { sigla: "RAO", cidade: "Ribeirão Preto", chaves: ["RAO"], lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
       { sigla: "LOU", cidade: "Louveira", chaves: ["LOU"], lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
-      { sigla: "SPG", cidade: "Guarulhos", chaves: ["SPG"], lon: -46.53, lat: -23.45, dx: -170, dy: 30, lado: "esq" },
-      { sigla: "SPB", cidade: "Jandira", chaves: ["SPB", "SP"], lon: -46.9, lat: -23.53, dx: -170, dy: 70, lado: "esq" },
-      { sigla: "HUB", cidade: "Hub Jandira", chaves: ["HUB"], lon: -46.88, lat: -23.6, dx: -170, dy: 110, lado: "esq" },
+      { sigla: "SPG", cidade: "Guarulhos", chaves: ["SPG"], lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
+      { sigla: "SPB", cidade: "Jandira (SPB / HUB)", chaves: ["SPB", "SP", "HUB"], lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
     ],
   },
   {
@@ -257,9 +254,8 @@ export function MapaBrasil() {
       sy: py(f.lat) * k + ty,
     }));
     const cx = bx + bw / 2;
-    const ladoDe = (m: (typeof marcas)[number]) => m.f.lado ?? (m.sx <= cx ? "esq" : "dir");
-    const esq = marcas.filter((m) => ladoDe(m) === "esq").sort((a, c) => a.sy - c.sy);
-    const dir = marcas.filter((m) => ladoDe(m) === "dir").sort((a, c) => a.sy - c.sy);
+    const esq = marcas.filter((m) => m.sx <= cx).sort((a, c) => a.sy - c.sy);
+    const dir = marcas.filter((m) => m.sx > cx).sort((a, c) => a.sy - c.sy);
     const dentro = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
     const posicionar = (lista: typeof marcas, lado: "esq" | "dir") =>
       lista.map((m, i) => {
