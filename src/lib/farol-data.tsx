@@ -6,6 +6,7 @@ import {
   FILTROS_PADRAO,
   aplicaFiltros,
   buildRows,
+  ehAuxiliar,
   filiaisComDados,
   type Ausencia,
   type Filtros,
@@ -52,13 +53,15 @@ export function useFarolData(datasSel: string[]) {
     queryKey: ["farol", chaveDatas],
     queryFn: async () => {
       const dias = chaveDatas.split(",").filter(Boolean);
-      const [hc, users] = await Promise.all([
+      const [hcTodos, users] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
         ),
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
       ]);
+      // Todo o farol (gráficos, ranking, turnos e tabela) considera só AUX LOG I e II.
+      const hc = hcTodos.filter((h) => ehAuxiliar(h.cargo));
       const porDia = await Promise.all(
         dias.map(async (dia) => {
           const [lanc, aus] = await Promise.all([
