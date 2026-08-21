@@ -1,8 +1,18 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
+import { Calendar } from "@/components/ui/calendar";
 import { REGIOES, regiaoDaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
+
+/** "YYYY-MM-DD" ↔ Date local (evita deslocamento de fuso). */
+const paraDate = (iso: string) => {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(a ?? 1970, (m ?? 1) - 1, d ?? 1);
+};
+const paraISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 
 function Bloco({
   titulo,
