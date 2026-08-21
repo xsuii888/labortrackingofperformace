@@ -259,8 +259,10 @@ export function MapaBrasil() {
       sy: py(f.lat) * k + ty,
     }));
     const cx = bx + bw / 2;
-    const esq = marcas.filter((m) => m.sx <= cx).sort((a, c) => a.sy - c.sy);
-    const dir = marcas.filter((m) => m.sx > cx).sort((a, c) => a.sy - c.sy);
+    const ladoDe = (m: (typeof marcas)[number]) => m.f.ladoFixo ?? (m.sx <= cx ? "esq" : "dir");
+    const esq = marcas.filter((m) => ladoDe(m) === "esq").sort((a, c) => a.sy - c.sy);
+    const dir = marcas.filter((m) => ladoDe(m) === "dir").sort((a, c) => a.sy - c.sy);
+
     const dentro = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
     const posicionar = (lista: typeof marcas, lado: "esq" | "dir") =>
       lista.map((m, i) => {
