@@ -108,6 +108,17 @@ export function fmtPct(v: number) {
   return `${(v * 100).toFixed(1).replace(".", ",")}%`;
 }
 
+/** Mostra apenas a sigla da filial (remove "FILIAL"/"FILIAIS", traços etc.). */
+export function siglaFilial(v: string) {
+  const limpo = (v ?? "")
+    .replace(/\bFILIA(?:L|IS)\b/gi, "")
+    .replace(/[-–—]/g, " ")
+    .trim();
+  const partes = limpo.split(/\s+/).filter(Boolean);
+  return (partes[0] ?? "").toUpperCase();
+}
+
+
 /** Lançamentos que contam como PAUSA além do próprio "PAUSA". */
 export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA", "COFFE", "DISP"];
 
