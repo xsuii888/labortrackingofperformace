@@ -152,15 +152,17 @@ export function MapaBrasil() {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Mapa do Brasil com as filiais DHL">
         <g style={{ transform: `translate(${tx}px, ${ty}px) scale(${k})`, transition: "transform 600ms ease" }}>
           <path d={path(BRASIL)} className="fill-neutral-200 stroke-neutral-400" strokeWidth={1.5} />
-          <path
-            d={path(SAO_PAULO)}
-            onMouseEnter={() => setZoom(true)}
-            onMouseLeave={() => setZoom(false)}
-            className={`cursor-pointer transition-colors ${zoom ? "fill-dhl-red/80" : "fill-dhl-red/40"} stroke-dhl-red`}
-            strokeWidth={1.5}
-          />
-          {zoom &&
-            FILIAIS_SP.map((f) => {
+          {ESTADOS.map((e) => (
+            <path
+              key={e.uf}
+              d={path(e.poly)}
+              onMouseEnter={() => setAtivo(e.uf)}
+              onMouseLeave={() => setAtivo((a) => (a === e.uf ? null : a))}
+              className={`cursor-pointer transition-colors ${ativo === e.uf ? "fill-dhl-red/80" : "fill-dhl-red/40"} stroke-dhl-red`}
+              strokeWidth={1.5}
+            />
+          ))}
+          {estado?.filiais.map((f) => {
               const x = px(f.lon);
               const y = py(f.lat);
               const pct = pcts.get(f.sigla);
@@ -197,7 +199,8 @@ export function MapaBrasil() {
       </svg>
 
       <div className="pointer-events-none absolute top-3 left-3 rounded-lg bg-white/90 px-3 py-2 text-[11px] font-bold text-dhl-red shadow">
-        {zoom ? `SÃO PAULO — média ${mediaSP != null ? fmtPct(mediaSP) : "—"}` : "Passe o mouse sobre São Paulo"}
+        {estado ? `${estado.nome} — média ${media != null ? fmtPct(media) : "—"}` : "Passe o mouse sobre os estados do Sudeste"}
+
         {dia && <span className="ml-2 font-semibold text-neutral-500">{dia}</span>}
       </div>
     </div>
