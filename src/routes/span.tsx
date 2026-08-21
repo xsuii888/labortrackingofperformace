@@ -26,7 +26,7 @@ export const Route = createFileRoute("/span")({
   component: SpanOfControl,
 });
 
-type Linha = { filial: string; nome: string; cargo: string; pct: number };
+type Linha = { filial: string; nome: string; cargo: string; gestor: string; pct: number };
 
 function SpanOfControl() {
   const { rows, isLoading } = useFarol();
@@ -38,10 +38,10 @@ function SpanOfControl() {
 
   const linhas = useMemo(() => {
     // Soma dos lançamentos de cada colaborador em todos os dias selecionados.
-    const map = new Map<string, { filial: string; nome: string; cargo: string; ok: number; total: number }>();
+    const map = new Map<string, { filial: string; nome: string; cargo: string; gestor: string; ok: number; total: number }>();
     for (const r of rows) {
       const cur =
-        map.get(r.registro) ?? { filial: r.filial, nome: r.nome, cargo: r.cargo, ok: 0, total: 0 };
+        map.get(r.registro) ?? { filial: r.filial, nome: r.nome, cargo: r.cargo, gestor: r.gestor, ok: 0, total: 0 };
       if (r.considerado) {
         for (const a of ATIVIDADES) {
           cur.total += 1;
@@ -52,8 +52,8 @@ function SpanOfControl() {
     }
     const termo = limparAcentos(busca);
     const base: Linha[] = [...map.values()]
-      .map((v) => ({ filial: v.filial, nome: v.nome, cargo: v.cargo, pct: v.total ? v.ok / v.total : 0 }))
-      .filter((l) => !termo || limparAcentos(`${l.nome} ${l.filial} ${l.cargo}`).includes(termo));
+      .map((v) => ({ filial: v.filial, nome: v.nome, cargo: v.cargo, gestor: v.gestor, pct: v.total ? v.ok / v.total : 0 }))
+      .filter((l) => !termo || limparAcentos(`${l.nome} ${l.filial} ${l.cargo} ${l.gestor}`).includes(termo));
 
     return base.sort((a, b) => {
       const x = a[ordem.key];
@@ -69,6 +69,7 @@ function SpanOfControl() {
     { key: "filial", label: "Filial" },
     { key: "nome", label: "Colaborador" },
     { key: "cargo", label: "Cargo" },
+    { key: "gestor", label: "Gestor" },
     { key: "pct", label: "Aderência" },
   ];
 
@@ -84,7 +85,7 @@ function SpanOfControl() {
             <input
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar colaborador ou filial"
+              placeholder="Buscar colaborador, filial ou gestor"
               className="w-52 bg-transparent text-[11px] outline-none sm:w-72"
             />
           </label>
@@ -118,6 +119,9 @@ function SpanOfControl() {
                   <td className="border-r border-b border-neutral-200 px-2 py-1 whitespace-nowrap">
                     {l.cargo}
                   </td>
+                  <td className="border-r border-b border-neutral-200 px-2 py-1 whitespace-nowrap">
+                    {l.gestor || "—"}
+                  </td>
                   <td className="border-b border-neutral-200 px-2 py-1">
                     <div className="flex items-center gap-2">
                       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-neutral-200">
@@ -137,7 +141,7 @@ function SpanOfControl() {
               ))}
               {!linhas.length && !isLoading && (
                 <tr>
-                  <td colSpan={4} className="p-4 text-center font-bold text-dhl-red">
+                  <td colSpan={5} className="p-4 text-center font-bold text-dhl-red">
                     Nenhum colaborador para os filtros selecionados
                   </td>
                 </tr>
