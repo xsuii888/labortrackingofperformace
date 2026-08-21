@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { MapaBrasil } from "@/components/hub/MapaBrasil";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -42,7 +43,7 @@ type Area = {
   width: string;
   height: string;
   raio: string;
-  acao: "farol" | "dev" | "adm";
+  acao: "farol" | "dev" | "adm" | "mapa";
 };
 
 const AREAS: Area[] = [
@@ -124,17 +125,19 @@ const AREAS: Area[] = [
     width: "3.1%",
     height: "5.5%",
     raio: "9999px",
-    acao: "dev",
+    acao: "mapa",
   },
 ];
 
 function Hub() {
   const navigate = useNavigate();
   const [pinAberto, setPinAberto] = useState(false);
+  const [mapaAberto, setMapaAberto] = useState(false);
   const [pin, setPin] = useState("");
 
   function abrir(a: Area) {
     if (a.acao === "farol") return void navigate({ to: "/farol" });
+    if (a.acao === "mapa") return setMapaAberto(true);
     if (a.acao === "adm") {
       setPin("");
       return setPinAberto(true);
@@ -212,6 +215,19 @@ function Hub() {
             onKeyDown={(e) => e.key === "Enter" && confirmarPin()}
           />
           <Button onClick={confirmarPin}>Entrar</Button>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={mapaAberto} onOpenChange={setMapaAberto}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Filiais DHL no Brasil</DialogTitle>
+            <DialogDescription>
+              Esboço: passe o mouse sobre São Paulo para ampliar o estado e ver a aderência das
+              filiais SPB/HUB, SPG, LOU e RAO.
+            </DialogDescription>
+          </DialogHeader>
+          <MapaBrasil />
         </DialogContent>
       </Dialog>
     </main>
