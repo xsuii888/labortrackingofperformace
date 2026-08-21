@@ -91,6 +91,8 @@ type Filial = {
   /** Deslocamento do rótulo (px de tela) para não sobrepor os vizinhos. */
   dx: number;
   dy: number;
+  /** Força o lado da coluna de rótulos. */
+  lado?: "esq" | "dir";
 };
 
 const LARGURA_ROTULO = 132;
