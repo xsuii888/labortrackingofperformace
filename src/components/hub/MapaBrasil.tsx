@@ -76,7 +76,13 @@ export function MapaBrasil() {
   const pcts = useMemo(() => {
     const lista = rows ?? [];
     const ranking = rankingFiliais(lista, filiaisComDados(lista));
-    return new Map(ranking.map((r) => [r.filial.toUpperCase(), r.pct]));
+    const porNome = new Map(ranking.map((r) => [normFilial(r.filial), r.pct]));
+    const out = new Map<string, number>();
+    for (const f of FILIAIS_SP) {
+      const achados = f.chaves.map((c) => porNome.get(c)).filter((v): v is number => v != null);
+      if (achados.length) out.set(f.sigla, achados.reduce((s, v) => s + v, 0) / achados.length);
+    }
+    return out;
   }, [rows]);
 
   const b = bbox(SAO_PAULO);
@@ -89,6 +95,7 @@ export function MapaBrasil() {
     const vals = FILIAIS_SP.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
     return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
   }, [pcts]);
+
 
   return (
     <div className="relative overflow-hidden rounded-xl border border-dhl-red/30 bg-dhl-cream/40">
