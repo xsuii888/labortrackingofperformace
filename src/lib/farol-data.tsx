@@ -6,6 +6,7 @@ import {
   FILTROS_PADRAO,
   aplicaFiltros,
   buildRows,
+  ehAuxiliar,
   filiaisComDados,
   type Ausencia,
   type Filtros,
