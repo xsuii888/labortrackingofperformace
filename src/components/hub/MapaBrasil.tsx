@@ -32,6 +32,8 @@ const SAO_PAULO: [number, number][] = [
 type Filial = {
   sigla: string;
   cidade: string;
+  /** Nomes possíveis da filial no banco (já normalizados). */
+  chaves: string[];
   lon: number;
   lat: number;
   /** Deslocamento do rótulo (px de tela) para não sobrepor os vizinhos. */
@@ -42,12 +44,17 @@ type Filial = {
 const LARGURA_ROTULO = 132;
 const ALTURA_ROTULO = 30;
 
+/** "FILIAL SPG" -> "SPG", "HUB" -> "HUB". */
+const normFilial = (s: string) =>
+  s.toUpperCase().replace(/^FILIAL\s+/, "").replace(/\s+/g, " ").trim();
+
 const FILIAIS_SP: Filial[] = [
-  { sigla: "RAO", cidade: "Ribeirão Preto", lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
-  { sigla: "LOU", cidade: "Louveira", lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
-  { sigla: "SPG", cidade: "Guarulhos", lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
-  { sigla: "SPB", cidade: "Jandira (SPB / HUB)", lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
+  { sigla: "RAO", cidade: "Ribeirão Preto", chaves: ["RAO"], lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
+  { sigla: "LOU", cidade: "Louveira", chaves: ["LOU"], lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
+  { sigla: "SPG", cidade: "Guarulhos", chaves: ["SPG"], lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
+  { sigla: "SPB", cidade: "Jandira (SPB / HUB)", chaves: ["SPB", "SP", "HUB"], lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
 ];
+
 
 function bbox(pts: [number, number][]) {
   const xs = pts.map(([lo]) => px(lo));
