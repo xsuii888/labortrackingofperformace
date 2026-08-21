@@ -1,99 +1,201 @@
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Gauge, LineChart, Settings } from "lucide-react";
-import { LogoDHL } from "@/components/farol/Layout";
+import hubImg from "@/assets/hub-dhl.png.asset.json";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hub Operacional DHL | Farol, PD/PC e ADM" },
+      { title: "Operational Performance Hub | DHL Supply Chain" },
       {
         name: "description",
         content:
-          "Escolha entre os módulos Farol de Lançamentos, PD/PC e ADM da operação DHL em um hub único e rápido.",
+          "Hub operacional DHL Supply Chain: Farol de Lançamentos, Farol de Cultura, Process Confirmation e Span of Control.",
       },
-      { property: "og:title", content: "Hub Operacional DHL | Farol, PD/PC e ADM" },
+      { property: "og:title", content: "Operational Performance Hub | DHL Supply Chain" },
       {
         property: "og:description",
-        content: "Portal de acesso aos módulos Farol de Lançamentos, PD/PC e ADM da operação DHL.",
+        content: "Portal de acesso aos painéis de performance operacional da DHL Supply Chain.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Hub,
 });
 
-type CardHub = {
-  to: "/farol" | "/pdpc" | "/adm";
-  titulo: string;
-  descricao: string;
-  Icone: typeof Gauge;
-  alinhamento: string;
-  atraso: string;
+/** Áreas clicáveis posicionadas sobre a arte oficial do hub (base 1920x1080). */
+type Area = {
+  id: string;
+  rotulo: string;
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+  raio: string;
+  acao: "farol" | "dev" | "adm";
 };
 
-const CARDS: CardHub[] = [
+const AREAS: Area[] = [
   {
-    to: "/farol",
-    titulo: "FAROL",
-    descricao: "Aderência diária dos lançamentos por filial, turno e colaborador.",
-    Icone: Gauge,
-    alinhamento: "md:mr-auto md:-translate-x-2 animate-in slide-in-from-left-8",
-    atraso: "",
+    id: "lancamentos",
+    rotulo: "Farol de Lançamentos",
+    left: "16.66%",
+    top: "24.07%",
+    width: "27.5%",
+    height: "25.65%",
+    raio: "1.6rem",
+    acao: "farol",
   },
   {
-    to: "/pdpc",
-    titulo: "PD / PC",
-    descricao: "Indicadores de produtividade e performance da operação.",
-    Icone: LineChart,
-    alinhamento: "md:ml-auto md:translate-x-2 animate-in slide-in-from-right-8",
-    atraso: "delay-150",
+    id: "cultura",
+    rotulo: "Farol de Cultura",
+    left: "46.04%",
+    top: "24.07%",
+    width: "27.6%",
+    height: "25.65%",
+    raio: "1.6rem",
+    acao: "dev",
   },
   {
-    to: "/adm",
-    titulo: "ADM",
-    descricao: "Importação e manutenção de todas as bases do sistema.",
-    Icone: Settings,
-    alinhamento: "md:mr-auto md:-translate-x-2 animate-in slide-in-from-left-8",
-    atraso: "delay-300",
+    id: "process",
+    rotulo: "Process Confirmation",
+    left: "16.66%",
+    top: "57.4%",
+    width: "27.5%",
+    height: "25.65%",
+    raio: "1.6rem",
+    acao: "dev",
+  },
+  {
+    id: "span",
+    rotulo: "Span of Control",
+    left: "46.04%",
+    top: "57.4%",
+    width: "27.6%",
+    height: "25.65%",
+    raio: "1.6rem",
+    acao: "dev",
+  },
+  {
+    id: "relatorios",
+    rotulo: "Relatórios",
+    left: "82.3%",
+    top: "93.4%",
+    width: "3.1%",
+    height: "5.5%",
+    raio: "9999px",
+    acao: "dev",
+  },
+  {
+    id: "adm",
+    rotulo: "ADM",
+    left: "87.15%",
+    top: "93.4%",
+    width: "3.1%",
+    height: "5.5%",
+    raio: "9999px",
+    acao: "adm",
+  },
+  {
+    id: "info",
+    rotulo: "Informações",
+    left: "92.1%",
+    top: "93.4%",
+    width: "3.1%",
+    height: "5.5%",
+    raio: "9999px",
+    acao: "dev",
+  },
+  {
+    id: "global",
+    rotulo: "Global",
+    left: "96.95%",
+    top: "93.4%",
+    width: "3.1%",
+    height: "5.5%",
+    raio: "9999px",
+    acao: "dev",
   },
 ];
 
 function Hub() {
   const navigate = useNavigate();
+  const [pinAberto, setPinAberto] = useState(false);
+  const [pin, setPin] = useState("");
+
+  function abrir(a: Area) {
+    if (a.acao === "farol") return void navigate({ to: "/farol" });
+    if (a.acao === "adm") {
+      setPin("");
+      return setPinAberto(true);
+    }
+    toast.info(`${a.rotulo} está em desenvolvimento`);
+  }
+
+  function confirmarPin() {
+    if (pin.trim() === "1978") {
+      setPinAberto(false);
+      navigate({ to: "/adm" });
+    } else {
+      toast.error("PIN incorreto");
+    }
+  }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-dhl-yellow px-4 py-10">
-      <header className="animate-in fade-in-0 slide-in-from-top-4 mb-8 text-center duration-500">
-        <LogoDHL className="text-5xl sm:text-6xl" />
-        <p className="mt-2 text-sm font-bold tracking-[0.3em] text-dhl-red/70 uppercase">
-          Sistemas da Operação
-        </p>
-      </header>
-
-      <div className="flex w-full max-w-4xl flex-col gap-5">
-        {CARDS.map(({ to, titulo, descricao, Icone, alinhamento, atraso }) => (
+    <main className="flex min-h-screen items-center justify-center bg-black">
+      <h1 className="sr-only">Operational Performance Hub — DHL Supply Chain</h1>
+      <div className="relative w-full" style={{ aspectRatio: "1920 / 1080" }}>
+        <img
+          src={hubImg.url}
+          alt="Operational Performance Hub da DHL Supply Chain com os painéis Farol de Lançamentos, Farol de Cultura, Process Confirmation e Span of Control"
+          className="absolute inset-0 size-full object-contain"
+        />
+        {AREAS.map((a) => (
           <button
-            key={to}
-            onClick={() => navigate({ to })}
-            className={`group w-full rounded-[2rem] border border-white/60 bg-dhl-cream/70 p-6 text-left shadow-lg ring-1 ring-dhl-red/10 backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.99] md:w-[85%] ${alinhamento} ${atraso} fade-in-0`}
-          >
-            <div className="flex items-center gap-5">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-dhl-red text-dhl-cream shadow-md transition-transform duration-500 group-hover:scale-110 sm:size-18">
-                <Icone className="size-8 sm:size-10" />
-              </span>
-              <span>
-                <span className="block text-2xl font-black tracking-tight text-dhl-red sm:text-4xl">
-                  {titulo}
-                </span>
-                <span className="mt-1 block text-xs font-semibold text-neutral-700 sm:text-sm">
-                  {descricao}
-                </span>
-              </span>
-            </div>
-          </button>
+            key={a.id}
+            type="button"
+            aria-label={a.rotulo}
+            onClick={() => abrir(a)}
+            style={{
+              left: a.left,
+              top: a.top,
+              width: a.width,
+              height: a.height,
+              borderRadius: a.raio,
+            }}
+            className="absolute cursor-pointer bg-transparent transition-transform duration-300 hover:scale-105 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-100"
+          />
         ))}
       </div>
+
+      <Dialog open={pinAberto} onOpenChange={setPinAberto}>
+        <DialogContent className="max-w-xs">
+          <DialogHeader>
+            <DialogTitle>Acesso ADM</DialogTitle>
+            <DialogDescription>Informe o PIN para abrir o módulo administrativo.</DialogDescription>
+          </DialogHeader>
+          <Input
+            autoFocus
+            type="password"
+            inputMode="numeric"
+            placeholder="PIN"
+            value={pin}
+            onChange={(e) => setPin(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && confirmarPin()}
+          />
+          <Button onClick={confirmarPin}>Entrar</Button>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
