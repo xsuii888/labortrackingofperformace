@@ -138,7 +138,64 @@ const ESTADOS: Estado[] = [
       { sigla: "VIX", cidade: "Vitória", chaves: ["VIX", "ES"], lon: -40.34, lat: -20.32, dx: 50, dy: -60 },
     ],
   },
+  {
+    uf: "CE",
+    nome: "CEARÁ",
+    poly: CEARA,
+    filiais: [
+      { sigla: "FOR", cidade: "Fortaleza", chaves: ["FOR"], lon: -38.54, lat: -3.73, dx: 50, dy: 40 },
+    ],
+  },
+  {
+    uf: "GO",
+    nome: "GOIÁS",
+    poly: GOIAS,
+    filiais: [
+      { sigla: "GYN", cidade: "Goiânia", chaves: ["GYN"], lon: -49.25, lat: -16.68, dx: -170, dy: 40 },
+    ],
+  },
+  {
+    uf: "BA",
+    nome: "BAHIA",
+    poly: BAHIA,
+    filiais: [
+      { sigla: "SSA", cidade: "Salvador", chaves: ["SSA", "BA"], lon: -38.51, lat: -12.97, dx: 50, dy: 30 },
+    ],
+  },
+  {
+    uf: "PE",
+    nome: "PERNAMBUCO",
+    poly: PERNAMBUCO,
+    filiais: [
+      { sigla: "REC", cidade: "Recife", chaves: ["REC", "PE"], lon: -34.9, lat: -8.05, dx: -170, dy: 30 },
+    ],
+  },
+  {
+    uf: "PR",
+    nome: "PARANÁ",
+    poly: PARANA,
+    filiais: [
+      { sigla: "CWB", cidade: "Curitiba", chaves: ["CWB", "PR"], lon: -49.27, lat: -25.43, dx: 50, dy: -60 },
+    ],
+  },
+  {
+    uf: "SC",
+    nome: "SANTA CATARINA",
+    poly: SANTA_CATARINA,
+    filiais: [
+      { sigla: "JOI", cidade: "Joinville", chaves: ["JOI", "SC"], lon: -48.85, lat: -26.3, dx: 60, dy: 30 },
+    ],
+  },
+  {
+    uf: "RS",
+    nome: "RIO GRANDE DO SUL",
+    poly: RIO_GRANDE,
+    filiais: [
+      { sigla: "POA", cidade: "Porto Alegre", chaves: ["POA", "RS"], lon: -51.23, lat: -30.03, dx: 60, dy: -60 },
+    ],
+  },
 ];
+
 
 function bbox(pts: [number, number][]) {
   const xs = pts.map(([lo]) => px(lo));
