@@ -226,3 +226,28 @@
     animation: none;
   }
 }
+
+@keyframes mapa-entrada {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mapa-entrada {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: mapa-entrada 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa-entrada {
+    animation: none;
+    opacity: 1;
+  }
+}
