@@ -14,17 +14,17 @@ function siglaFilial(v: string) {
   return (partes[0] ?? "").toUpperCase();
 }
 
-type Col = { key: string; label: string; get: (r: ColabRow) => string };
+type Col = { key: string; label: string; w: string; get: (r: ColabRow) => string };
 
 const COLS: Col[] = [
-  { key: "filial", label: "Filial", get: (r) => siglaFilial(r.filial) },
-  { key: "registro", label: "Registro", get: (r) => r.registro },
-  { key: "usuario", label: "User", get: (r) => r.usuario },
-  { key: "nome", label: "Nome", get: (r) => r.nome },
-  { key: "gestor", label: "Gestor", get: (r) => r.gestor },
-  { key: "cargo", label: "Cargo", get: (r) => r.cargo },
-  { key: "turno", label: "Turno", get: (r) => r.turno },
-  { key: "escala", label: "Escala", get: (r) => rotuloEscala(r.escala) },
+  { key: "filial", label: "Filial", w: "3.5%", get: (r) => siglaFilial(r.filial) },
+  { key: "registro", label: "Registro", w: "5.5%", get: (r) => r.registro },
+  { key: "usuario", label: "User LMS", w: "6.5%", get: (r) => r.usuario },
+  { key: "nome", label: "Nome", w: "15%", get: (r) => r.nome },
+  { key: "gestor", label: "Gestor", w: "11%", get: (r) => r.gestor },
+  { key: "cargo", label: "Cargo", w: "5%", get: (r) => r.cargo },
+  { key: "turno", label: "Turno", w: "5%", get: (r) => r.turno },
+  { key: "escala", label: "Escala", w: "5.5%", get: (r) => rotuloEscala(r.escala) },
 ];
 
 /** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
@@ -71,15 +71,25 @@ export function TabelaColaboradores() {
           />
         </label>
       </div>
-      <div className="max-h-[70vh] overflow-auto bg-white">
-        <table className="w-full border-collapse text-[11px] leading-none font-bold">
+      <div className="max-h-[70vh] overflow-x-hidden overflow-y-auto bg-white">
+        <table className="w-full table-fixed border-collapse text-[10px] leading-none font-bold">
+          <colgroup>
+            {COLS.map((c) => (
+              <col key={c.key} style={{ width: c.w }} />
+            ))}
+            {ATIVIDADES.map((a) => [
+              <col key={a} style={{ width: "2.6%" }} />,
+              <col key={`${a}-t`} style={{ width: "5.6%" }} />,
+            ])}
+            <col style={{ width: "6%" }} />
+          </colgroup>
           <thead className="sticky top-0 z-10">
             <tr className="bg-dhl-red text-dhl-cream">
               {COLS.map((c) => (
                 <th
                   key={c.key}
                   onClick={() => sort(c.key)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1 text-left font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/25 px-1 py-1 text-left text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   <span className="inline-flex items-center gap-0.5">
                     {c.label} <ArrowUpDown className="size-2.5 opacity-70" />
@@ -90,19 +100,19 @@ export function TabelaColaboradores() {
                 <th
                   key={a}
                   onClick={() => sort(`mark:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/25 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
                 >
                   {a}
                 </th>,
                 <th
                   key={`${a}-t`}
                   onClick={() => sort(`time:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/25 px-2 py-1 font-bold whitespace-nowrap uppercase transition-colors hover:bg-dhl-red-dark"
+                  className="cursor-pointer border-r border-dhl-cream/25 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
                 >
-                  Tempo {a}
+                  Tempo de {a}
                 </th>,
               ])}
-              <th className="px-2 py-1 font-bold uppercase">Motivo</th>
+              <th className="px-1 py-1 text-[9px] font-bold uppercase">Motivo</th>
             </tr>
           </thead>
           <tbody>
@@ -120,7 +130,8 @@ export function TabelaColaboradores() {
                 {COLS.map((c) => (
                   <td
                     key={c.key}
-                    className="border-r border-b border-neutral-200 px-2 py-0 whitespace-nowrap"
+                    className="truncate border-r border-b border-neutral-200 px-1 py-0 whitespace-nowrap"
+                    title={c.get(r)}
                   >
                     {c.get(r)}
                   </td>
@@ -142,12 +153,12 @@ export function TabelaColaboradores() {
                   </td>,
                   <td
                     key={`${a}-t`}
-                    className="border-r border-b border-neutral-200 px-2 py-0 text-center whitespace-nowrap"
+                    className="border-r border-b border-neutral-200 px-1 py-0 text-center whitespace-nowrap"
                   >
                     {fmtTempo(r.marcas[a].tempo)}
                   </td>,
                 ])}
-                <td className="border-r border-b border-neutral-200 px-2 py-0 whitespace-nowrap">
+                <td className="truncate border-r border-b border-neutral-200 px-1 py-0 whitespace-nowrap">
                   {r.motivo ?? (!r.escalado ? "Fora de escala" : "")}
                 </td>
               </tr>
