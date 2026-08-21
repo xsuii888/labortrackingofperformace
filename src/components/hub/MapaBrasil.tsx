@@ -281,6 +281,9 @@ export function MapaBrasil() {
           <pattern id="malha" width="32" height="32" patternUnits="userSpaceOnUse">
             <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.05)" strokeWidth="1" />
           </pattern>
+          <clipPath id="clip-brasil">
+            <path d={path(BRASIL)} />
+          </clipPath>
           <filter id="brilho" x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="6" result="b" />
             <feMerge>
@@ -298,19 +301,21 @@ export function MapaBrasil() {
             stroke="rgba(255,255,255,.18)"
             strokeWidth={1.2}
           />
-          {ESTADOS.map((e) => (
-            <path
-              key={e.uf}
-              d={path(e.poly)}
-              onMouseEnter={() => setAtivo(e.uf)}
-              onMouseLeave={() => setAtivo((a) => (a === e.uf ? null : a))}
-              className="cursor-pointer transition-all"
-              fill={ativo === e.uf ? "rgba(212,0,0,.55)" : "rgba(212,0,0,.16)"}
-              stroke={ativo === e.uf ? "#FFCC00" : "rgba(212,0,0,.75)"}
-              strokeWidth={ativo === e.uf ? 2 / k : 1.2 / k}
-            />
-          ))}
+          <g clipPath="url(#clip-brasil)">
+            {ESTADOS.map((e) => (
+              <path
+                key={e.uf}
+                d={path(e.poly)}
+                onClick={() => setAtivo((a) => (a === e.uf ? null : e.uf))}
+                className="cursor-pointer transition-all"
+                fill={ativo === e.uf ? "rgba(212,0,0,.55)" : "rgba(212,0,0,.16)"}
+                stroke={ativo === e.uf ? "#FFCC00" : "rgba(212,0,0,.75)"}
+                strokeWidth={ativo === e.uf ? 2 / k : 1.2 / k}
+              />
+            ))}
+          </g>
         </g>
+
 
         {/* Demarcações e rótulos em coordenadas de tela, sempre dentro do território */}
         <g>
@@ -353,18 +358,37 @@ export function MapaBrasil() {
         </g>
       </svg>
 
-      <div className="pointer-events-none absolute top-3 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
+      {/* Identidade DHL */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-dhl-red via-dhl-yellow to-dhl-red" />
+      <div className="pointer-events-none absolute top-3 right-3 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur">
+        <span className="text-[15px] font-black italic tracking-tight text-dhl-red">DHL</span>
+        <span className="h-4 w-px bg-white/20" />
+        <span className="text-[10px] font-bold uppercase tracking-widest text-dhl-yellow">Supply Chain</span>
+      </div>
+
+      <div className="pointer-events-none absolute top-4 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
         {estado ? (
           <>
             <span className="text-dhl-yellow">{estado.nome}</span> · média{" "}
             {media != null ? fmtPct(media) : "—"}
           </>
         ) : (
-          "Passe o mouse sobre um estado para ampliar"
+          "Clique em um estado para ampliar"
         )}
         {dia && <span className="ml-2 font-semibold text-white/50">{dia}</span>}
       </div>
+
+      {estado && (
+        <button
+          type="button"
+          onClick={() => setAtivo(null)}
+          className="absolute bottom-3 left-3 rounded-lg border border-dhl-yellow/40 bg-dhl-yellow/10 px-3 py-1.5 text-[11px] font-bold text-dhl-yellow transition hover:bg-dhl-yellow/20"
+        >
+          ← Ver Brasil
+        </button>
+      )}
     </div>
+
   );
 }
 
