@@ -281,6 +281,9 @@ export function MapaBrasil() {
           <pattern id="malha" width="32" height="32" patternUnits="userSpaceOnUse">
             <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.05)" strokeWidth="1" />
           </pattern>
+          <clipPath id="clip-brasil">
+            <path d={path(BRASIL)} />
+          </clipPath>
           <filter id="brilho" x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="6" result="b" />
             <feMerge>
@@ -298,19 +301,21 @@ export function MapaBrasil() {
             stroke="rgba(255,255,255,.18)"
             strokeWidth={1.2}
           />
-          {ESTADOS.map((e) => (
-            <path
-              key={e.uf}
-              d={path(e.poly)}
-              onMouseEnter={() => setAtivo(e.uf)}
-              onMouseLeave={() => setAtivo((a) => (a === e.uf ? null : a))}
-              className="cursor-pointer transition-all"
-              fill={ativo === e.uf ? "rgba(212,0,0,.55)" : "rgba(212,0,0,.16)"}
-              stroke={ativo === e.uf ? "#FFCC00" : "rgba(212,0,0,.75)"}
-              strokeWidth={ativo === e.uf ? 2 / k : 1.2 / k}
-            />
-          ))}
+          <g clipPath="url(#clip-brasil)">
+            {ESTADOS.map((e) => (
+              <path
+                key={e.uf}
+                d={path(e.poly)}
+                onClick={() => setAtivo((a) => (a === e.uf ? null : e.uf))}
+                className="cursor-pointer transition-all"
+                fill={ativo === e.uf ? "rgba(212,0,0,.55)" : "rgba(212,0,0,.16)"}
+                stroke={ativo === e.uf ? "#FFCC00" : "rgba(212,0,0,.75)"}
+                strokeWidth={ativo === e.uf ? 2 / k : 1.2 / k}
+              />
+            ))}
+          </g>
         </g>
+
 
         {/* Demarcações e rótulos em coordenadas de tela, sempre dentro do território */}
         <g>
