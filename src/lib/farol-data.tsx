@@ -35,17 +35,30 @@ export function useDatasDisponiveis() {
   return useQuery({
     queryKey: ["datas"],
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any)
-        .from("report_summary")
-        .select("dia")
-        .order("dia", { ascending: false })
-        .limit(5000);
-      if (error) throw error;
-      return [...new Set(((data ?? []) as { dia: string }[]).map((d) => d.dia))];
+      // Busca dia a dia (do mais recente ao mais antigo) para não esbarrar
+      // no limite de linhas de uma única consulta.
+      const dias: string[] = [];
+      let cursor: string | null = null;
+      for (let i = 0; i < 400; i++) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let q = (supabase as any)
+          .from("report_summary")
+          .select("dia")
+          .order("dia", { ascending: false })
+          .limit(1);
+        if (cursor) q = q.lt("dia", cursor);
+        const { data, error } = await q;
+        if (error) throw error;
+        const dia = (data as { dia: string }[] | null)?.[0]?.dia;
+        if (!dia) break;
+        dias.push(dia);
+        cursor = dia;
+      }
+      return dias;
     },
   });
 }
+
 
 export function useFarolData(datasSel: string[]) {
   const chaveDatas = [...datasSel].sort().join(",");
