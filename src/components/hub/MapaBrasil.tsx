@@ -44,6 +44,43 @@ const ESPIRITO: [number, number][] = [
   [-41.5, -20.3], [-41.9, -18.6], [-40.9, -17.9], [-39.7, -18.3], [-40.3, -19.8], [-41.0, -21.0],
 ];
 
+const CEARA: [number, number][] = [
+  [-40.5, -2.8], [-38.5, -3.7], [-37.3, -4.9], [-38.0, -6.4], [-39.0, -7.5], [-40.5, -7.3],
+  [-41.4, -5.7], [-41.0, -3.9],
+];
+
+const GOIAS: [number, number][] = [
+  [-50.9, -13.4], [-49.0, -12.4], [-47.3, -13.0], [-46.3, -14.9], [-46.4, -16.0], [-47.0, -17.9],
+  [-48.2, -18.5], [-49.8, -18.6], [-51.0, -17.9], [-52.9, -18.2], [-52.5, -16.2], [-51.0, -14.8],
+];
+
+const BAHIA: [number, number][] = [
+  [-44.0, -9.0], [-42.9, -8.0], [-41.0, -8.4], [-38.9, -8.5], [-37.4, -9.5], [-38.2, -10.9],
+  [-38.9, -12.9], [-39.0, -14.4], [-39.7, -16.0], [-39.2, -17.9], [-40.9, -17.9], [-41.0, -16.3],
+  [-42.5, -15.5], [-43.5, -14.3], [-45.0, -14.3], [-46.3, -14.9], [-45.9, -12.5], [-44.6, -11.0],
+];
+
+const PERNAMBUCO: [number, number][] = [
+  [-41.4, -7.6], [-39.0, -7.5], [-37.4, -7.5], [-35.0, -7.4], [-34.9, -8.6], [-36.0, -8.9],
+  [-37.4, -9.5], [-38.9, -8.5], [-41.0, -8.4],
+];
+
+const PARANA: [number, number][] = [
+  [-54.6, -25.6], [-53.1, -22.6], [-52.0, -24.0], [-50.9, -24.3], [-49.7, -24.4], [-48.5, -25.3],
+  [-48.2, -25.9], [-49.5, -26.2], [-51.0, -26.2], [-53.5, -26.2], [-54.2, -25.9],
+];
+
+const SANTA_CATARINA: [number, number][] = [
+  [-53.5, -26.2], [-51.0, -26.2], [-49.5, -26.2], [-48.5, -26.3], [-48.6, -28.5], [-49.5, -29.3],
+  [-51.5, -28.6], [-53.0, -27.2],
+];
+
+const RIO_GRANDE: [number, number][] = [
+  [-53.0, -27.2], [-51.5, -28.6], [-49.7, -29.4], [-50.5, -31.5], [-52.3, -33.7], [-53.6, -33.7],
+  [-55.5, -31.0], [-57.6, -30.2], [-56.0, -28.5], [-54.6, -27.4],
+];
+
+
 type Filial = {
   sigla: string;
   cidade: string;
@@ -101,7 +138,64 @@ const ESTADOS: Estado[] = [
       { sigla: "VIX", cidade: "Vitória", chaves: ["VIX", "ES"], lon: -40.34, lat: -20.32, dx: 50, dy: -60 },
     ],
   },
+  {
+    uf: "CE",
+    nome: "CEARÁ",
+    poly: CEARA,
+    filiais: [
+      { sigla: "FOR", cidade: "Fortaleza", chaves: ["FOR"], lon: -38.54, lat: -3.73, dx: 50, dy: 40 },
+    ],
+  },
+  {
+    uf: "GO",
+    nome: "GOIÁS",
+    poly: GOIAS,
+    filiais: [
+      { sigla: "GYN", cidade: "Goiânia", chaves: ["GYN"], lon: -49.25, lat: -16.68, dx: -170, dy: 40 },
+    ],
+  },
+  {
+    uf: "BA",
+    nome: "BAHIA",
+    poly: BAHIA,
+    filiais: [
+      { sigla: "SSA", cidade: "Salvador", chaves: ["SSA", "BA"], lon: -38.51, lat: -12.97, dx: 50, dy: 30 },
+    ],
+  },
+  {
+    uf: "PE",
+    nome: "PERNAMBUCO",
+    poly: PERNAMBUCO,
+    filiais: [
+      { sigla: "REC", cidade: "Recife", chaves: ["REC", "PE"], lon: -34.9, lat: -8.05, dx: -170, dy: 30 },
+    ],
+  },
+  {
+    uf: "PR",
+    nome: "PARANÁ",
+    poly: PARANA,
+    filiais: [
+      { sigla: "CWB", cidade: "Curitiba", chaves: ["CWB", "PR"], lon: -49.27, lat: -25.43, dx: 50, dy: -60 },
+    ],
+  },
+  {
+    uf: "SC",
+    nome: "SANTA CATARINA",
+    poly: SANTA_CATARINA,
+    filiais: [
+      { sigla: "JOI", cidade: "Joinville", chaves: ["JOI", "SC"], lon: -48.85, lat: -26.3, dx: 60, dy: 30 },
+    ],
+  },
+  {
+    uf: "RS",
+    nome: "RIO GRANDE DO SUL",
+    poly: RIO_GRANDE,
+    filiais: [
+      { sigla: "POA", cidade: "Porto Alegre", chaves: ["POA", "RS"], lon: -51.23, lat: -30.03, dx: 60, dy: -60 },
+    ],
+  },
 ];
+
 
 function bbox(pts: [number, number][]) {
   const xs = pts.map(([lo]) => px(lo));
