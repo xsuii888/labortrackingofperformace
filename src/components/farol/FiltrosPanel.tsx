@@ -118,9 +118,12 @@ export function FiltrosPanel() {
           <Calendar
             mode="multiple"
             selected={filtros.datas.map(paraDate)}
-            onSelect={(dias) => definir("datas", (dias ?? []).map(paraISO).sort())}
-            disabled={(d) => !disponiveis.has(paraISO(d))}
-            defaultMonth={filtros.datas[0] ? paraDate(filtros.datas[0]) : undefined}
+            onSelect={(dias: Date[] | undefined) =>
+              setFiltros((p) => ({ ...p, datas: (dias ?? []).map(paraISO).sort() }))
+            }
+            disabled={(d: Date) => !disponiveis.has(paraISO(d))}
+            defaultMonth={mesInicial}
+
             className="pointer-events-auto rounded-xl border border-dhl-red/30 bg-white p-2"
           />
         </Bloco>
