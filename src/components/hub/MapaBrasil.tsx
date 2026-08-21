@@ -182,6 +182,28 @@ export function MapaBrasil() {
             );
           })}
 
+          {/* Siglas dos estados */}
+          {ESTADOS_GEO.map((e) => {
+            const c = CENTROS.get(e.uf)!;
+            const temFilial = !!FILIAIS[e.uf];
+            if (ativo && ativo !== e.uf) return null;
+            return (
+              <text
+                key={`uf-${e.uf}`}
+                x={c.x}
+                y={c.y}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                pointerEvents="none"
+                fontSize={(temFilial ? 12 : 10) / k}
+                fontWeight={800}
+                fill={ativo === e.uf ? "#FFCC00" : temFilial ? "rgba(255,255,255,.85)" : "rgba(255,255,255,.4)"}
+              >
+                {e.uf}
+              </text>
+            );
+          })}
+
           {/* Bolinhas das filiais no mapa geral */}
           {!geo &&
             TODAS.map((f) => (
