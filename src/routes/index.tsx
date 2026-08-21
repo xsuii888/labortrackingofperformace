@@ -160,22 +160,33 @@ function Hub() {
           alt="Operational Performance Hub da DHL Supply Chain com os painéis Farol de Lançamentos, Farol de Cultura, Process Confirmation e Span of Control"
           className="absolute inset-0 size-full object-contain"
         />
-        {AREAS.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            aria-label={a.rotulo}
-            onClick={() => abrir(a)}
-            style={{
-              left: a.left,
-              top: a.top,
-              width: a.width,
-              height: a.height,
-              borderRadius: a.raio,
-            }}
-            className="absolute cursor-pointer bg-transparent transition-transform duration-300 hover:scale-105 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-100"
-          />
-        ))}
+        {AREAS.map((a) => {
+          const l = parseFloat(a.left);
+          const t = parseFloat(a.top);
+          const w = parseFloat(a.width);
+          const h = parseFloat(a.height);
+          return (
+            <button
+              key={a.id}
+              type="button"
+              aria-label={a.rotulo}
+              onClick={() => abrir(a)}
+              style={{
+                left: a.left,
+                top: a.top,
+                width: a.width,
+                height: a.height,
+                borderRadius: a.raio,
+                // Recorte da própria arte, para o item "crescer" no hover.
+                backgroundImage: `url(${hubImg.url})`,
+                backgroundSize: `${(100 / w) * 100}% ${(100 / h) * 100}%`,
+                backgroundPosition: `${Math.min(100, (l / (100 - w)) * 100)}% ${Math.min(100, (t / (100 - h)) * 100)}%`,
+              }}
+              className="absolute cursor-pointer bg-transparent transition-transform duration-300 ease-out hover:scale-110 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:scale-105"
+            />
+          );
+        })}
+
       </div>
 
       <Dialog open={pinAberto} onOpenChange={setPinAberto}>

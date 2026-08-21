@@ -1,8 +1,18 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
+import { Calendar } from "@/components/ui/calendar";
 import { REGIOES, regiaoDaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
+
+/** "YYYY-MM-DD" ↔ Date local (evita deslocamento de fuso). */
+const paraDate = (iso: string) => {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(a ?? 1970, (m ?? 1) - 1, d ?? 1);
+};
+const paraISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 
 function Bloco({
   titulo,
@@ -57,9 +67,13 @@ const resumoDe = (sel: string[]) =>
   !sel.length ? "todos" : sel.length === 1 ? (sel[0] as string) : `${sel.length} selecionados`;
 
 export function FiltrosPanel() {
-  const { filtros, toggle, toggleFilial, limpar } = useFiltros();
+  const { filtros, setFiltros, toggle, toggleFilial, limpar } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
   const { todas } = useFarol();
+
+  const disponiveis = useMemo(() => new Set(datas ?? []), [datas]);
+  const mesInicial = paraDate(filtros.datas[0] ?? datas?.[0] ?? paraISO(new Date()));
+
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
   const filiais = useMemo(() => {
@@ -99,16 +113,21 @@ export function FiltrosPanel() {
       <div className="flex-1 overflow-y-auto p-3">
         <Bloco titulo="Data" resumo={resumoDe(filtros.datas)}>
           <p className="mb-1 px-1 text-[10px] font-semibold text-neutral-600">
-            Selecione um ou mais dias
+            Escolha um ou mais dias no calendário
           </p>
-          <div className="flex flex-wrap">
-            {(datas ?? []).map((d) => (
-              <Opcao key={d} ativo={filtros.datas.includes(d)} onClick={() => toggle("datas", d)}>
-                {d.split("-").reverse().join("/")}
-              </Opcao>
-            ))}
-          </div>
+          <Calendar
+            mode="multiple"
+            selected={filtros.datas.map(paraDate)}
+            onSelect={(dias: Date[] | undefined) =>
+              setFiltros((p) => ({ ...p, datas: (dias ?? []).map(paraISO).sort() }))
+            }
+            disabled={(d: Date) => !disponiveis.has(paraISO(d))}
+            defaultMonth={mesInicial}
+
+            className="pointer-events-auto rounded-xl border border-dhl-red/30 bg-white p-2"
+          />
         </Bloco>
+
 
         <Bloco titulo="Região" resumo={resumoDe(filtros.regioes)}>
           <div className="flex flex-wrap">
