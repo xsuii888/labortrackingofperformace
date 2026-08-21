@@ -381,3 +381,15 @@ export function limparAcentos(v: string) {
     .toUpperCase()
     .trim();
 }
+
+/**
+ * Aderência somando lançamentos: realizados ÷ esperados (4 por colaborador).
+ * Nunca é média das porcentagens individuais.
+ */
+export function aderenciaSomada(rows: ColabRow[]) {
+  const base = rows.filter((r) => r.considerado);
+  const esperado = base.length * ATIVIDADES.length;
+  let realizado = 0;
+  for (const r of base) for (const a of ATIVIDADES) if (r.marcas[a].feito) realizado += 1;
+  return { realizado, esperado, pendente: esperado - realizado, pct: esperado ? realizado / esperado : 0 };
+}
