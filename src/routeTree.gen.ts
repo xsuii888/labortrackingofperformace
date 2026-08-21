@@ -14,6 +14,7 @@ import { Route as AdmRouteImport } from './routes/adm'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FarolRouteImport } from './routes/farol'
 import { Route as PdpcRouteImport } from './routes/pdpc'
+import { Route as SpanRouteImport } from './routes/span'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const PdpcRoute = PdpcRouteImport.update({
   path: '/pdpc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpanRoute = SpanRouteImport.update({
+  id: '/span',
+  path: '/span',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/farol': typeof FarolRoute
   '/pdpc': typeof PdpcRoute
+  '/span': typeof SpanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/farol': typeof FarolRoute
   '/pdpc': typeof PdpcRoute
+  '/span': typeof SpanRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/farol': typeof FarolRoute
   '/pdpc': typeof PdpcRoute
+  '/span': typeof SpanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/adm' | '/auth' | '/farol' | '/pdpc'
+  fullPaths: '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/adm' | '/auth' | '/farol' | '/pdpc'
-  id: '__root__' | '/' | '/adm' | '/auth' | '/farol' | '/pdpc'
+  to: '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
+  id: '__root__' | '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +86,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   FarolRoute: typeof FarolRoute
   PdpcRoute: typeof PdpcRoute
+  SpanRoute: typeof SpanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PdpcRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/span': {
+      id: '/span'
+      path: '/span'
+      fullPath: '/span'
+      preLoaderRoute: typeof SpanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +142,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   FarolRoute: FarolRoute,
   PdpcRoute: PdpcRoute,
+  SpanRoute: SpanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
