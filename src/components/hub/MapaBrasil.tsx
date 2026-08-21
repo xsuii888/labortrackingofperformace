@@ -325,12 +325,17 @@ export function MapaBrasil() {
 
 
         {/* Demarcações e rótulos em coordenadas de tela, sempre dentro do território */}
-        <g>
-          {rotulos.map(({ f, sx, sy, lx, ly, lado }) => {
+        <g key={estado?.uf ?? "br"}>
+          {rotulos.map(({ f, sx, sy, lx, ly, lado }, i) => {
             const pct = pcts.get(f.sigla);
             const ax = lado === "esq" ? lx + LARGURA_ROTULO : lx;
             return (
-              <g key={f.sigla}>
+              <g
+                key={f.sigla}
+                className="mapa-entrada"
+                style={{ animationDelay: `${200 + i * 110}ms` }}
+              >
+
                 <line
                   x1={sx}
                   y1={sy}
