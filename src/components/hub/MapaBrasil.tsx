@@ -66,6 +66,21 @@ function bboxPath(d: string) {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
+/** Centro do maior polígono do estado (para posicionar a sigla). */
+function centroPath(d: string) {
+  const partes = d.split("M").filter(Boolean);
+  let melhor = { area: -1, x: 0, y: 0 };
+  for (const p of partes) {
+    const b = bboxPath(p);
+    const area = b.w * b.h;
+    if (area > melhor.area) melhor = { area, x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  }
+  return { x: melhor.x, y: melhor.y };
+}
+
+const CENTROS = new Map(ESTADOS_GEO.map((e) => [e.uf, centroPath(e.d)]));
+
+
 export function MapaBrasil() {
   const [ativo, setAtivo] = useState<string | null>(null);
   const { data: datas } = useDatasDisponiveis();
