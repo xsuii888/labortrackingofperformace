@@ -7,7 +7,10 @@ export type Perfil = {
   email: string;
   nome: string;
   must_change_password: boolean;
+  senha_definida: boolean;
+  status_acesso: string;
 };
+
 
 export type Sessao = {
   userId: string | null;
