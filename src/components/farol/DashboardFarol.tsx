@@ -4,6 +4,8 @@ import { Painel } from "@/components/farol/Layout";
 import { BarrasVerticais, Ranking } from "@/components/farol/Graficos";
 import {
   ATIVIDADES,
+  aderenciaSomada,
+
   calcAderencia,
   fmtTempo,
   porFilialNoTurno,
@@ -20,17 +22,8 @@ export function DashboardFarol() {
   const escopo = useMemo(() => rows.filter((r) => comDados.has(r.filial)), [rows, comDados]);
   const ader = useMemo(() => calcAderencia(escopo), [escopo]);
 
-  const geral = useMemo(() => {
-    const tot = ATIVIDADES.reduce(
-      (acc, a) => {
-        acc.ok += ader[a].realizado;
-        acc.total += ader[a].realizado + ader[a].pendente;
-        return acc;
-      },
-      { ok: 0, total: 0 },
-    );
-    return tot.total ? tot.ok / tot.total : 0;
-  }, [ader]);
+  const geral = useMemo(() => aderenciaSomada(escopo).pct, [escopo]);
+
 
   const ranking = useMemo(() => rankingFiliais(rows, comDados), [rows, comDados]);
   const turnos = useMemo(() => turnosDisponiveis(rows, comDados), [rows, comDados]);
