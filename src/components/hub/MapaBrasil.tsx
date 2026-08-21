@@ -1,0 +1,122 @@
+import { useMemo, useState } from "react";
+import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
+import { fmtPct, filiaisComDados, rankingFiliais } from "@/lib/farol";
+
+/** Esboço do mapa: contorno do Brasil + estado de São Paulo com as filiais. */
+const W = 720;
+const H = 640;
+const LON = [-74.5, -34.0];
+const LAT = [6.0, -34.5];
+
+const px = (lon: number) => ((lon - LON[0]!) / (LON[1]! - LON[0]!)) * W;
+const py = (lat: number) => ((lat - LAT[0]!) / (LAT[1]! - LAT[0]!)) * H;
+const path = (pts: [number, number][]) =>
+  pts.map(([lo, la], i) => `${i ? "L" : "M"}${px(lo).toFixed(1)},${py(la).toFixed(1)}`).join(" ") + " Z";
+
+const BRASIL: [number, number][] = [
+  [-60.0, 5.2], [-55.0, 2.5], [-51.0, 4.2], [-50.0, 0.0], [-44.3, -2.5], [-38.5, -3.7],
+  [-35.2, -5.8], [-37.0, -11.0], [-39.0, -13.0], [-39.7, -16.0], [-40.8, -19.0], [-42.0, -22.0],
+  [-44.9, -23.1], [-48.0, -25.5], [-48.6, -28.5], [-50.5, -31.5], [-52.3, -33.7], [-56.0, -30.5],
+  [-57.6, -30.2], [-56.0, -27.0], [-54.6, -25.6], [-54.3, -24.0], [-57.9, -22.1], [-58.2, -19.8],
+  [-60.0, -16.3], [-60.4, -13.5], [-65.3, -11.0], [-69.6, -10.9], [-70.6, -9.5], [-72.9, -9.5],
+  [-73.2, -7.3], [-70.0, -4.2], [-69.4, -1.1], [-67.1, -1.2], [-67.9, 1.7], [-64.0, 3.9],
+  [-60.7, 5.2],
+];
+
+const SAO_PAULO: [number, number][] = [
+  [-53.1, -22.6], [-51.0, -20.1], [-49.5, -20.2], [-47.4, -19.9], [-46.4, -19.2], [-45.0, -20.2],
+  [-44.2, -22.4], [-45.0, -23.4], [-46.4, -24.0], [-47.9, -24.6], [-48.5, -25.3], [-49.7, -24.4],
+  [-50.9, -24.3], [-52.0, -24.0],
+];
+
+type Filial = { sigla: string; cidade: string; lon: number; lat: number };
+
+const FILIAIS_SP: Filial[] = [
+  { sigla: "SPB", cidade: "Jandira (SPB / HUB)", lon: -46.9, lat: -23.53 },
+  { sigla: "SPG", cidade: "Guarulhos", lon: -46.53, lat: -23.45 },
+  { sigla: "LOU", cidade: "Louveira", lon: -46.95, lat: -23.09 },
+  { sigla: "RAO", cidade: "Ribeirão Preto", lon: -47.81, lat: -21.17 },
+];
+
+function bbox(pts: [number, number][]) {
+  const xs = pts.map(([lo]) => px(lo));
+  const ys = pts.map(([, la]) => py(la));
+  return {
+    x: Math.min(...xs),
+    y: Math.min(...ys),
+    w: Math.max(...xs) - Math.min(...xs),
+    h: Math.max(...ys) - Math.min(...ys),
+  };
+}
+
+export function MapaBrasil() {
+  const [zoom, setZoom] = useState(false);
+  const { data: datas } = useDatasDisponiveis();
+  const dia = datas?.[0];
+  const { data: rows } = useFarolData(dia ? [dia] : []);
+
+  const pcts = useMemo(() => {
+    const lista = rows ?? [];
+    const ranking = rankingFiliais(lista, filiaisComDados(lista));
+    return new Map(ranking.map((r) => [r.filial.toUpperCase(), r.pct]));
+  }, [rows]);
+
+  const b = bbox(SAO_PAULO);
+  const pad = 24;
+  const k = zoom ? Math.min(W / (b.w + pad * 2), H / (b.h + pad * 2)) : 1;
+  const tx = zoom ? W / 2 - (b.x + b.w / 2) * k : 0;
+  const ty = zoom ? H / 2 - (b.y + b.h / 2) * k : 0;
+
+  const mediaSP = useMemo(() => {
+    const vals = FILIAIS_SP.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
+    return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+  }, [pcts]);
+
+  return (
+    <div className="relative overflow-hidden rounded-xl border border-dhl-red/30 bg-dhl-cream/40">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Mapa do Brasil com as filiais DHL">
+        <g style={{ transform: `translate(${tx}px, ${ty}px) scale(${k})`, transition: "transform 600ms ease" }}>
+          <path d={path(BRASIL)} className="fill-neutral-200 stroke-neutral-400" strokeWidth={1.5} />
+          <path
+            d={path(SAO_PAULO)}
+            onMouseEnter={() => setZoom(true)}
+            onMouseLeave={() => setZoom(false)}
+            className={`cursor-pointer transition-colors ${zoom ? "fill-dhl-red/80" : "fill-dhl-red/40"} stroke-dhl-red`}
+            strokeWidth={1.5}
+          />
+          {zoom &&
+            FILIAIS_SP.map((f) => {
+              const x = px(f.lon);
+              const y = py(f.lat);
+              const pct = pcts.get(f.sigla);
+              return (
+                <g key={f.sigla} style={{ transform: `translate(${x}px, ${y}px) scale(${1 / k})` }}>
+                  <circle r={5} className="fill-dhl-yellow stroke-dhl-red" strokeWidth={2} />
+                  <g transform="translate(9,-10)">
+                    <rect
+                      width={132}
+                      height={30}
+                      rx={6}
+                      className="fill-white stroke-dhl-red/40"
+                      strokeWidth={1}
+                    />
+                    <text x={7} y={13} className="fill-dhl-red text-[10px] font-extrabold">
+                      {f.sigla} — {pct != null ? fmtPct(pct) : "sem dados"}
+                    </text>
+                    <text x={7} y={24} className="fill-neutral-600 text-[9px] font-semibold">
+                      {f.cidade}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
+        </g>
+      </svg>
+
+      <div className="pointer-events-none absolute top-3 left-3 rounded-lg bg-white/90 px-3 py-2 text-[11px] font-bold text-dhl-red shadow">
+        {zoom ? `SÃO PAULO — média ${mediaSP != null ? fmtPct(mediaSP) : "—"}` : "Passe o mouse sobre São Paulo"}
+        {dia && <span className="ml-2 font-semibold text-neutral-500">{dia}</span>}
+      </div>
+    </div>
+  );
+}
