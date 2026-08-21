@@ -155,29 +155,15 @@ function Hub() {
   }
 
   return (
-    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden">
-      {/* Fundo que preenche a tela para não sobrar borda preta */}
-      <img
-        src={hubImg.url}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 size-full scale-110 object-cover blur-2xl"
-      />
+    <main className="w-full">
       <h1 className="sr-only">Operational Performance Hub — DHL Supply Chain</h1>
-      <div
-        className="relative"
-        style={{
-          aspectRatio: "1920 / 1080",
-          width: "min(100vw, calc(100vh * 1920 / 1080))",
-          height: "min(100vh, calc(100vw * 1080 / 1920))",
-        }}
-      >
-
+      <div className="relative w-full" style={{ aspectRatio: "1920 / 1080" }}>
         <img
           src={hubImg.url}
           alt="Operational Performance Hub da DHL Supply Chain com os painéis Farol de Lançamentos, Farol de Cultura, Process Confirmation e Span of Control"
-          className="absolute inset-0 size-full object-contain"
+          className="absolute inset-0 size-full object-cover"
         />
+
         {AREAS.map((a) => {
           const l = parseFloat(a.left);
           const t = parseFloat(a.top);
