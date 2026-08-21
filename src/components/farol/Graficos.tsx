@@ -131,7 +131,7 @@ export function Ranking({
             }`}
           >
             <span className="w-12 shrink-0 text-left text-[11px] font-bold text-neutral-800">
-              {d.filial}
+              {siglaFilial(d.filial)}
             </span>
             <span className="flex-1">
               <span
