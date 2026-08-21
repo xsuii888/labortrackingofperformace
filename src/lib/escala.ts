@@ -88,9 +88,18 @@ export function trabalhaNoDia(escala: string, data: string) {
   return diasDaEscala(escala).has(semana);
 }
 
-/** Rótulo curto e legível da escala (para tabelas). */
+/** Rótulo curto da escala: só o dia inicial e o final (ex.: SEG-SEX). */
 export function rotuloEscala(escala: string) {
   const set = diasDaEscala(escala);
-  if (set.size === 7) return escala?.trim() || "Todos os dias";
-  return ORDEM.filter((_, i) => set.has(i)).join("/");
+  if (!set.size) return "";
+  if (set.size === 7) return "DOM-SAB";
+  // Procura o início da sequência contígua (considerando a semana cíclica).
+  let ini = -1;
+  for (let d = 0; d < 7; d++) {
+    if (set.has(d) && !set.has((d + 6) % 7)) ini = d;
+  }
+  if (ini < 0) ini = [...set][0] as number;
+  let fim = ini;
+  while (set.has((fim + 1) % 7) && (fim + 1) % 7 !== ini) fim = (fim + 1) % 7;
+  return ini === fim ? (ORDEM[ini] as string) : `${ORDEM[ini]}-${ORDEM[fim]}`;
 }
