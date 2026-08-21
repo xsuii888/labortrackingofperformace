@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Filter, Home } from "lucide-react";
 import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -49,13 +49,6 @@ export function Layout({
   children: ReactNode;
   comFiltros?: boolean;
 }) {
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  const abas = [
-    { to: "/farol", label: "Farol" },
-    { to: "/pdpc", label: "PD/PC" },
-    { to: "/adm", label: "ADM" },
-  ];
-
   return (
     <div className="relative min-h-screen w-full bg-dhl-yellow">
     <FundoPalavras />
@@ -72,26 +65,13 @@ export function Layout({
             {titulo}
           </h1>
         </div>
-        <nav className="hidden items-center gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream px-2 shadow-sm md:flex">
-          <Link
-            to="/"
-            className="rounded-xl px-2 py-1 text-dhl-red transition-colors hover:bg-dhl-yellow"
-            aria-label="Hub"
-          >
-            <Home className="size-4" />
-          </Link>
-          {abas.map((a) => (
-            <Link
-              key={a.to}
-              to={a.to}
-              className={`rounded-xl px-3 py-1 text-xs font-bold uppercase transition-colors ${
-                path === a.to ? "bg-dhl-red text-dhl-cream" : "text-dhl-red hover:bg-dhl-yellow"
-              }`}
-            >
-              {a.label}
-            </Link>
-          ))}
-        </nav>
+        <Link
+          to="/"
+          className="hidden items-center gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream px-3 text-dhl-red shadow-sm transition-colors hover:bg-dhl-yellow md:flex"
+          aria-label="Hub"
+        >
+          <Home className="size-4" />
+        </Link>
         {comFiltros && (
           <Sheet>
             <SheetTrigger className="flex w-14 shrink-0 items-center justify-center rounded-2xl border border-dhl-red/30 bg-dhl-cream text-dhl-red shadow-sm transition-all hover:scale-[1.03] hover:bg-dhl-yellow">
@@ -103,20 +83,6 @@ export function Layout({
           </Sheet>
         )}
       </header>
-
-      <nav className="mb-3 flex gap-2 md:hidden">
-        {abas.map((a) => (
-          <Link
-            key={a.to}
-            to={a.to}
-            className={`flex-1 rounded-xl border border-dhl-red/30 px-2 py-1.5 text-center text-[11px] font-bold uppercase transition-colors ${
-              path === a.to ? "bg-dhl-red text-dhl-cream" : "bg-dhl-cream text-dhl-red"
-            }`}
-          >
-            {a.label}
-          </Link>
-        ))}
-      </nav>
 
       {children}
     </div>
