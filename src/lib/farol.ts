@@ -115,7 +115,8 @@ export function siglaFilial(v: string) {
     .replace(/[-–—]/g, " ")
     .trim();
   const partes = limpo.split(/\s+/).filter(Boolean);
-  return (partes[0] ?? "").toUpperCase();
+  const sigla = (partes[0] ?? "").toUpperCase();
+  return sigla === "SP" ? "SPB" : sigla;
 }
 
 
