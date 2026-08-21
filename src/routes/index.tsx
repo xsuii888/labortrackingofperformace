@@ -43,7 +43,7 @@ type Area = {
   width: string;
   height: string;
   raio: string;
-  acao: "farol" | "dev" | "adm" | "mapa";
+  acao: "farol" | "span" | "dev" | "adm" | "mapa";
 };
 
 const AREAS: Area[] = [
