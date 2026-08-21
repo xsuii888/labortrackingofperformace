@@ -102,11 +102,19 @@ export function MapaBrasil() {
               const pct = pcts.get(f.sigla);
               return (
                 <g key={f.sigla} style={{ transform: `translate(${x}px, ${y}px) scale(${1 / k})` }}>
+                  <line
+                    x1={0}
+                    y1={0}
+                    x2={f.dx + (f.dx < 0 ? LARGURA_ROTULO : 0)}
+                    y2={f.dy + ALTURA_ROTULO / 2}
+                    className="stroke-dhl-red/70"
+                    strokeWidth={1.5}
+                  />
                   <circle r={5} className="fill-dhl-yellow stroke-dhl-red" strokeWidth={2} />
-                  <g transform="translate(9,-10)">
+                  <g transform={`translate(${f.dx},${f.dy})`}>
                     <rect
-                      width={132}
-                      height={30}
+                      width={LARGURA_ROTULO}
+                      height={ALTURA_ROTULO}
                       rx={6}
                       className="fill-white stroke-dhl-red/40"
                       strokeWidth={1}
