@@ -4,6 +4,8 @@ import { Painel } from "@/components/farol/Layout";
 import { BarrasVerticais, Ranking } from "@/components/farol/Graficos";
 import {
   ATIVIDADES,
+  aderenciaSomada,
+
   calcAderencia,
   fmtTempo,
   porFilialNoTurno,
