@@ -219,17 +219,17 @@ function Hub() {
       </Dialog>
 
       <Dialog open={mapaAberto} onOpenChange={setMapaAberto}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="max-w-3xl border-white/10 bg-[#0a0e17] text-white">
           <DialogHeader>
-            <DialogTitle>Filiais DHL no Brasil</DialogTitle>
-            <DialogDescription>
-              Esboço: passe o mouse sobre São Paulo para ampliar o estado e ver a aderência das
-              filiais SPB/HUB, SPG, LOU e RAO.
+            <DialogTitle className="text-dhl-yellow">Filiais DHL no Brasil</DialogTitle>
+            <DialogDescription className="text-white/60">
+              Passe o mouse sobre um estado para ampliar e ver a aderência das filiais.
             </DialogDescription>
           </DialogHeader>
           <MapaBrasil />
         </DialogContent>
       </Dialog>
+
     </main>
   );
 }
