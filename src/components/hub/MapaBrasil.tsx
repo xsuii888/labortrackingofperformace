@@ -29,6 +29,21 @@ const SAO_PAULO: [number, number][] = [
   [-50.9, -24.3], [-52.0, -24.0],
 ];
 
+const MINAS: [number, number][] = [
+  [-46.5, -19.0], [-47.0, -17.9], [-46.4, -16.0], [-45.0, -14.3], [-43.5, -14.3], [-42.5, -15.5],
+  [-41.0, -16.3], [-40.9, -17.9], [-41.9, -18.6], [-41.5, -20.3], [-42.5, -21.2], [-44.2, -22.4],
+  [-45.0, -20.2], [-46.4, -19.2],
+];
+
+const RIO: [number, number][] = [
+  [-44.9, -23.1], [-44.2, -22.4], [-42.5, -21.2], [-41.9, -20.9], [-41.0, -21.9], [-41.9, -22.8],
+  [-43.2, -23.1],
+];
+
+const ESPIRITO: [number, number][] = [
+  [-41.5, -20.3], [-41.9, -18.6], [-40.9, -17.9], [-39.7, -18.3], [-40.3, -19.8], [-41.0, -21.0],
+];
+
 type Filial = {
   sigla: string;
   cidade: string;
@@ -48,13 +63,45 @@ const ALTURA_ROTULO = 30;
 const normFilial = (s: string) =>
   s.toUpperCase().replace(/^FILIAL\s+/, "").replace(/\s+/g, " ").trim();
 
-const FILIAIS_SP: Filial[] = [
-  { sigla: "RAO", cidade: "Ribeirão Preto", chaves: ["RAO"], lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
-  { sigla: "LOU", cidade: "Louveira", chaves: ["LOU"], lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
-  { sigla: "SPG", cidade: "Guarulhos", chaves: ["SPG"], lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
-  { sigla: "SPB", cidade: "Jandira (SPB / HUB)", chaves: ["SPB", "SP", "HUB"], lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
-];
+type Estado = { uf: string; nome: string; poly: [number, number][]; filiais: Filial[] };
 
+const ESTADOS: Estado[] = [
+  {
+    uf: "SP",
+    nome: "SÃO PAULO",
+    poly: SAO_PAULO,
+    filiais: [
+      { sigla: "RAO", cidade: "Ribeirão Preto", chaves: ["RAO"], lon: -47.81, lat: -21.17, dx: -160, dy: -60 },
+      { sigla: "LOU", cidade: "Louveira", chaves: ["LOU"], lon: -46.95, lat: -23.09, dx: 60, dy: -70 },
+      { sigla: "SPG", cidade: "Guarulhos", chaves: ["SPG"], lon: -46.53, lat: -23.45, dx: 70, dy: 30 },
+      { sigla: "SPB", cidade: "Jandira (SPB / HUB)", chaves: ["SPB", "SP", "HUB"], lon: -46.9, lat: -23.53, dx: -170, dy: 70 },
+    ],
+  },
+  {
+    uf: "MG",
+    nome: "MINAS GERAIS",
+    poly: MINAS,
+    filiais: [
+      { sigla: "BHZ", cidade: "Belo Horizonte", chaves: ["BHZ"], lon: -43.94, lat: -19.92, dx: -170, dy: 40 },
+    ],
+  },
+  {
+    uf: "RJ",
+    nome: "RIO DE JANEIRO",
+    poly: RIO,
+    filiais: [
+      { sigla: "RIO", cidade: "Rio de Janeiro", chaves: ["RIO", "RJ"], lon: -43.2, lat: -22.9, dx: 50, dy: 30 },
+    ],
+  },
+  {
+    uf: "ES",
+    nome: "ESPÍRITO SANTO",
+    poly: ESPIRITO,
+    filiais: [
+      { sigla: "VIX", cidade: "Vitória", chaves: ["VIX", "ES"], lon: -40.34, lat: -20.32, dx: 50, dy: -60 },
+    ],
+  },
+];
 
 function bbox(pts: [number, number][]) {
   const xs = pts.map(([lo]) => px(lo));
@@ -68,7 +115,7 @@ function bbox(pts: [number, number][]) {
 }
 
 export function MapaBrasil() {
-  const [zoom, setZoom] = useState(false);
+  const [ativo, setAtivo] = useState<string | null>(null);
   const { data: datas } = useDatasDisponiveis();
   const dia = datas?.[0];
   const { data: rows } = useFarolData(dia ? [dia] : []);
@@ -78,23 +125,26 @@ export function MapaBrasil() {
     const ranking = rankingFiliais(lista, filiaisComDados(lista));
     const porNome = new Map(ranking.map((r) => [normFilial(r.filial), r.pct]));
     const out = new Map<string, number>();
-    for (const f of FILIAIS_SP) {
+    for (const f of ESTADOS.flatMap((e) => e.filiais)) {
       const achados = f.chaves.map((c) => porNome.get(c)).filter((v): v is number => v != null);
       if (achados.length) out.set(f.sigla, achados.reduce((s, v) => s + v, 0) / achados.length);
     }
     return out;
   }, [rows]);
 
-  const b = bbox(SAO_PAULO);
+  const estado = ESTADOS.find((e) => e.uf === ativo) ?? null;
+  const b = bbox(estado?.poly ?? SAO_PAULO);
   const pad = 24;
-  const k = zoom ? Math.min(W / (b.w + pad * 2), H / (b.h + pad * 2)) : 1;
-  const tx = zoom ? W / 2 - (b.x + b.w / 2) * k : 0;
-  const ty = zoom ? H / 2 - (b.y + b.h / 2) * k : 0;
+  const k = estado ? Math.min(W / (b.w + pad * 2), H / (b.h + pad * 2)) : 1;
+  const tx = estado ? W / 2 - (b.x + b.w / 2) * k : 0;
+  const ty = estado ? H / 2 - (b.y + b.h / 2) * k : 0;
 
-  const mediaSP = useMemo(() => {
-    const vals = FILIAIS_SP.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
+  const media = useMemo(() => {
+    if (!estado) return null;
+    const vals = estado.filiais.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
     return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
-  }, [pcts]);
+  }, [pcts, estado]);
+
 
 
   return (
