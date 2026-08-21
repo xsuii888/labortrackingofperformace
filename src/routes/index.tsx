@@ -137,6 +137,7 @@ function Hub() {
 
   function abrir(a: Area) {
     if (a.acao === "farol") return void navigate({ to: "/farol" });
+    if (a.acao === "span") return void navigate({ to: "/span" });
     if (a.acao === "mapa") return setMapaAberto(true);
     if (a.acao === "adm") {
       setPin("");
