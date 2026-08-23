@@ -81,8 +81,6 @@ export const BASES: DefinicaoBase[] = [
 ];
 
 export type Opcoes = {
-  /** Substitui os dados existentes da base/período em vez de somar ao histórico. */
-  substituir: boolean;
   onProgresso?: (pct: number) => void;
 };
 
@@ -129,7 +127,6 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
 
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum usuário válido encontrado na planilha");
-  if (o.substituir) await client.from("user_maintenance").delete().neq("usuario", "");
   await gravar("user_maintenance", regs, "usuario", o.onProgresso);
   return { linhas: regs.length, mensagem: `${regs.length} usuários importados` };
 }
@@ -153,7 +150,8 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
     throw new Error("Nenhum lançamento válido — confira as colunas A (dia), B (user) e C (lançamento)");
 
   const dias = [...new Set(regs.map((r) => r.dia))];
-  if (o.substituir) await client.from("report_summary").delete().in("dia", dias);
+  // Reimportar um dia substitui os dados anteriores daquele mesmo dia.
+  await client.from("report_summary").delete().in("dia", dias);
   await gravar("report_summary", regs, null, o.onProgresso);
   return {
     linhas: regs.length,
@@ -189,7 +187,6 @@ async function impAbsHeadCount(
   }
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum colaborador válido encontrado na planilha");
-  if (o.substituir) await client.from("abs_head_count").delete().neq("registro", "");
   await gravar("abs_head_count", regs, "registro", o.onProgresso);
   await vincularUsuarios();
   return { linhas: regs.length, mensagem: `${regs.length} colaboradores importados` };
@@ -214,7 +211,8 @@ async function impAbsAusencia(linhas: LinhaBruta[], o: Opcoes): Promise<Resultad
     throw new Error("Nenhuma ausência válida — confira a coluna K (dia da ausência)");
 
   const dias = [...new Set(regs.map((r) => r.dia))];
-  if (o.substituir) await client.from("abs_ausencia").delete().in("dia", dias);
+  // Reimportar um dia substitui os dados anteriores daquele mesmo dia.
+  await client.from("abs_ausencia").delete().in("dia", dias);
   await gravar("abs_ausencia", regs, null, o.onProgresso);
   return { linhas: regs.length, mensagem: `${regs.length} ausências importadas` };
 }
