@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import {
   BASES,
   importarBase,
-  jaImportado,
   registrarImportacao,
   ultimasImportacoes,
   type BaseAdm,
@@ -40,7 +39,6 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
   const qc = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<Arquivo | null>(null);
-  const [substituir, setSubstituir] = useState(true);
   const [pct, setPct] = useState(0);
 
   const historico = useQuery({ queryKey: ["importacoes-adm"], queryFn: ultimasImportacoes });
@@ -73,14 +71,8 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
   const importar = useMutation({
     mutationFn: async () => {
       if (!arquivo || !previa) throw new Error("Selecione um arquivo");
-      const dup = await jaImportado(base, arquivo.hash);
-      if (dup && !substituir)
-        throw new Error(
-          `Este arquivo já foi importado em ${dataHora(dup.created_at)}. Ative "Substituir dados existentes" para reimportar.`,
-        );
       setPct(1);
       const r = await importarBase(base, previa.cabecalho, previa.linhas as LinhaBruta[], {
-        substituir,
         onProgresso: setPct,
       });
       await registrarImportacao({
@@ -179,15 +171,6 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
               </label>
             )}
 
-            <label className="flex items-center gap-2 text-[11px] font-semibold text-neutral-700">
-              <input
-                type="checkbox"
-                checked={substituir}
-                onChange={(e) => setSubstituir(e.target.checked)}
-                className="size-3.5 accent-[oklch(0.52_0.19_25)]"
-              />
-              Substituir dados existentes (desmarque para manter os dois históricos)
-            </label>
           </div>
         )}
 
