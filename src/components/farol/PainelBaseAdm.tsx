@@ -171,6 +171,9 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
               </label>
             )}
 
+            <p className="text-[11px] text-neutral-600">
+              Dados do mesmo dia são atualizados automaticamente pela importação mais recente.
+            </p>
           </div>
         )}
 
