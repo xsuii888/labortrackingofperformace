@@ -3,8 +3,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useLocation,
-  useNavigate,
   useRouter,
   HeadContent,
   Scripts,
@@ -15,7 +13,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FiltrosProvider } from "../lib/farol-data";
 import { Toaster } from "../components/ui/sonner";
-import { useSessao } from "../lib/auth";
 
 
 function NotFoundComponent() {
@@ -129,41 +126,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <FiltrosProvider>
-        <AuthGate />
+        <Outlet />
       </FiltrosProvider>
       <Toaster position="top-right" richColors />
     </QueryClientProvider>
   );
 }
 
-function AuthGate() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { sessao, isLoading } = useSessao();
-  const naTelaDeLogin = location.pathname === "/auth";
-  const acessoLiberado = sessao.perfil?.status_acesso === "aprovado";
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    if (!sessao.userId && !naTelaDeLogin) {
-      void navigate({ to: "/auth", replace: true });
-      return;
-    }
-
-    if (sessao.userId && !acessoLiberado && !naTelaDeLogin) {
-      void navigate({ to: "/auth", replace: true });
-    }
-  }, [acessoLiberado, isLoading, naTelaDeLogin, navigate, sessao.userId]);
-
-  if (isLoading || (!naTelaDeLogin && (!sessao.userId || !acessoLiberado))) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow">
-        <p className="text-sm font-bold text-dhl-red uppercase">Verificando acesso…</p>
-      </main>
-    );
-  }
-
-  return <Outlet />;
-}
 
