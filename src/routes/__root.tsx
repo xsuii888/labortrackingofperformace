@@ -3,8 +3,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useLocation,
-  useNavigate,
   useRouter,
   HeadContent,
   Scripts,
