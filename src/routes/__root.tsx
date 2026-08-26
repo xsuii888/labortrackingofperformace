@@ -15,7 +15,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FiltrosProvider } from "../lib/farol-data";
 import { Toaster } from "../components/ui/sonner";
-import { useSessao } from "../lib/auth";
 
 
 function NotFoundComponent() {
