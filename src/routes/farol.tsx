@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/farol/Layout";
 import { DashboardFarol } from "@/components/farol/DashboardFarol";
 import { TabelaColaboradores } from "@/components/farol/TabelaColaboradores";
+import { PeriodoTabs } from "@/components/farol/PeriodoTabs";
 
 export const Route = createFileRoute("/farol")({
   head: () => ({
@@ -27,6 +28,7 @@ function Farol() {
   return (
     <Layout titulo="Farol de Lançamentos">
       <div className="flex flex-col gap-3">
+        <PeriodoTabs />
         <DashboardFarol />
         <TabelaColaboradores />
       </div>
