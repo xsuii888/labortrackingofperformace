@@ -27,6 +27,7 @@ function Farol() {
   return (
     <Layout titulo="Farol de Lançamentos">
       <div className="flex flex-col gap-3">
+        <PeriodoTabs />
         <DashboardFarol />
         <TabelaColaboradores />
       </div>
