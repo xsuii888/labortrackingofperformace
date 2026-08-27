@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, CalendarRange, CalendarClock } from "lucide-react";
 import { useDatasDisponiveis, useFiltros } from "@/lib/farol-data";
 
@@ -16,7 +16,7 @@ const MESES = [
 ];
 
 /** Início (segunda-feira) da semana de uma data ISO. */
-function inicioSemana(iso: string) {
+export function inicioSemana(iso: string) {
   const d = new Date(`${iso}T00:00:00`);
   const dia = (d.getDay() + 6) % 7;
   d.setDate(d.getDate() - dia);
@@ -34,43 +34,45 @@ function fmt(iso: string) {
   return `${d ?? ""}/${m ?? ""}/${a ?? ""}`;
 }
 
-function fmtCurto(iso: string) {
-  const [, m, d] = iso.split("-");
-  return `${d ?? ""}/${m ?? ""}`;
-}
-
-function rotuloMes(mes: string) {
+export function rotuloMes(mes: string) {
   const [a, m] = mes.split("-").map(Number);
   return `${MESES[(m ?? 1) - 1] ?? mes} ${a ?? ""}`;
 }
 
-/**
- * Navegação vertical de visões (Diário / Semanal / Mensal) no canto superior esquerdo.
- * Cada visão tem seu próprio seletor: dia, semana ou mês.
- */
-export function PeriodoNav() {
-  const { filtros, setFiltros } = useFiltros();
-  const { data: datas } = useDatasDisponiveis();
-  const [ativo, setAtivo] = useState<Periodo>("diario");
-  const inicializado = useRef<Periodo | null>(null);
+export interface Semana {
+  ini: string;
+  fim: string;
+  datas: string[];
+  /** Número da semana na lista (1 = mais antiga). */
+  numero: number;
+}
 
+export interface Mes {
+  mes: string;
+  datas: string[];
+}
+
+/** Recortes de período disponíveis a partir das datas com dados. */
+export function useRecortes() {
+  const { data: datas } = useDatasDisponiveis();
   const todas = useMemo(() => [...(datas ?? [])].sort(), [datas]);
 
-  /** Semanas disponíveis (segunda-feira de cada semana com dados), mais recente primeiro. */
-  const semanas = useMemo(() => {
+  const semanas = useMemo<Semana[]>(() => {
     const mapa = new Map<string, string[]>();
     for (const d of todas) {
       const ini = inicioSemana(d);
       if (!mapa.has(ini)) mapa.set(ini, []);
       mapa.get(ini)!.push(d);
     }
-    return [...mapa.entries()]
+    const lista = [...mapa.entries()]
       .map(([ini, ds]) => ({ ini, fim: fimSemana(ini), datas: ds.sort() }))
+      .sort((a, b) => (a.ini < b.ini ? -1 : 1));
+    return lista
+      .map((s, i) => ({ ...s, numero: i + 1 }))
       .sort((a, b) => (a.ini < b.ini ? 1 : -1));
   }, [todas]);
 
-  /** Meses disponíveis (AAAA-MM), mais recente primeiro. */
-  const meses = useMemo(() => {
+  const meses = useMemo<Mes[]>(() => {
     const mapa = new Map<string, string[]>();
     for (const d of todas) {
       const mes = d.slice(0, 7);
@@ -81,6 +83,37 @@ export function PeriodoNav() {
       .map(([mes, ds]) => ({ mes, datas: ds.sort() }))
       .sort((a, b) => (a.mes < b.mes ? 1 : -1));
   }, [todas]);
+
+  return { todas, semanas, meses };
+}
+
+const PeriodoContext = createContext<{
+  periodo: Periodo;
+  setPeriodo: (p: Periodo) => void;
+}>({ periodo: "diario", setPeriodo: () => {} });
+
+export function usePeriodo() {
+  return useContext(PeriodoContext);
+}
+
+export function PeriodoProvider({ children }: { children: React.ReactNode }) {
+  const [periodo, setPeriodo] = useState<Periodo>("diario");
+  return (
+    <PeriodoContext.Provider value={{ periodo, setPeriodo }}>
+      {children}
+    </PeriodoContext.Provider>
+  );
+}
+
+/**
+ * Navegação vertical de visões (Diário / Semanal / Mensal) no canto superior esquerdo.
+ * Cada visão tem seu próprio seletor: dia, semana ou mês.
+ */
+export function PeriodoNav() {
+  const { filtros, setFiltros } = useFiltros();
+  const { periodo: ativo, setPeriodo: setAtivo } = usePeriodo();
+  const { todas, semanas, meses } = useRecortes();
+  const inicializado = useRef<Periodo | null>(null);
 
   const selOrdenadas = [...filtros.datas].sort();
   const primeira = selOrdenadas[0] ?? null;
@@ -169,10 +202,8 @@ export function PeriodoNav() {
             {semanas.length === 0 && (
               <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
             )}
-            {semanas.map((s, i) => {
+            {semanas.map((s) => {
               const on = semanaAtual === s.ini && filtros.datas.length === s.datas.length;
-              const ini = s.datas[0] ?? s.ini;
-              const fim = s.datas[s.datas.length - 1] ?? s.fim;
               return (
                 <button
                   key={s.ini}
@@ -185,7 +216,7 @@ export function PeriodoNav() {
                   }`}
                   title={`${fmt(s.ini)} a ${fmt(s.fim)} — ${s.datas.length} dia(s)`}
                 >
-                  Sem {semanas.length - i}: {fmtCurto(ini)} a {fmtCurto(fim)}
+                  Semana {s.numero}
                 </button>
               );
             })}
