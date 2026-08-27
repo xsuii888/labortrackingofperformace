@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, CalendarRange, CalendarClock } from "lucide-react";
 import { useDatasDisponiveis, useFiltros } from "@/lib/farol-data";
 
 export type Periodo = "diario" | "semanal" | "mensal";
 
 const CARDS: { id: Periodo; titulo: string; desc: string; Icone: typeof CalendarDays }[] = [
-  { id: "diario", titulo: "Diário", desc: "Escolha o dia de referência", Icone: CalendarDays },
-  { id: "semanal", titulo: "Semanal", desc: "Escolha a semana", Icone: CalendarRange },
-  { id: "mensal", titulo: "Mensal", desc: "Escolha o mês", Icone: CalendarClock },
+  { id: "diario", titulo: "Diário", desc: "Um dia", Icone: CalendarDays },
+  { id: "semanal", titulo: "Semanal", desc: "Uma semana", Icone: CalendarRange },
+  { id: "mensal", titulo: "Mensal", desc: "Um mês", Icone: CalendarClock },
 ];
 
 const MESES = [
@@ -44,13 +44,17 @@ function rotuloMes(mes: string) {
   return `${MESES[(m ?? 1) - 1] ?? mes} ${a ?? ""}`;
 }
 
-/** Abas Diário / Semanal / Mensal com seletor próprio de dia, semana e mês. */
-export function PeriodoTabs() {
+/**
+ * Navegação vertical de visões (Diário / Semanal / Mensal) no canto superior esquerdo.
+ * Cada visão tem seu próprio seletor: dia, semana ou mês.
+ */
+export function PeriodoNav() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
   const [ativo, setAtivo] = useState<Periodo>("diario");
+  const inicializado = useRef<Periodo | null>(null);
 
-  const todas = useMemo(() => datas ?? [], [datas]);
+  const todas = useMemo(() => [...(datas ?? [])].sort(), [datas]);
 
   /** Semanas disponíveis (segunda-feira de cada semana com dados), mais recente primeiro. */
   const semanas = useMemo(() => {
@@ -78,21 +82,33 @@ export function PeriodoTabs() {
       .sort((a, b) => (a.mes < b.mes ? 1 : -1));
   }, [todas]);
 
-  const selecionarSemana = (datasSemana: string[]) =>
-    setFiltros((f) => ({ ...f, datas: datasSemana }));
-
-  const selecionarMes = (datasMes: string[]) =>
-    setFiltros((f) => ({ ...f, datas: datasMes }));
-
-  // Semana/mês atualmente selecionados (para marcar o chip ativo)
   const selOrdenadas = [...filtros.datas].sort();
   const primeira = selOrdenadas[0] ?? null;
+  const ultima = selOrdenadas[selOrdenadas.length - 1] ?? null;
   const semanaAtual = primeira ? inicioSemana(primeira) : null;
   const mesAtual = primeira ? primeira.slice(0, 7) : null;
 
+  // Ao trocar de visão, aplica automaticamente o recorte correspondente.
+  useEffect(() => {
+    if (todas.length === 0) return;
+    if (inicializado.current === ativo) return;
+    inicializado.current = ativo;
+    const ref = ultima ?? todas[todas.length - 1]!;
+    if (ativo === "diario") {
+      setFiltros((f) => ({ ...f, datas: [ref] }));
+    } else if (ativo === "semanal") {
+      const s = semanas.find((x) => x.ini === inicioSemana(ref)) ?? semanas[0];
+      if (s) setFiltros((f) => ({ ...f, datas: s.datas }));
+    } else {
+      const m = meses.find((x) => x.mes === ref.slice(0, 7)) ?? meses[0];
+      if (m) setFiltros((f) => ({ ...f, datas: m.datas }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ativo, todas.length]);
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-3 gap-3">
+    <aside className="flex w-full shrink-0 flex-col gap-2 lg:w-[190px]">
+      <div className="flex flex-row gap-2 lg:flex-col">
         {CARDS.map(({ id, titulo, desc, Icone }) => {
           const on = ativo === id;
           return (
@@ -100,7 +116,7 @@ export function PeriodoTabs() {
               key={id}
               type="button"
               onClick={() => setAtivo(id)}
-              className={`flex items-center gap-3 rounded-2xl border px-3 py-2 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+              className={`flex flex-1 items-center gap-2 rounded-2xl border px-3 py-2 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
                 on
                   ? "border-dhl-red bg-dhl-red text-dhl-cream"
                   : "border-dhl-red/40 bg-dhl-cream text-dhl-red"
@@ -113,69 +129,103 @@ export function PeriodoTabs() {
                   {desc}
                 </span>
               </span>
-              <span className="ml-auto text-[10px] font-bold whitespace-nowrap opacity-80">
-                {on ? `${filtros.datas.length} dia(s)` : ""}
-              </span>
             </button>
           );
         })}
       </div>
 
+      {ativo === "diario" && (
+        <div className="flex flex-col gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 p-2">
+          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Dia</span>
+          <div className="flex max-h-[280px] flex-wrap gap-1 overflow-auto lg:flex-col">
+            {todas.length === 0 && (
+              <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
+            )}
+            {[...todas].reverse().map((d) => {
+              const on = filtros.datas.length === 1 && filtros.datas[0] === d;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setFiltros((f) => ({ ...f, datas: [d] }))}
+                  className={`rounded-full border px-2 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 ${
+                    on
+                      ? "border-dhl-red bg-dhl-red text-dhl-cream"
+                      : "border-dhl-red/40 text-dhl-red"
+                  }`}
+                >
+                  {fmt(d)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {ativo === "semanal" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 px-3 py-2">
-          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Semana:</span>
-          {semanas.length === 0 && (
-            <span className="text-[10px] font-semibold text-dhl-red/70">Nenhuma semana com dados.</span>
-          )}
-          {semanas.map((s, i) => {
-            const on = semanaAtual === s.ini;
-            const ini = s.datas[0] ?? s.ini;
-            const fim = s.datas[s.datas.length - 1] ?? s.fim;
-            return (
-              <button
-                key={s.ini}
-                type="button"
-                onClick={() => selecionarSemana(s.datas)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 hover:shadow-sm ${
-                  on
-                    ? "border-dhl-red bg-dhl-red text-dhl-cream"
-                    : "border-dhl-red/40 bg-transparent text-dhl-red"
-                }`}
-                title={`${fmt(s.ini)} a ${fmt(s.fim)} — ${s.datas.length} dia(s) com dados`}
-              >
-                Sem {semanas.length - i}: {fmtCurto(ini)} a {fmtCurto(fim)}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 p-2">
+          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Semana</span>
+          <div className="flex max-h-[280px] flex-wrap gap-1 overflow-auto lg:flex-col">
+            {semanas.length === 0 && (
+              <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
+            )}
+            {semanas.map((s, i) => {
+              const on = semanaAtual === s.ini && filtros.datas.length === s.datas.length;
+              const ini = s.datas[0] ?? s.ini;
+              const fim = s.datas[s.datas.length - 1] ?? s.fim;
+              return (
+                <button
+                  key={s.ini}
+                  type="button"
+                  onClick={() => setFiltros((f) => ({ ...f, datas: s.datas }))}
+                  className={`rounded-full border px-2 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 ${
+                    on
+                      ? "border-dhl-red bg-dhl-red text-dhl-cream"
+                      : "border-dhl-red/40 text-dhl-red"
+                  }`}
+                  title={`${fmt(s.ini)} a ${fmt(s.fim)} — ${s.datas.length} dia(s)`}
+                >
+                  Sem {semanas.length - i}: {fmtCurto(ini)} a {fmtCurto(fim)}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
       {ativo === "mensal" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 px-3 py-2">
-          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Mês:</span>
-          {meses.length === 0 && (
-            <span className="text-[10px] font-semibold text-dhl-red/70">Nenhum mês com dados.</span>
-          )}
-          {meses.map((m) => {
-            const on = mesAtual === m.mes;
-            return (
-              <button
-                key={m.mes}
-                type="button"
-                onClick={() => selecionarMes(m.datas)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 hover:shadow-sm ${
-                  on
-                    ? "border-dhl-red bg-dhl-red text-dhl-cream"
-                    : "border-dhl-red/40 bg-transparent text-dhl-red"
-                }`}
-                title={`${m.datas.length} dia(s) com dados`}
-              >
-                {rotuloMes(m.mes)}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 p-2">
+          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Mês</span>
+          <div className="flex max-h-[280px] flex-wrap gap-1 overflow-auto lg:flex-col">
+            {meses.length === 0 && (
+              <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
+            )}
+            {meses.map((m) => {
+              const on = mesAtual === m.mes && filtros.datas.length === m.datas.length;
+              return (
+                <button
+                  key={m.mes}
+                  type="button"
+                  onClick={() => setFiltros((f) => ({ ...f, datas: m.datas }))}
+                  className={`rounded-full border px-2 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 ${
+                    on
+                      ? "border-dhl-red bg-dhl-red text-dhl-cream"
+                      : "border-dhl-red/40 text-dhl-red"
+                  }`}
+                  title={`${m.datas.length} dia(s) com dados`}
+                >
+                  {rotuloMes(m.mes)}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
-    </div>
+
+      <p className="px-1 text-[9px] font-semibold leading-tight text-dhl-red/70">
+        Cálculo por escala: cada colaborador conta 4 lançamentos apenas nos dias
+        em que está escalado.
+      </p>
+    </aside>
   );
 }
