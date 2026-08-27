@@ -31,17 +31,17 @@ function fimSemana(iso: string) {
 
 function fmt(iso: string) {
   const [a, m, d] = iso.split("-");
-  return `${d}/${m}/${a}`;
+  return `${d ?? ""}/${m ?? ""}/${a ?? ""}`;
 }
 
 function fmtCurto(iso: string) {
   const [, m, d] = iso.split("-");
-  return `${d}/${m}`;
+  return `${d ?? ""}/${m ?? ""}`;
 }
 
 function rotuloMes(mes: string) {
   const [a, m] = mes.split("-").map(Number);
-  return `${MESES[m - 1]} ${a}`;
+  return `${MESES[(m ?? 1) - 1] ?? mes} ${a ?? ""}`;
 }
 
 /** Abas Diário / Semanal / Mensal com seletor próprio de dia, semana e mês. */
