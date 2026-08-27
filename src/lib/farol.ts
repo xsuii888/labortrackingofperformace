@@ -231,12 +231,12 @@ export function buildRows(
       };
     }
     const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
-    // Falta injustificada não é ausência: conta como lançamento não realizado.
-    const injustificada = faltaInjustificada(falta?.motivo);
-    const ausente = !!falta && !injustificada;
+    // Toda ausência (justificada ou injustificada) é anulada: sai das métricas.
+    const ausente = !!falta;
     // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
     const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
-    const escalado = trabalhaNoDia(h.escala, data) || temLancamento || injustificada;
+    const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
+
     return {
       ...h,
       dia: data,
