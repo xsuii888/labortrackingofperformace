@@ -128,6 +128,8 @@ export function PeriodoTabs() {
           )}
           {semanas.map((s, i) => {
             const on = semanaAtual === s.ini;
+            const ini = s.datas[0] ?? s.ini;
+            const fim = s.datas[s.datas.length - 1] ?? s.fim;
             return (
               <button
                 key={s.ini}
@@ -140,7 +142,7 @@ export function PeriodoTabs() {
                 }`}
                 title={`${fmt(s.ini)} a ${fmt(s.fim)} — ${s.datas.length} dia(s) com dados`}
               >
-                Sem {semanas.length - i}: {fmtCurto(s.datas[0])} a {fmtCurto(s.datas[s.datas.length - 1])}
+                Sem {semanas.length - i}: {fmtCurto(ini)} a {fmtCurto(fim)}
               </button>
             );
           })}
