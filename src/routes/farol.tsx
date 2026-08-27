@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/farol/Layout";
 import { DashboardFarol } from "@/components/farol/DashboardFarol";
 import { TabelaColaboradores } from "@/components/farol/TabelaColaboradores";
-import { PeriodoTabs } from "@/components/farol/PeriodoTabs";
+import { PeriodoNav } from "@/components/farol/PeriodoTabs";
 
 export const Route = createFileRoute("/farol")({
   head: () => ({
