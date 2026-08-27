@@ -86,8 +86,9 @@ export function PeriodoTabs() {
 
   // Semana/mês atualmente selecionados (para marcar o chip ativo)
   const selOrdenadas = [...filtros.datas].sort();
-  const semanaAtual = selOrdenadas.length ? inicioSemana(selOrdenadas[0]) : null;
-  const mesAtual = selOrdenadas.length ? selOrdenadas[0].slice(0, 7) : null;
+  const primeira = selOrdenadas[0] ?? null;
+  const semanaAtual = primeira ? inicioSemana(primeira) : null;
+  const mesAtual = primeira ? primeira.slice(0, 7) : null;
 
   return (
     <div className="flex flex-col gap-3">
