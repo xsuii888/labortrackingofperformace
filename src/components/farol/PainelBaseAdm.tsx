@@ -40,6 +40,8 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<Arquivo | null>(null);
   const [pct, setPct] = useState(0);
+  const [substituir, setSubstituir] = useState(false);
+  const podeSubstituir = base === "abs_head_count";
 
   const historico = useQuery({ queryKey: ["importacoes-adm"], queryFn: ultimasImportacoes });
   const ultima = useMemo<Importacao | undefined>(
@@ -74,6 +76,7 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
       setPct(1);
       const r = await importarBase(base, previa.cabecalho, previa.linhas as LinhaBruta[], {
         onProgresso: setPct,
+        substituir: podeSubstituir && substituir,
       });
       await registrarImportacao({
         base,
@@ -171,8 +174,22 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
               </label>
             )}
 
+            {podeSubstituir && (
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dhl-red/30 bg-white px-2 py-1.5 text-[11px] font-bold text-dhl-red">
+                <input
+                  type="checkbox"
+                  checked={substituir}
+                  onChange={(e) => setSubstituir(e.target.checked)}
+                  className="size-3.5 accent-[hsl(var(--dhl-red))]"
+                />
+                Substituir dados existentes
+              </label>
+            )}
+
             <p className="text-[11px] text-neutral-600">
-              Dados do mesmo dia são atualizados automaticamente pela importação mais recente.
+              {podeSubstituir && substituir
+                ? "Toda a base ABS Head Count será apagada e recriada com o arquivo importado."
+                : "Dados do mesmo dia são atualizados automaticamente pela importação mais recente."}
             </p>
           </div>
         )}
@@ -188,7 +205,17 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
 
         <button
           disabled={!arquivo || importar.isPending}
-          onClick={() => importar.mutate()}
+          onClick={() => {
+            if (
+              podeSubstituir &&
+              substituir &&
+              !window.confirm(
+                "Atenção: esta ação substituirá todos os dados atuais da ABS HEAD COUNT pelos dados do arquivo importado. Deseja continuar?",
+              )
+            )
+              return;
+            importar.mutate();
+          }}
           className="flex items-center justify-center gap-2 rounded-xl bg-dhl-red px-4 py-2 text-xs font-bold text-dhl-cream uppercase transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {importar.isPending ? (

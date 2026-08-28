@@ -4,7 +4,7 @@ import { Trash2, UserMinus, RotateCcw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { listarRemovidos, restaurarColaborador } from "@/lib/acesso";
-import { normalizaChave } from "@/lib/farol";
+import { chaveNome as normalizaChave } from "@/lib/import-utils";
 
 type Colab = { registro: string; nome: string; filial: string; cargo: string };
 

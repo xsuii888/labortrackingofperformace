@@ -1,0 +1,1 @@
+ALTER TABLE public.abs_head_count ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT '';

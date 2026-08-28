@@ -59,6 +59,7 @@ export const BASES: DefinicaoBase[] = [
       { letra: "G", rotulo: "Cargo" },
       { letra: "I", rotulo: "Turno" },
       { letra: "P", rotulo: "Escala" },
+      { letra: "S", rotulo: "Status" },
     ],
     obrigatorias: ["A", "B"],
   },
@@ -82,6 +83,8 @@ export const BASES: DefinicaoBase[] = [
 
 export type Opcoes = {
   onProgresso?: (pct: number) => void;
+  /** Apaga toda a base antes de gravar os novos registros. */
+  substituir?: boolean;
 };
 
 const LOTE = 500;
@@ -159,7 +162,7 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
   };
 }
 
-/** ABS Head Count — A: registro, B: nome, E: gestor, F: filial, G: cargo, I: turno, P: escala. */
+/** ABS Head Count — A: registro, B: nome, E: gestor, F: filial, G: cargo, I: turno, P: escala, S: status. */
 async function impAbsHeadCount(
   cabecalho: string[],
   linhas: LinhaBruta[],
@@ -172,6 +175,8 @@ async function impAbsHeadCount(
     const nome = col(l, "B");
     if (!registro && !nome) continue;
     const usuario = (iUser >= 0 ? (l[iUser] ?? "") : "").toUpperCase().trim();
+    // Coluna S (Status): células vazias ou inválidas não interrompem a importação.
+    const status = col(l, "S").replace(/\s+/g, " ").trim().slice(0, 60);
     mapa.set(registro || nome, {
       registro: registro || nome,
       nome,
@@ -181,12 +186,14 @@ async function impAbsHeadCount(
       cargo: col(l, "G"),
       turno: col(l, "I") || "Sem turno",
       escala: col(l, "P"),
+      status,
       usuario,
       user_norm: usuario,
     });
   }
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum colaborador válido encontrado na planilha");
+  if (o.substituir) await client.from("abs_head_count").delete().neq("registro", "___nunca___");
   await gravar("abs_head_count", regs, "registro", o.onProgresso);
   await vincularUsuarios();
   return { linhas: regs.length, mensagem: `${regs.length} colaboradores importados` };

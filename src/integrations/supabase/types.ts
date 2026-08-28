@@ -67,6 +67,7 @@ export type Database = {
           nome: string
           nome_norm: string
           registro: string
+          status: string
           turno: string
           updated_at: string
           user_norm: string
@@ -82,6 +83,7 @@ export type Database = {
           nome?: string
           nome_norm?: string
           registro: string
+          status?: string
           turno?: string
           updated_at?: string
           user_norm?: string
@@ -97,6 +99,7 @@ export type Database = {
           nome?: string
           nome_norm?: string
           registro?: string
+          status?: string
           turno?: string
           updated_at?: string
           user_norm?: string
