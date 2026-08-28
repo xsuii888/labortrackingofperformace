@@ -131,22 +131,62 @@ export function FiltrosPanel() {
       </header>
 
       <div className="flex-1 overflow-y-auto p-3">
-        <Bloco titulo="Data" resumo={resumoDe(filtros.datas)}>
-          <p className="mb-1 px-1 text-[10px] font-semibold text-neutral-600">
-            Escolha um ou mais dias no calendário
-          </p>
-          <Calendar
-            mode="multiple"
-            selected={filtros.datas.map(paraDate)}
-            onSelect={(dias: Date[] | undefined) =>
-              setFiltros((p) => ({ ...p, datas: (dias ?? []).map(paraISO).sort() }))
-            }
-            disabled={(d: Date) => !disponiveis.has(paraISO(d))}
-            defaultMonth={mesInicial}
+        {periodo === "diario" && (
+          <Bloco titulo="Data" resumo={resumoData}>
+            <p className="mb-1 px-1 text-[10px] font-semibold text-neutral-600">
+              Escolha um ou mais dias no calendário
+            </p>
+            <Calendar
+              mode="multiple"
+              selected={filtros.datas.map(paraDate)}
+              onSelect={(dias: Date[] | undefined) =>
+                setFiltros((p) => ({ ...p, datas: (dias ?? []).map(paraISO).sort() }))
+              }
+              disabled={(d: Date) => !disponiveis.has(paraISO(d))}
+              defaultMonth={mesInicial}
 
-            className="pointer-events-auto rounded-xl border border-dhl-red/30 bg-white p-2"
-          />
-        </Bloco>
+              className="pointer-events-auto rounded-xl border border-dhl-red/30 bg-white p-2"
+            />
+          </Bloco>
+        )}
+
+        {periodo === "semanal" && (
+          <Bloco titulo="Semana" resumo={resumoData}>
+            <div className="flex flex-wrap">
+              {semanas.length === 0 && (
+                <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
+              )}
+              {semanas.map((s) => (
+                <Opcao
+                  key={s.ini}
+                  ativo={semanaSel?.ini === s.ini}
+                  onClick={() => setFiltros((p) => ({ ...p, datas: s.datas }))}
+                >
+                  Semana {s.numero}
+                </Opcao>
+              ))}
+            </div>
+          </Bloco>
+        )}
+
+        {periodo === "mensal" && (
+          <Bloco titulo="Mês" resumo={resumoData}>
+            <div className="flex flex-wrap">
+              {meses.length === 0 && (
+                <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
+              )}
+              {meses.map((m) => (
+                <Opcao
+                  key={m.mes}
+                  ativo={mesSel?.mes === m.mes}
+                  onClick={() => setFiltros((p) => ({ ...p, datas: m.datas }))}
+                >
+                  {rotuloMes(m.mes)}
+                </Opcao>
+              ))}
+            </div>
+          </Bloco>
+        )}
 
 
         <Bloco titulo="Região" resumo={resumoDe(filtros.regioes)}>
