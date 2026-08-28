@@ -59,6 +59,7 @@ export const BASES: DefinicaoBase[] = [
       { letra: "G", rotulo: "Cargo" },
       { letra: "I", rotulo: "Turno" },
       { letra: "P", rotulo: "Escala" },
+      { letra: "S", rotulo: "Status" },
     ],
     obrigatorias: ["A", "B"],
   },
