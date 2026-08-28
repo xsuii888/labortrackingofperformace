@@ -71,9 +71,28 @@ export function FiltrosPanel() {
   const { filtros, setFiltros, toggle, toggleFilial, limpar } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
   const { todas } = useFarol();
+  const { periodo } = usePeriodo();
+  const { semanas, meses } = useRecortes();
 
   const disponiveis = useMemo(() => new Set(datas ?? []), [datas]);
   const mesInicial = paraDate(filtros.datas[0] ?? datas?.[0] ?? paraISO(new Date()));
+
+  const selOrdenadas = [...filtros.datas].sort();
+  const primeiraSel = selOrdenadas[0] ?? null;
+  const semanaAtual = primeiraSel ? inicioSemana(primeiraSel) : null;
+  const mesAtual = primeiraSel ? primeiraSel.slice(0, 7) : null;
+  const semanaSel = semanas.find((s) => s.ini === semanaAtual && filtros.datas.length === s.datas.length);
+  const mesSel = meses.find((m) => m.mes === mesAtual && filtros.datas.length === m.datas.length);
+  const resumoData =
+    periodo === "semanal"
+      ? semanaSel
+        ? `Semana ${semanaSel.numero}`
+        : "todas"
+      : periodo === "mensal"
+        ? mesSel
+          ? rotuloMes(mesSel.mes)
+          : "todos"
+        : resumoDe(filtros.datas);
 
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
