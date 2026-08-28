@@ -130,10 +130,7 @@ export function PeriodoNav() {
   const inicializado = useRef<Periodo | null>(null);
 
   const selOrdenadas = [...filtros.datas].sort();
-  const primeira = selOrdenadas[0] ?? null;
   const ultima = selOrdenadas[selOrdenadas.length - 1] ?? null;
-  const semanaAtual = primeira ? inicioSemana(primeira) : null;
-  const mesAtual = primeira ? primeira.slice(0, 7) : null;
 
   // Ao trocar de visão, aplica automaticamente o recorte correspondente.
   useEffect(() => {
