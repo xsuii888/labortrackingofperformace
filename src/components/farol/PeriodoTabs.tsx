@@ -41,10 +41,6 @@ export function numeroSemanaISO(iso: string) {
   return 1 + Math.round((alvo.getTime() - primeiraQuinta.getTime()) / (7 * 86400000));
 }
 
-function fmt(iso: string) {
-  const [a, m, d] = iso.split("-");
-  return `${d ?? ""}/${m ?? ""}/${a ?? ""}`;
-}
 
 export function rotuloMes(mes: string) {
   const [a, m] = mes.split("-").map(Number);
