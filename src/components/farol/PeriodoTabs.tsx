@@ -76,11 +76,13 @@ export function useRecortes() {
       if (!mapa.has(ini)) mapa.set(ini, []);
       mapa.get(ini)!.push(d);
     }
-    const lista = [...mapa.entries()]
-      .map(([ini, ds]) => ({ ini, fim: fimSemana(ini), datas: ds.sort() }))
-      .sort((a, b) => (a.ini < b.ini ? -1 : 1));
-    return lista
-      .map((s, i) => ({ ...s, numero: i + 1 }))
+    return [...mapa.entries()]
+      .map(([ini, ds]) => ({
+        ini,
+        fim: fimSemana(ini),
+        datas: ds.sort(),
+        numero: numeroSemanaISO(ini),
+      }))
       .sort((a, b) => (a.ini < b.ini ? 1 : -1));
   }, [todas]);
 
