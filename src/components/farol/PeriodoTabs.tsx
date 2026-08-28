@@ -29,6 +29,18 @@ function fimSemana(iso: string) {
   return d.toISOString().slice(0, 10);
 }
 
+/** Número da semana no ano (padrão ISO 8601: semana começa na segunda). */
+export function numeroSemanaISO(iso: string) {
+  const d = new Date(`${iso}T00:00:00`);
+  const alvo = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dia = (alvo.getUTCDay() + 6) % 7;
+  alvo.setUTCDate(alvo.getUTCDate() - dia + 3); // quinta-feira da semana
+  const primeiraQuinta = new Date(Date.UTC(alvo.getUTCFullYear(), 0, 4));
+  const diaPQ = (primeiraQuinta.getUTCDay() + 6) % 7;
+  primeiraQuinta.setUTCDate(primeiraQuinta.getUTCDate() - diaPQ + 3);
+  return 1 + Math.round((alvo.getTime() - primeiraQuinta.getTime()) / (7 * 86400000));
+}
+
 function fmt(iso: string) {
   const [a, m, d] = iso.split("-");
   return `${d ?? ""}/${m ?? ""}/${a ?? ""}`;
