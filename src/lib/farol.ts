@@ -121,7 +121,7 @@ export function siglaFilial(v: string) {
 
 
 /** Lançamentos que contam como PAUSA além do próprio "PAUSA". */
-export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA", "COFFE", "DISP"];
+export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA"];
 
 /** Classifica o texto da coluna C do Report Summary em uma das 4 atividades. */
 export function chaveAtividade(v: string): Atividade | null {
@@ -223,12 +223,23 @@ export function buildRows(
     const usuario = usuarioDe.get(reg) ?? "";
     const entradas = lancPorColab.get(reg) ?? [];
     const marcas = {} as ColabRow["marcas"];
+    // Evita duplicidade de tempo quando a planilha traz a mesma linha repetida.
+    const vistos = new Set<string>();
+    const unicas = entradas.filter((x) => {
+      const k = `${(x.lancamento ?? "").toUpperCase()}|${x.tempo_sem_lunch_seg ?? ""}|${x.tempo_com_lunch_seg ?? ""}`;
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
     for (const at of ATIVIDADES) {
-      const e = entradas.find((x) => chaveAtividade(x.lancamento) === at);
-      marcas[at] = {
-        feito: !!e,
-        tempo: e ? (at === "LUNCH" ? e.tempo_com_lunch_seg : e.tempo_sem_lunch_seg) : null,
-      };
+      // ISTART/IEND/PAUSA usam a coluna M (TOTAL); LUNCH usa a coluna N (UNPDBRK).
+      // PAUSA soma PAUSA + MPAUSA + NOTK.
+      const doAtivo = unicas.filter((x) => chaveAtividade(x.lancamento) === at);
+      const soma = doAtivo.reduce(
+        (s, x) => s + ((at === "LUNCH" ? x.tempo_com_lunch_seg : x.tempo_sem_lunch_seg) ?? 0),
+        0,
+      );
+      marcas[at] = { feito: doAtivo.length > 0, tempo: doAtivo.length ? soma : null };
     }
     const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
     // Toda ausência (justificada ou injustificada) é anulada: sai das métricas.
