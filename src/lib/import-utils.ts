@@ -117,15 +117,27 @@ export function paraData(v: string) {
 }
 
 
-/** Converte "hh:mm:ss", "mm:ss" ou número em segundos. */
+/**
+ * Converte "hh:mm:ss", "mm:ss" ou número em segundos.
+ * O Excel guarda duração como fração de dia (0,0208 = 30min): valores
+ * decimais ou menores que 1 são convertidos por 86400.
+ */
 export function paraSeg(v: string) {
-  if (!v) return null;
-  const p = v.split(":").map((n) => parseInt(n, 10) || 0);
-  if (p.length === 3) return (p[0] ?? 0) * 3600 + (p[1] ?? 0) * 60 + (p[2] ?? 0);
-  if (p.length === 2) return (p[0] ?? 0) * 60 + (p[1] ?? 0);
-  const n = parseFloat(v.replace(",", "."));
-  return isNaN(n) ? null : Math.round(n);
+  if (v === null || v === undefined) return null;
+  const t = String(v).trim();
+  if (!t) return null;
+  if (t.includes(":")) {
+    const p = t.split(":").map((n) => parseInt(n, 10) || 0);
+    if (p.length === 3) return (p[0] ?? 0) * 3600 + (p[1] ?? 0) * 60 + (p[2] ?? 0);
+    if (p.length === 2) return (p[0] ?? 0) * 60 + (p[1] ?? 0);
+  }
+  const n = parseFloat(t.replace(",", "."));
+  if (isNaN(n)) return null;
+  const fracionario = !Number.isInteger(n);
+  if (fracionario || n < 1) return Math.round(n * 86400);
+  return Math.round(n);
 }
+
 
 export type ComparacaoGestor = {
   user_norm: string;
