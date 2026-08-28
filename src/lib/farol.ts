@@ -121,7 +121,7 @@ export function siglaFilial(v: string) {
 
 
 /** Lançamentos que contam como PAUSA além do próprio "PAUSA". */
-export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA", "COFFE", "DISP"];
+export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA"];
 
 /** Classifica o texto da coluna C do Report Summary em uma das 4 atividades. */
 export function chaveAtividade(v: string): Atividade | null {
