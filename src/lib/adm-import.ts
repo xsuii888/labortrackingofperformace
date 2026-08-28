@@ -144,8 +144,9 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
         usuario,
         user_norm: usuario,
         lancamento: col(l, "C").toUpperCase(),
-        tempo_sem_lunch_seg: paraSeg(col(l, "M")),
-        tempo_com_lunch_seg: paraSeg(col(l, "N")),
+        // Colunas M (TOTAL) e N (UNPDBRK): células vazias contam como 0.
+        tempo_sem_lunch_seg: paraSeg(col(l, "M")) ?? 0,
+        tempo_com_lunch_seg: paraSeg(col(l, "N")) ?? 0,
       };
     })
     .filter((r) => r.dia && r.usuario && r.lancamento);
