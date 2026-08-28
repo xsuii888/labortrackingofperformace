@@ -98,10 +98,13 @@ export const FILTROS_PADRAO = (datas: string[]): Filtros => ({
 });
 
 export function fmtTempo(seg: number | null | undefined) {
-  if (seg == null) return "00:00";
-  const m = Math.floor(seg / 60);
-  const s = Math.floor(seg % 60);
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  if (seg == null) return "00:00:00";
+  const total = Math.max(0, Math.floor(seg));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(h)}:${p(m)}:${p(s)}`;
 }
 
 export function fmtPct(v: number) {

@@ -118,9 +118,9 @@ export function paraData(v: string) {
 
 
 /**
- * Converte "hh:mm:ss", "mm:ss" ou número em segundos.
- * O Excel guarda duração como fração de dia (0,0208 = 30min): valores
- * decimais ou menores que 1 são convertidos por 86400.
+ * Converte "hh:mm:ss", "mm:ss" ou número decimal em segundos.
+ * Números da planilha representam horas decimais (1,00 = 01:00:00,
+ * 0,50 = 00:30:00, 2,25 = 02:15:00): segundos = valor × 3600.
  */
 export function paraSeg(v: string) {
   if (v === null || v === undefined) return null;
@@ -133,9 +133,7 @@ export function paraSeg(v: string) {
   }
   const n = parseFloat(t.replace(",", "."));
   if (isNaN(n)) return null;
-  const fracionario = !Number.isInteger(n);
-  if (fracionario || n < 1) return Math.round(n * 86400);
-  return Math.round(n);
+  return Math.round(n * 3600);
 }
 
 
