@@ -83,6 +83,8 @@ export const BASES: DefinicaoBase[] = [
 
 export type Opcoes = {
   onProgresso?: (pct: number) => void;
+  /** Apaga toda a base antes de gravar os novos registros. */
+  substituir?: boolean;
 };
 
 const LOTE = 500;
