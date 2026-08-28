@@ -4,6 +4,7 @@ import { SheetClose } from "@/components/ui/sheet";
 import { Calendar } from "@/components/ui/calendar";
 import { REGIOES, regiaoDaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
+import { usePeriodo, useRecortes, inicioSemana, rotuloMes } from "@/components/farol/PeriodoTabs";
 
 /** "YYYY-MM-DD" ↔ Date local (evita deslocamento de fuso). */
 const paraDate = (iso: string) => {
