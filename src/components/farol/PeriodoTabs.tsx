@@ -29,10 +29,18 @@ function fimSemana(iso: string) {
   return d.toISOString().slice(0, 10);
 }
 
-function fmt(iso: string) {
-  const [a, m, d] = iso.split("-");
-  return `${d ?? ""}/${m ?? ""}/${a ?? ""}`;
+/** Número da semana no ano (padrão ISO 8601: semana começa na segunda). */
+export function numeroSemanaISO(iso: string) {
+  const d = new Date(`${iso}T00:00:00`);
+  const alvo = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dia = (alvo.getUTCDay() + 6) % 7;
+  alvo.setUTCDate(alvo.getUTCDate() - dia + 3); // quinta-feira da semana
+  const primeiraQuinta = new Date(Date.UTC(alvo.getUTCFullYear(), 0, 4));
+  const diaPQ = (primeiraQuinta.getUTCDay() + 6) % 7;
+  primeiraQuinta.setUTCDate(primeiraQuinta.getUTCDate() - diaPQ + 3);
+  return 1 + Math.round((alvo.getTime() - primeiraQuinta.getTime()) / (7 * 86400000));
 }
+
 
 export function rotuloMes(mes: string) {
   const [a, m] = mes.split("-").map(Number);
@@ -64,11 +72,13 @@ export function useRecortes() {
       if (!mapa.has(ini)) mapa.set(ini, []);
       mapa.get(ini)!.push(d);
     }
-    const lista = [...mapa.entries()]
-      .map(([ini, ds]) => ({ ini, fim: fimSemana(ini), datas: ds.sort() }))
-      .sort((a, b) => (a.ini < b.ini ? -1 : 1));
-    return lista
-      .map((s, i) => ({ ...s, numero: i + 1 }))
+    return [...mapa.entries()]
+      .map(([ini, ds]) => ({
+        ini,
+        fim: fimSemana(ini),
+        datas: ds.sort(),
+        numero: numeroSemanaISO(ini),
+      }))
       .sort((a, b) => (a.ini < b.ini ? 1 : -1));
   }, [todas]);
 
@@ -116,10 +126,7 @@ export function PeriodoNav() {
   const inicializado = useRef<Periodo | null>(null);
 
   const selOrdenadas = [...filtros.datas].sort();
-  const primeira = selOrdenadas[0] ?? null;
   const ultima = selOrdenadas[selOrdenadas.length - 1] ?? null;
-  const semanaAtual = primeira ? inicioSemana(primeira) : null;
-  const mesAtual = primeira ? primeira.slice(0, 7) : null;
 
   // Ao trocar de visão, aplica automaticamente o recorte correspondente.
   useEffect(() => {
@@ -167,95 +174,8 @@ export function PeriodoNav() {
         })}
       </div>
 
-      {ativo === "diario" && (
-        <div className="flex flex-col gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 p-2">
-          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Dia</span>
-          <div className="flex max-h-[280px] flex-wrap gap-1 overflow-auto lg:flex-col">
-            {todas.length === 0 && (
-              <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
-            )}
-            {[...todas].reverse().map((d) => {
-              const on = filtros.datas.length === 1 && filtros.datas[0] === d;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setFiltros((f) => ({ ...f, datas: [d] }))}
-                  className={`rounded-full border px-2 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 ${
-                    on
-                      ? "border-dhl-red bg-dhl-red text-dhl-cream"
-                      : "border-dhl-red/40 text-dhl-red"
-                  }`}
-                >
-                  {fmt(d)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {ativo === "semanal" && (
-        <div className="flex flex-col gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 p-2">
-          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Semana</span>
-          <div className="flex max-h-[280px] flex-wrap gap-1 overflow-auto lg:flex-col">
-            {semanas.length === 0 && (
-              <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
-            )}
-            {semanas.map((s) => {
-              const on = semanaAtual === s.ini && filtros.datas.length === s.datas.length;
-              return (
-                <button
-                  key={s.ini}
-                  type="button"
-                  onClick={() => setFiltros((f) => ({ ...f, datas: s.datas }))}
-                  className={`rounded-full border px-2 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 ${
-                    on
-                      ? "border-dhl-red bg-dhl-red text-dhl-cream"
-                      : "border-dhl-red/40 text-dhl-red"
-                  }`}
-                  title={`${fmt(s.ini)} a ${fmt(s.fim)} — ${s.datas.length} dia(s)`}
-                >
-                  Semana {s.numero}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {ativo === "mensal" && (
-        <div className="flex flex-col gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream/70 p-2">
-          <span className="text-[10px] font-extrabold uppercase text-dhl-red">Mês</span>
-          <div className="flex max-h-[280px] flex-wrap gap-1 overflow-auto lg:flex-col">
-            {meses.length === 0 && (
-              <span className="text-[10px] font-semibold text-dhl-red/70">Sem dados.</span>
-            )}
-            {meses.map((m) => {
-              const on = mesAtual === m.mes && filtros.datas.length === m.datas.length;
-              return (
-                <button
-                  key={m.mes}
-                  type="button"
-                  onClick={() => setFiltros((f) => ({ ...f, datas: m.datas }))}
-                  className={`rounded-full border px-2 py-1 text-[11px] font-bold transition-all hover:-translate-y-0.5 ${
-                    on
-                      ? "border-dhl-red bg-dhl-red text-dhl-cream"
-                      : "border-dhl-red/40 text-dhl-red"
-                  }`}
-                  title={`${m.datas.length} dia(s) com dados`}
-                >
-                  {rotuloMes(m.mes)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       <p className="px-1 text-[9px] font-semibold leading-tight text-dhl-red/70">
-        Cálculo por escala: cada colaborador conta 4 lançamentos apenas nos dias
-        em que está escalado.
+        Selecione o recorte no painel de filtros.
       </p>
     </aside>
   );
