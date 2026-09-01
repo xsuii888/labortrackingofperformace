@@ -199,6 +199,7 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
   const rows = useMemo(() => aplicaFiltros(todas, filtros, turnos), [todas, filtros, turnos]);
 
   const opcoes = useMemo(() => {
+    const semanasPorMes = new Map<number, Set<number>>();
     const semanas = new Set<number>();
     const meses = new Set<number>();
     const filiais = new Set<string>();
@@ -208,6 +209,10 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
       const p = periodoDaLinha(r);
       if (p.semana !== null) semanas.add(p.semana);
       if (p.mes !== null) meses.add(p.mes);
+      if (p.semana !== null && p.mes !== null) {
+        if (!semanasPorMes.has(p.mes)) semanasPorMes.set(p.mes, new Set());
+        semanasPorMes.get(p.mes)!.add(p.semana);
+      }
       filiais.add(r.filial || r.operacao);
       for (const g of gestoresDaLinha(r)) {
         gestores.add(g);
@@ -217,12 +222,21 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
     }
     return {
       semanas: [...semanas].sort((a, b) => a - b),
+      semanasPorMes,
       meses: [...meses].sort((a, b) => a - b),
       filiais: [...filiais].filter(Boolean).sort(),
       gestores: [...gestores].sort(),
       turnos: [...listaTurnos].sort(),
     };
   }, [todas, turnos]);
+
+  /** Semanas do calendário exibidas: só as dos meses selecionados. */
+  const semanasDisponiveis = useMemo(() => {
+    if (!filtros.meses.length) return opcoes.semanas;
+    const s = new Set<number>();
+    for (const m of filtros.meses) for (const w of opcoes.semanasPorMes.get(m) ?? []) s.add(w);
+    return [...s].sort((a, b) => a - b);
+  }, [filtros.meses, opcoes]);
 
   const geral = useMemo(() => resumo(rows), [rows]);
   const ranking = useMemo(() => rankingOperacoes(rows), [rows]);
@@ -238,14 +252,19 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
         : [...(p[campo] as (typeof valor)[]), valor],
     }));
 
-  const periodo = [
-    ...opcoes.semanas.map((s) => `Semana ${s}`),
-    ...opcoes.meses.map((m) => MESES_CURTOS[m - 1] ?? String(m)),
-  ];
-  const periodoSel = [
-    ...filtros.semanas.map((s) => `Semana ${s}`),
-    ...filtros.meses.map((m) => MESES_CURTOS[m - 1] ?? String(m)),
-  ];
+  /** Ao mudar o mês, mantém apenas as semanas que pertencem aos meses escolhidos. */
+  const toggleMes = (mes: number) =>
+    setFiltros((p) => {
+      const meses = p.meses.includes(mes) ? p.meses.filter((m) => m !== mes) : [...p.meses, mes];
+      const validas = new Set<number>();
+      for (const m of meses) for (const w of opcoes.semanasPorMes.get(m) ?? []) validas.add(w);
+      return {
+        ...p,
+        meses,
+        semanas: meses.length ? p.semanas.filter((s) => validas.has(s)) : p.semanas,
+      };
+    });
+
 
   return (
     <div className="min-h-screen w-full bg-white">
