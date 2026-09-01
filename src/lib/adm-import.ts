@@ -85,6 +85,20 @@ export const BASES: DefinicaoBase[] = [
     ],
     obrigatorias: ["K"],
   },
+  {
+    id: "cultura_pd",
+    titulo: "PD",
+    descricao: "Farol de Cultura — PD. Coluna A traz a operação, convertida na sigla da filial.",
+    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    obrigatorias: ["A"],
+  },
+  {
+    id: "cultura_pc",
+    titulo: "PC",
+    descricao: "Farol de Cultura — PC. Coluna A traz a operação, convertida na sigla da filial.",
+    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    obrigatorias: ["A"],
+  },
 ];
 
 export type Opcoes = {
