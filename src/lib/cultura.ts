@@ -52,16 +52,20 @@ function dataDaSemana(ano: number, semana: number) {
   return segunda;
 }
 
-/** Semana e mês de um registro, a partir da coluna D e do Completed On. */
+/**
+ * Semana e mês de um registro. Vale a "Semana dos Dados" (coluna D): um
+ * registro concluído no dia 1º pertence à semana/mês da base a que se refere.
+ */
 export function periodoDaLinha(r: CulturaRow): { semana: number | null; mes: number | null; ano: number | null } {
-  const iso = r.dia || paraData(r.completed_on) || paraData(r.semana_dados);
   const bruto = (r.semana_dados ?? "").trim();
+  const iso = paraData(r.semana_dados) || r.dia || paraData(r.completed_on);
   const anoTxt = bruto.match(/(20\d{2})/)?.[1];
   const ano = anoTxt ? Number(anoTxt) : iso ? Number(iso.slice(0, 4)) : null;
 
   let semana: number | null = null;
-  const num = bruto.replace(/20\d{2}/g, "").match(/(\d{1,2})/)?.[1];
-  if (num) semana = Number(num);
+  // "Semana 34", "S34" ou um número de 1 a 53 → semana informada na planilha.
+  const semTexto = bruto.replace(/20\d{2}/g, "").match(/^(?:SEMANA|WEEK|S)?\s*(\d{1,2})\s*$/i)?.[1];
+  if (semTexto && Number(semTexto) >= 1 && Number(semTexto) <= 53) semana = Number(semTexto);
   else if (iso) semana = semanaISO(iso);
 
   let mes: number | null = null;
@@ -70,6 +74,7 @@ export function periodoDaLinha(r: CulturaRow): { semana: number | null; mes: num
 
   return { semana, mes, ano };
 }
+
 
 export type Filtros = {
   semanas: number[];
