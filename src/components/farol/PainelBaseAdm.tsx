@@ -41,7 +41,8 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
   const [arquivo, setArquivo] = useState<Arquivo | null>(null);
   const [pct, setPct] = useState(0);
   const [substituir, setSubstituir] = useState(false);
-  const podeSubstituir = base === "abs_head_count";
+  const podeSubstituir =
+    base === "abs_head_count" || base === "cultura_pd" || base === "cultura_pc";
 
   const historico = useQuery({ queryKey: ["importacoes-adm"], queryFn: ultimasImportacoes });
   const ultima = useMemo<Importacao | undefined>(
@@ -188,7 +189,7 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
 
             <p className="text-[11px] text-neutral-600">
               {podeSubstituir && substituir
-                ? "Toda a base ABS Head Count será apagada e recriada com o arquivo importado."
+                ? `Toda a base ${def.titulo} será apagada e recriada com o arquivo importado.`
                 : "Dados do mesmo dia são atualizados automaticamente pela importação mais recente."}
             </p>
           </div>
@@ -210,7 +211,7 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
               podeSubstituir &&
               substituir &&
               !window.confirm(
-                "Atenção: esta ação substituirá todos os dados atuais da ABS HEAD COUNT pelos dados do arquivo importado. Deseja continuar?",
+                `Atenção: esta ação substituirá todos os dados atuais da ${def.titulo.toUpperCase()} pelos dados do arquivo importado. Deseja continuar?`,
               )
             )
               return;

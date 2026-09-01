@@ -6,11 +6,18 @@
 import { supabase } from "@/integrations/supabase/client";
 import { chaveNome, col, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
+import { filialDaOperacao } from "@/lib/operacoes";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const client = supabase as any;
 
-export type BaseAdm = "user_maintenance" | "report_summary" | "abs_head_count" | "abs_ausencia";
+export type BaseAdm =
+  | "user_maintenance"
+  | "report_summary"
+  | "abs_head_count"
+  | "abs_ausencia"
+  | "cultura_pd"
+  | "cultura_pc";
 
 export type DefinicaoBase = {
   id: BaseAdm;
@@ -78,6 +85,20 @@ export const BASES: DefinicaoBase[] = [
       { letra: "K", rotulo: "Dia da Ausência" },
     ],
     obrigatorias: ["K"],
+  },
+  {
+    id: "cultura_pd",
+    titulo: "PD",
+    descricao: "Farol de Cultura — PD. Coluna A traz a operação, convertida na sigla da filial.",
+    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    obrigatorias: ["A"],
+  },
+  {
+    id: "cultura_pc",
+    titulo: "PC",
+    descricao: "Farol de Cultura — PC. Coluna A traz a operação, convertida na sigla da filial.",
+    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    obrigatorias: ["A"],
   },
 ];
 
@@ -248,6 +269,59 @@ async function vincularUsuarios() {
   if (updates.length) await gravar("abs_head_count", updates, "registro");
 }
 
+/**
+ * Farol de Cultura (PD e PC) — coluna A traz o nome da operação, convertido na
+ * sigla da filial. As demais colunas são guardadas como estão, usando o
+ * cabeçalho da planilha, para que o layout possa evoluir sem migração.
+ */
+async function impCultura(
+  base: "PD" | "PC",
+  cabecalho: string[],
+  linhas: LinhaBruta[],
+  o: Opcoes,
+): Promise<Resultado> {
+  const iData = cabecalho.findIndex((h) => /\bDATA\b|\bDIA\b|\bMES\b|COMPETENCIA/.test(limpaTexto(h)));
+
+  const regs = linhas
+    .map((l) => {
+      const operacao = col(l, "A");
+      if (!operacao) return null;
+      const dados: Record<string, string> = {};
+      l.forEach((v, i) => {
+        const chave = (cabecalho[i] ?? `Coluna ${i + 1}`).trim() || `Coluna ${i + 1}`;
+        dados[chave] = (v ?? "").trim();
+      });
+      const dia = iData >= 0 ? paraData(l[iData] ?? "") : "";
+      return {
+        base,
+        operacao,
+        filial: filialDaOperacao(operacao),
+        dia: dia || null,
+        dados,
+      };
+    })
+    .filter((r): r is NonNullable<typeof r> => !!r);
+
+  if (!regs.length) throw new Error("Nenhuma operação encontrada na coluna A da planilha");
+
+  const semFilial = [...new Set(regs.filter((r) => !r.filial).map((r) => r.operacao))];
+
+  if (o.substituir) await client.from("cultura_base").delete().eq("base", base);
+  else {
+    const dias = [...new Set(regs.map((r) => r.dia).filter(Boolean))];
+    if (dias.length) await client.from("cultura_base").delete().eq("base", base).in("dia", dias);
+    else await client.from("cultura_base").delete().eq("base", base);
+  }
+  await gravar("cultura_base", regs, null, o.onProgresso);
+
+  return {
+    linhas: regs.length,
+    mensagem:
+      `${regs.length} linhas importadas para ${base}` +
+      (semFilial.length ? ` · ${semFilial.length} operação(ões) sem filial: ${semFilial.slice(0, 3).join(", ")}` : ""),
+  };
+}
+
 export async function importarBase(
   base: BaseAdm,
   cabecalho: string[],
@@ -262,6 +336,8 @@ export async function importarBase(
   if (base === "user_maintenance") return impUserMaintenance(linhas, opcoes);
   if (base === "report_summary") return impReportSummary(linhas, opcoes);
   if (base === "abs_head_count") return impAbsHeadCount(cabecalho, linhas, opcoes);
+  if (base === "cultura_pd" || base === "cultura_pc")
+    return impCultura(base === "cultura_pd" ? "PD" : "PC", cabecalho, linhas, opcoes);
   return impAbsAusencia(linhas, opcoes);
 }
 
