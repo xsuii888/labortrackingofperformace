@@ -282,6 +282,8 @@ export async function importarBase(
   if (base === "user_maintenance") return impUserMaintenance(linhas, opcoes);
   if (base === "report_summary") return impReportSummary(linhas, opcoes);
   if (base === "abs_head_count") return impAbsHeadCount(cabecalho, linhas, opcoes);
+  if (base === "cultura_pd" || base === "cultura_pc")
+    return impCultura(base === "cultura_pd" ? "PD" : "PC", cabecalho, linhas, opcoes);
   return impAbsAusencia(linhas, opcoes);
 }
 
