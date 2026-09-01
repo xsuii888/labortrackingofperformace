@@ -177,35 +177,56 @@ export type Database = {
         Row: {
           arquivo: string
           base: string
+          completed_by: string
+          completed_on: string
           created_at: string
           dados: Json
           dia: string | null
           filial: string
+          gestor: string
           id: string
           operacao: string
+          semana_dados: string
           updated_at: string
+          user_norm: string
+          usuario_lms: string
+          valido: string
         }
         Insert: {
           arquivo?: string
           base: string
+          completed_by?: string
+          completed_on?: string
           created_at?: string
           dados?: Json
           dia?: string | null
           filial?: string
+          gestor?: string
           id?: string
           operacao?: string
+          semana_dados?: string
           updated_at?: string
+          user_norm?: string
+          usuario_lms?: string
+          valido?: string
         }
         Update: {
           arquivo?: string
           base?: string
+          completed_by?: string
+          completed_on?: string
           created_at?: string
           dados?: Json
           dia?: string | null
           filial?: string
+          gestor?: string
           id?: string
           operacao?: string
+          semana_dados?: string
           updated_at?: string
+          user_norm?: string
+          usuario_lms?: string
+          valido?: string
         }
         Relationships: []
       }

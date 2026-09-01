@@ -89,17 +89,34 @@ export const BASES: DefinicaoBase[] = [
   {
     id: "cultura_pd",
     titulo: "PD",
-    descricao: "Farol de Cultura — PD. Coluna A traz a operação, convertida na sigla da filial.",
-    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    descricao: "Farol de Cultura — PD (treinamento). Coluna A traz a operação, convertida na sigla da filial.",
+    colunas: [
+      { letra: "A", rotulo: "Operação (BI) → Filial" },
+      { letra: "B", rotulo: "Usuário LMS" },
+      { letra: "D", rotulo: "Semana dos Dados" },
+      { letra: "E", rotulo: "Válido" },
+      { letra: "I", rotulo: "Completed On" },
+      { letra: "J", rotulo: "Completed By" },
+      { letra: "K", rotulo: "Gestor" },
+    ],
     obrigatorias: ["A"],
   },
   {
     id: "cultura_pc",
     titulo: "PC",
-    descricao: "Farol de Cultura — PC. Coluna A traz a operação, convertida na sigla da filial.",
-    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    descricao: "Farol de Cultura — PC. Mesmo mapeamento da base PD.",
+    colunas: [
+      { letra: "A", rotulo: "Operação (BI) → Filial" },
+      { letra: "B", rotulo: "Usuário LMS" },
+      { letra: "D", rotulo: "Semana dos Dados" },
+      { letra: "E", rotulo: "Válido" },
+      { letra: "I", rotulo: "Completed On" },
+      { letra: "J", rotulo: "Completed By" },
+      { letra: "K", rotulo: "Gestor" },
+    ],
     obrigatorias: ["A"],
   },
+
 ];
 
 export type Opcoes = {
@@ -291,14 +308,24 @@ async function impCultura(
         const chave = (cabecalho[i] ?? `Coluna ${i + 1}`).trim() || `Coluna ${i + 1}`;
         dados[chave] = (v ?? "").trim();
       });
-      const dia = iData >= 0 ? paraData(l[iData] ?? "") : "";
+      const completedOn = col(l, "I");
+      const dia = paraData(completedOn) || (iData >= 0 ? paraData(l[iData] ?? "") : "");
+      const usuario = col(l, "B");
       return {
         base,
         operacao,
         filial: filialDaOperacao(operacao),
         dia: dia || null,
+        usuario_lms: usuario,
+        user_norm: limpaTexto(usuario),
+        semana_dados: col(l, "D"),
+        valido: col(l, "E"),
+        completed_on: completedOn,
+        completed_by: col(l, "J"),
+        gestor: col(l, "K"),
         dados,
       };
+
     })
     .filter((r): r is NonNullable<typeof r> => !!r);
 
