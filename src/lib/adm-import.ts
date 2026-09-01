@@ -89,17 +89,34 @@ export const BASES: DefinicaoBase[] = [
   {
     id: "cultura_pd",
     titulo: "PD",
-    descricao: "Farol de Cultura — PD. Coluna A traz a operação, convertida na sigla da filial.",
-    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    descricao: "Farol de Cultura — PD (treinamento). Coluna A traz a operação, convertida na sigla da filial.",
+    colunas: [
+      { letra: "A", rotulo: "Operação (BI) → Filial" },
+      { letra: "B", rotulo: "Usuário LMS" },
+      { letra: "D", rotulo: "Semana dos Dados" },
+      { letra: "E", rotulo: "Válido" },
+      { letra: "I", rotulo: "Completed On" },
+      { letra: "J", rotulo: "Completed By" },
+      { letra: "K", rotulo: "Gestor" },
+    ],
     obrigatorias: ["A"],
   },
   {
     id: "cultura_pc",
     titulo: "PC",
-    descricao: "Farol de Cultura — PC. Coluna A traz a operação, convertida na sigla da filial.",
-    colunas: [{ letra: "A", rotulo: "Operação (BI) → Filial" }],
+    descricao: "Farol de Cultura — PC. Mesmo mapeamento da base PD.",
+    colunas: [
+      { letra: "A", rotulo: "Operação (BI) → Filial" },
+      { letra: "B", rotulo: "Usuário LMS" },
+      { letra: "D", rotulo: "Semana dos Dados" },
+      { letra: "E", rotulo: "Válido" },
+      { letra: "I", rotulo: "Completed On" },
+      { letra: "J", rotulo: "Completed By" },
+      { letra: "K", rotulo: "Gestor" },
+    ],
     obrigatorias: ["A"],
   },
+
 ];
 
 export type Opcoes = {
