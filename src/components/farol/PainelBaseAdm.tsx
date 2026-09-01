@@ -211,7 +211,7 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
               podeSubstituir &&
               substituir &&
               !window.confirm(
-                "Atenção: esta ação substituirá todos os dados atuais da ABS HEAD COUNT pelos dados do arquivo importado. Deseja continuar?",
+                `Atenção: esta ação substituirá todos os dados atuais da ${def.titulo.toUpperCase()} pelos dados do arquivo importado. Deseja continuar?`,
               )
             )
               return;
