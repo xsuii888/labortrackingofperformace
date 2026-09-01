@@ -32,6 +32,12 @@ export function ehValido(v: string) {
   return t === "SIM" || t === "S" || t === "YES" || t === "TRUE" || t === "1";
 }
 
+/** Pendente: coluna E vazia ou "Não". */
+export function ehPendente(v: string) {
+  const t = limpaTexto(v);
+  return t === "" || t === "NAO" || t === "N" || t === "NO" || t === "FALSE" || t === "0";
+}
+
 /** Semana do ano de uma data ISO (padrão ISO 8601). */
 export function semanaISO(iso: string) {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -58,19 +64,25 @@ function dataDaSemana(ano: number, semana: number) {
  */
 export function periodoDaLinha(r: CulturaRow): { semana: number | null; mes: number | null; ano: number | null } {
   const bruto = (r.semana_dados ?? "").trim();
-  const iso = paraData(r.semana_dados) || r.dia || paraData(r.completed_on);
+  // Coluna D é a data da semana de aplicação: sempre manda no período.
+  const iso = paraData(r.semana_dados);
+  if (iso) {
+    return { semana: semanaISO(iso), mes: Number(iso.slice(5, 7)), ano: Number(iso.slice(0, 4)) };
+  }
+
+  // Fallback: coluna D com "Semana 34" / "S34".
   const anoTxt = bruto.match(/(20\d{2})/)?.[1];
-  const ano = anoTxt ? Number(anoTxt) : iso ? Number(iso.slice(0, 4)) : null;
+  const semTexto = bruto.replace(/20\d{2}/g, "").match(/^(?:SEMANA|WEEK|S)?\s*(\d{1,2})\s*$/i)?.[1];
+  const alt = r.dia || paraData(r.completed_on);
+  const ano = anoTxt ? Number(anoTxt) : alt ? Number(alt.slice(0, 4)) : null;
 
   let semana: number | null = null;
-  // "Semana 34", "S34" ou um número de 1 a 53 → semana informada na planilha.
-  const semTexto = bruto.replace(/20\d{2}/g, "").match(/^(?:SEMANA|WEEK|S)?\s*(\d{1,2})\s*$/i)?.[1];
   if (semTexto && Number(semTexto) >= 1 && Number(semTexto) <= 53) semana = Number(semTexto);
-  else if (iso) semana = semanaISO(iso);
+  else if (alt) semana = semanaISO(alt);
 
   let mes: number | null = null;
-  if (iso) mes = Number(iso.slice(5, 7));
-  else if (semana && ano) mes = dataDaSemana(ano, semana).getUTCMonth() + 1;
+  if (semana && ano) mes = dataDaSemana(ano, semana).getUTCMonth() + 1;
+  else if (alt) mes = Number(alt.slice(5, 7));
 
   return { semana, mes, ano };
 }
@@ -117,12 +129,13 @@ export function aplicaFiltros(
 export type Resumo = { total: number; realizado: number; pendente: number; pct: number };
 
 export function resumo(rows: CulturaRow[]): Resumo {
-  const total = rows.length;
   const realizado = rows.filter((r) => ehValido(r.valido)).length;
+  const pendente = rows.filter((r) => !ehValido(r.valido) && ehPendente(r.valido)).length;
+  const total = realizado + pendente;
   return {
     total,
     realizado,
-    pendente: total - realizado,
+    pendente,
     pct: total ? (realizado / total) * 100 : 0,
   };
 }
