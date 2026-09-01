@@ -65,7 +65,7 @@ const AREAS: Area[] = [
     width: "27.6%",
     height: "25.65%",
     raio: "1.6rem",
-    acao: "dev",
+    acao: "cultura",
   },
   {
     id: "process",
