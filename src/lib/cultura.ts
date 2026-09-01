@@ -129,12 +129,13 @@ export function aplicaFiltros(
 export type Resumo = { total: number; realizado: number; pendente: number; pct: number };
 
 export function resumo(rows: CulturaRow[]): Resumo {
-  const total = rows.length;
   const realizado = rows.filter((r) => ehValido(r.valido)).length;
+  const pendente = rows.filter((r) => !ehValido(r.valido) && ehPendente(r.valido)).length;
+  const total = realizado + pendente;
   return {
     total,
     realizado,
-    pendente: total - realizado,
+    pendente,
     pct: total ? (realizado / total) * 100 : 0,
   };
 }
