@@ -1,38 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LineChart } from "lucide-react";
-import { Layout, Painel } from "@/components/farol/Layout";
+import { DashboardCultura } from "@/components/cultura/DashboardCultura";
 
 export const Route = createFileRoute("/pdpc")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    base: search['base'] === "PC" ? ("PC" as const) : ("PD" as const),
+  }),
   head: () => ({
     meta: [
-      { title: "PD / PC | Operação DHL" },
+      { title: "PD Formal | Farol de Cultura DHL" },
       {
         name: "description",
-        content: "Módulo de produtividade e performance (PD/PC) da operação DHL — em construção.",
+        content:
+          "Dashboard de aderência dos PDs e Process Confirmation da operação DHL, com ranking de operações, aderência semanal e histórico anual.",
       },
-      { property: "og:title", content: "PD / PC | Operação DHL" },
+      { property: "og:title", content: "PD Formal | Farol de Cultura DHL" },
       {
         property: "og:description",
-        content: "Indicadores de produtividade e performance da operação DHL.",
+        content: "Acompanhe a aderência dos PDs por operação, gestor, turno e semana.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: PdPc,
 });
 
 function PdPc() {
-  return (
-    <Layout titulo="PD / PC" comFiltros={false}>
-      <Painel titulo="Produtividade e Performance">
-        <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <LineChart className="size-12 text-dhl-red" />
-          <p className="text-sm font-bold text-dhl-red uppercase">Módulo em construção</p>
-          <p className="max-w-md text-xs font-semibold text-neutral-700">
-            Assim que as bases de PD/PC forem definidas, os indicadores aparecerão aqui com o mesmo
-            padrão visual do Farol.
-          </p>
-        </div>
-      </Painel>
-    </Layout>
-  );
+  const { base } = Route.useSearch();
+  return <DashboardCultura base={base} />;
 }
