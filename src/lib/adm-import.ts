@@ -6,6 +6,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { chaveNome, col, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
+import { filialDaOperacao } from "@/lib/operacoes";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const client = supabase as any;
