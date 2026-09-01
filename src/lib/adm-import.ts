@@ -269,6 +269,59 @@ async function vincularUsuarios() {
   if (updates.length) await gravar("abs_head_count", updates, "registro");
 }
 
+/**
+ * Farol de Cultura (PD e PC) — coluna A traz o nome da operação, convertido na
+ * sigla da filial. As demais colunas são guardadas como estão, usando o
+ * cabeçalho da planilha, para que o layout possa evoluir sem migração.
+ */
+async function impCultura(
+  base: "PD" | "PC",
+  cabecalho: string[],
+  linhas: LinhaBruta[],
+  o: Opcoes,
+): Promise<Resultado> {
+  const iData = cabecalho.findIndex((h) => /\bDATA\b|\bDIA\b|\bMES\b|COMPETENCIA/.test(limpaTexto(h)));
+
+  const regs = linhas
+    .map((l) => {
+      const operacao = col(l, "A");
+      if (!operacao) return null;
+      const dados: Record<string, string> = {};
+      l.forEach((v, i) => {
+        const chave = (cabecalho[i] ?? `Coluna ${i + 1}`).trim() || `Coluna ${i + 1}`;
+        dados[chave] = (v ?? "").trim();
+      });
+      const dia = iData >= 0 ? paraData(l[iData] ?? "") : "";
+      return {
+        base,
+        operacao,
+        filial: filialDaOperacao(operacao),
+        dia: dia || null,
+        dados,
+      };
+    })
+    .filter((r): r is NonNullable<typeof r> => !!r);
+
+  if (!regs.length) throw new Error("Nenhuma operação encontrada na coluna A da planilha");
+
+  const semFilial = [...new Set(regs.filter((r) => !r.filial).map((r) => r.operacao))];
+
+  if (o.substituir) await client.from("cultura_base").delete().eq("base", base);
+  else {
+    const dias = [...new Set(regs.map((r) => r.dia).filter(Boolean))];
+    if (dias.length) await client.from("cultura_base").delete().eq("base", base).in("dia", dias);
+    else await client.from("cultura_base").delete().eq("base", base);
+  }
+  await gravar("cultura_base", regs, null, o.onProgresso);
+
+  return {
+    linhas: regs.length,
+    mensagem:
+      `${regs.length} linhas importadas para ${base}` +
+      (semFilial.length ? ` · ${semFilial.length} operação(ões) sem filial: ${semFilial.slice(0, 3).join(", ")}` : ""),
+  };
+}
+
 export async function importarBase(
   base: BaseAdm,
   cabecalho: string[],
