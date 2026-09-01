@@ -4,7 +4,7 @@
  * programa que gerou a planilha.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { chaveNome, col, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
+import { chaveNome, col, idx, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
 import { filialDaOperacao } from "@/lib/operacoes";
 
@@ -201,35 +201,55 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
   };
 }
 
-/** ABS Head Count — A: registro, B: nome, E: gestor, F: filial, G: cargo, I: turno, P: escala, S: status. */
+/**
+ * ABS Head Count — mapeia pelos títulos do cabeçalho quando existirem
+ * (o layout do arquivo muda de mês para mês) e cai nas letras
+ * A: registro, B: nome, E: gestor, F: filial, G: cargo, I: turno, P: escala, S: status.
+ */
 async function impAbsHeadCount(
   cabecalho: string[],
   linhas: LinhaBruta[],
   o: Opcoes,
 ): Promise<Resultado> {
-  const iUser = cabecalho.findIndex((h) => /\bUSER\b|USUARIO|LOGIN/.test(limpaTexto(h)));
+  const acha = (re: RegExp, letra: string) => {
+    const i = cabecalho.findIndex((h) => re.test(limpaTexto(h)));
+    return i >= 0 ? i : idx(letra);
+  };
+  const get = (l: LinhaBruta, i: number) => (l[i] ?? "").toString().trim();
+
+  const iRegistro = acha(/^(REGISTRO|MATRICULA|REG)\b/, "A");
+  const iNome = acha(/^(NOME|COLABORADOR|NOME COLABORADOR|NOME DO COLABORADOR)\b/, "B");
+  const iGestor = acha(/GESTOR|COORDENADOR|SUPERVISOR/, "E");
+  const iFilial = acha(/^(FILIAL|SITE|BASE|UNIDADE)\b/, "F");
+  const iCargo = acha(/^(CARGO|FUNCAO|POSICAO)\b/, "G");
+  const iTurno = acha(/TURNO/, "I");
+  const iEscala = acha(/ESCALA|JORNADA/, "P");
+  const iStatus = acha(/^(STATUS|SITUACAO)\b/, "S");
+  const iUser = acha(/\bUSER\b|USUARIO|LOGIN/, "@"); // "@" = índice -1 (sem fallback)
+
   const mapa = new Map<string, object>();
   for (const l of linhas) {
-    const registro = col(l, "A");
-    const nome = col(l, "B");
+    const registro = get(l, iRegistro);
+    const nome = get(l, iNome);
     if (!registro && !nome) continue;
-    const usuario = (iUser >= 0 ? (l[iUser] ?? "") : "").toUpperCase().trim();
-    // Coluna S (Status): células vazias ou inválidas não interrompem a importação.
-    const status = col(l, "S").replace(/\s+/g, " ").trim().slice(0, 60);
+    const usuario = (iUser >= 0 ? get(l, iUser) : "").toUpperCase();
+    // Status: células vazias ou inválidas não interrompem a importação.
+    const status = get(l, iStatus).replace(/\s+/g, " ").slice(0, 60);
     mapa.set(registro || nome, {
       registro: registro || nome,
       nome,
       nome_norm: chaveNome(nome),
-      gestor: col(l, "E"),
-      filial: col(l, "F").toUpperCase(),
-      cargo: col(l, "G"),
-      turno: col(l, "I") || "Sem turno",
-      escala: col(l, "P"),
+      gestor: get(l, iGestor),
+      filial: get(l, iFilial).toUpperCase(),
+      cargo: get(l, iCargo),
+      turno: get(l, iTurno) || "Sem turno",
+      escala: get(l, iEscala),
       status,
       usuario,
       user_norm: usuario,
     });
   }
+
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum colaborador válido encontrado na planilha");
   if (o.substituir) await client.from("abs_head_count").delete().neq("registro", "___nunca___");
