@@ -173,6 +173,42 @@ export type Database = {
         }
         Relationships: []
       }
+      cultura_base: {
+        Row: {
+          arquivo: string
+          base: string
+          created_at: string
+          dados: Json
+          dia: string | null
+          filial: string
+          id: string
+          operacao: string
+          updated_at: string
+        }
+        Insert: {
+          arquivo?: string
+          base: string
+          created_at?: string
+          dados?: Json
+          dia?: string | null
+          filial?: string
+          id?: string
+          operacao?: string
+          updated_at?: string
+        }
+        Update: {
+          arquivo?: string
+          base?: string
+          created_at?: string
+          dados?: Json
+          dia?: string | null
+          filial?: string
+          id?: string
+          operacao?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gestores_base: {
         Row: {
           created_at: string
