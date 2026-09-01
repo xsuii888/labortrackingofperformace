@@ -32,6 +32,12 @@ export function ehValido(v: string) {
   return t === "SIM" || t === "S" || t === "YES" || t === "TRUE" || t === "1";
 }
 
+/** Pendente: coluna E vazia ou "Não". */
+export function ehPendente(v: string) {
+  const t = limpaTexto(v);
+  return t === "" || t === "NAO" || t === "N" || t === "NO" || t === "FALSE" || t === "0";
+}
+
 /** Semana do ano de uma data ISO (padrão ISO 8601). */
 export function semanaISO(iso: string) {
   const d = new Date(`${iso}T00:00:00Z`);
