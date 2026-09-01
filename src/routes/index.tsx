@@ -43,7 +43,7 @@ type Area = {
   width: string;
   height: string;
   raio: string;
-  acao: "farol" | "span" | "dev" | "adm" | "mapa";
+  acao: "farol" | "span" | "dev" | "adm" | "mapa" | "cultura";
 };
 
 const AREAS: Area[] = [
@@ -65,7 +65,7 @@ const AREAS: Area[] = [
     width: "27.6%",
     height: "25.65%",
     raio: "1.6rem",
-    acao: "dev",
+    acao: "cultura",
   },
   {
     id: "process",
@@ -137,6 +137,7 @@ function Hub() {
 
   function abrir(a: Area) {
     if (a.acao === "farol") return void navigate({ to: "/farol" });
+    if (a.acao === "cultura") return void navigate({ to: "/pdpc", search: { base: "PD" } });
     if (a.acao === "span") return void navigate({ to: "/span" });
     if (a.acao === "mapa") return setMapaAberto(true);
     if (a.acao === "adm") {
