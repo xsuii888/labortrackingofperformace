@@ -293,16 +293,20 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
         <aside className="rounded-2xl bg-dhl-yellow p-2">
           <Accordion type="multiple" className="w-full">
             <GrupoFiltro
-              id="periodo"
-              titulo="Semana | Mês"
+              id="mes"
+              titulo="Mês"
               Icone={CalendarDays}
-              opcoes={periodo}
-              selecionadas={periodoSel}
-              onToggle={(v) =>
-                v.startsWith("Semana")
-                  ? toggle("semanas", Number(v.replace(/\D/g, "")))
-                  : toggle("meses", MESES_CURTOS.indexOf(v) + 1)
-              }
+              opcoes={opcoes.meses.map((m) => MESES_CURTOS[m - 1] ?? String(m))}
+              selecionadas={filtros.meses.map((m) => MESES_CURTOS[m - 1] ?? String(m))}
+              onToggle={(v) => toggleMes(MESES_CURTOS.indexOf(v) + 1)}
+            />
+            <GrupoFiltro
+              id="semana"
+              titulo="Semana"
+              Icone={CalendarRange}
+              opcoes={semanasDisponiveis.map((s) => `Semana ${s}`)}
+              selecionadas={filtros.semanas.map((s) => `Semana ${s}`)}
+              onToggle={(v) => toggle("semanas", Number(v.replace(/\D/g, "")))}
             />
             <GrupoFiltro
               id="filial"
@@ -329,7 +333,8 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
               onToggle={(v) => toggle("turnos", v)}
             />
           </Accordion>
-          {(periodoSel.length ||
+          {(filtros.meses.length ||
+            filtros.semanas.length ||
             filtros.filiais.length ||
             filtros.gestores.length ||
             filtros.turnos.length) > 0 && (
