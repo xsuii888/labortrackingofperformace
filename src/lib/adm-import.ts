@@ -204,7 +204,7 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
 /**
  * ABS Head Count — mapeia pelos títulos do cabeçalho quando existirem
  * (o layout do arquivo muda de mês para mês) e cai nas letras
- * A: registro, B: nome, E: gestor, F: filial, G: cargo, I: turno, P: escala, S: status.
+ * A: registro, B: nome, F: gestor, G: filial, H: cargo, J: turno, Q: escala, T: status.
  */
 async function impAbsHeadCount(
   cabecalho: string[],
@@ -219,12 +219,13 @@ async function impAbsHeadCount(
 
   const iRegistro = acha(/^(REGISTRO|MATRICULA|REG)\b/, "A");
   const iNome = acha(/^(NOME|COLABORADOR|NOME COLABORADOR|NOME DO COLABORADOR)\b/, "B");
-  const iGestor = acha(/GESTOR|COORDENADOR|SUPERVISOR/, "E");
-  const iFilial = acha(/^(FILIAL|SITE|BASE|UNIDADE)\b/, "F");
-  const iCargo = acha(/^(CARGO|FUNCAO|POSICAO)\b/, "G");
-  const iTurno = acha(/TURNO/, "I");
-  const iEscala = acha(/ESCALA|JORNADA/, "P");
-  const iStatus = acha(/^(STATUS|SITUACAO)\b/, "S");
+  const iGestor = acha(/GESTOR|COORDENADOR|SUPERVISOR/, "F");
+  const iFilial = acha(/^(FILIAL|SITE|BASE|UNIDADE)\b/, "G");
+  const iCargo = acha(/^(CARGO|FUNCAO|POSICAO)\b/, "H");
+  const iTurno = acha(/TURNO/, "J");
+  const iEscala = acha(/ESCALA|JORNADA/, "Q");
+  const iStatus = acha(/^(STATUS|SITUACAO)\b/, "T");
+
   const iUser = acha(/\bUSER\b|USUARIO|LOGIN/, "@"); // "@" = índice -1 (sem fallback)
 
   const mapa = new Map<string, object>();
