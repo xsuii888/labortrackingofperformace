@@ -189,7 +189,7 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
 
             <p className="text-[11px] text-neutral-600">
               {podeSubstituir && substituir
-                ? "Toda a base ABS Head Count será apagada e recriada com o arquivo importado."
+                ? `Toda a base ${def.titulo} será apagada e recriada com o arquivo importado.`
                 : "Dados do mesmo dia são atualizados automaticamente pela importação mais recente."}
             </p>
           </div>
