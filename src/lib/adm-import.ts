@@ -308,14 +308,24 @@ async function impCultura(
         const chave = (cabecalho[i] ?? `Coluna ${i + 1}`).trim() || `Coluna ${i + 1}`;
         dados[chave] = (v ?? "").trim();
       });
-      const dia = iData >= 0 ? paraData(l[iData] ?? "") : "";
+      const completedOn = col(l, "I");
+      const dia = paraData(completedOn) || (iData >= 0 ? paraData(l[iData] ?? "") : "");
+      const usuario = col(l, "B");
       return {
         base,
         operacao,
         filial: filialDaOperacao(operacao),
         dia: dia || null,
+        usuario_lms: usuario,
+        user_norm: limpaTexto(usuario),
+        semana_dados: col(l, "D"),
+        valido: col(l, "E"),
+        completed_on: completedOn,
+        completed_by: col(l, "J"),
+        gestor: col(l, "K"),
         dados,
       };
+
     })
     .filter((r): r is NonNullable<typeof r> => !!r);
 
