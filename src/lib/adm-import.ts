@@ -10,7 +10,13 @@ import { colunasAusentes } from "@/lib/planilha";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const client = supabase as any;
 
-export type BaseAdm = "user_maintenance" | "report_summary" | "abs_head_count" | "abs_ausencia";
+export type BaseAdm =
+  | "user_maintenance"
+  | "report_summary"
+  | "abs_head_count"
+  | "abs_ausencia"
+  | "cultura_pd"
+  | "cultura_pc";
 
 export type DefinicaoBase = {
   id: BaseAdm;
