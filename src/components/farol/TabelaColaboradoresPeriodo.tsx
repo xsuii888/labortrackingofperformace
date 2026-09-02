@@ -113,11 +113,11 @@ export function TabelaColaboradoresPeriodo() {
     <div className="flex flex-col gap-3">
       <Painel
         titulo={periodo === "mensal" ? "Aderência por Semana do Mês" : "Aderência por Dia da Semana"}
-        bodyClassName="p-3"
+        bodyClassName="p-2"
       >
-        <div className="flex h-[190px] items-end gap-4 overflow-x-auto px-2 pb-1">
+        <div className="flex h-[160px] items-end gap-2 overflow-x-auto px-1 pb-1">
           {totaisBalde.map((t) => (
-            <div key={t.id} className="flex h-full w-20 shrink-0 flex-col items-center justify-end gap-1">
+            <div key={t.id} className="flex h-full w-14 shrink-0 flex-col items-center justify-end gap-1">
               <div
                 className={`flex w-12 items-end justify-center rounded-t-xl pb-1 transition-[height] duration-700 ease-out ${cor(t.pct)}`}
                 style={{ height: `${Math.max(t.pct * 100, 12)}%` }}

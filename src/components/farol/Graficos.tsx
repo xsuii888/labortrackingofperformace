@@ -22,7 +22,7 @@ export function BarrasRealizadoPendente({
     );
 
   return (
-    <div className="grid h-full min-h-[150px] auto-cols-fr grid-flow-col gap-5 overflow-x-auto">
+    <div className="grid h-full min-h-[150px] auto-cols-fr grid-flow-col gap-2 overflow-x-auto">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         const pend = 1 - d.pct;
@@ -30,7 +30,7 @@ export function BarrasRealizadoPendente({
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`group flex h-full min-w-[74px] flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+            className={`group flex h-full min-w-[56px] flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
               dim ? "opacity-35" : ""
             }`}
           >
@@ -78,19 +78,19 @@ export function BarrasVerticais({
     );
 
   return (
-    <div className="flex h-full min-h-[150px] items-end gap-7 overflow-x-auto px-2 pb-1">
+    <div className="flex h-full min-h-[150px] items-end gap-3 overflow-x-auto px-1 pb-1">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         return (
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`flex h-full w-16 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+            className={`flex h-full w-12 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
               dim ? "opacity-35" : ""
             }`}
           >
             <div
-              className={`flex w-11 items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
+              className={`flex w-8 items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
                 bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
               }`}
               style={{ height: `${Math.max(d.pct * 100, 14)}%` }}
