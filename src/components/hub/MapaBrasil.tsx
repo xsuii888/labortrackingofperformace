@@ -300,8 +300,10 @@ export function MapaBrasil() {
       <div className="pointer-events-none absolute top-4 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
         {geo ? (
           <>
-            <span className="text-dhl-yellow">{geo.nome}</span> · média{" "}
-            {media != null ? fmtPct(media) : "—"}
+            <span className="text-dhl-yellow">{geo.nome}</span> · LAN{" "}
+            {medias.lan != null ? fmtPct(medias.lan) : "—"} · PD{" "}
+            {medias.pd != null ? fmtPct(medias.pd) : "—"} · PC{" "}
+            {medias.pc != null ? fmtPct(medias.pc) : "—"}
           </>
         ) : (
           "Clique em um estado para ampliar"
