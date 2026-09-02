@@ -262,19 +262,19 @@ export function FiltrosPanel() {
                     Todas
                   </Opcao>
                   {semanasDoMes.map((s) => {
-                    const ativa = s.datas.every((d) => filtros.datas.includes(d));
+                    const mesInteiro = !!mesBase && filtros.datas.length === mesBase.datas.length;
+                    const ativa = !mesInteiro && s.datas.every((d) => filtros.datas.includes(d));
                     return (
                       <Opcao
                         key={s.ini}
                         ativo={ativa}
                         onClick={() =>
                           setFiltros((p) => {
-                            const base =
-                              mesBase && p.datas.length === mesBase.datas.length ? [] : p.datas;
+                            if (mesInteiro) return { ...p, datas: s.datas };
                             const datas = ativa
-                              ? base.filter((d) => !s.datas.includes(d))
-                              : [...new Set([...base, ...s.datas])].sort();
-                            return { ...p, datas };
+                              ? p.datas.filter((d) => !s.datas.includes(d))
+                              : [...new Set([...p.datas, ...s.datas])].sort();
+                            return { ...p, datas: datas.length ? datas : (mesBase?.datas ?? []) };
                           })
                         }
                       >
