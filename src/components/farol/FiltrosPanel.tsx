@@ -14,6 +14,12 @@ const paraDate = (iso: string) => {
 const paraISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+const DIAS_CURTOS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"];
+const rotuloDia = (iso: string) =>
+  `${DIAS_CURTOS[paraDate(iso).getDay()]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+
+
 
 function Bloco({
   titulo,
@@ -83,6 +89,18 @@ export function FiltrosPanel() {
   const mesAtual = primeiraSel ? primeiraSel.slice(0, 7) : null;
   const semanaSel = semanas.find((s) => s.ini === semanaAtual && filtros.datas.length === s.datas.length);
   const mesSel = meses.find((m) => m.mes === mesAtual && filtros.datas.length === m.datas.length);
+  const semanaBase = semanas.find((s) => s.ini === semanaAtual);
+  const mesBase = meses.find((m) => m.mes === mesAtual);
+  const semanasDoMes = useMemo(
+    () =>
+      mesBase
+        ? semanas
+            .map((s) => ({ ...s, datas: s.datas.filter((d) => d.startsWith(mesBase.mes)) }))
+            .filter((s) => s.datas.length)
+            .sort((a, b) => (a.ini < b.ini ? -1 : 1))
+        : [],
+    [semanas, mesBase],
+  );
   const resumoData =
     periodo === "semanal"
       ? semanaSel
@@ -93,6 +111,7 @@ export function FiltrosPanel() {
           ? rotuloMes(mesSel.mes)
           : "todos"
         : resumoDe(filtros.datas);
+
 
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
@@ -151,42 +170,115 @@ export function FiltrosPanel() {
         )}
 
         {periodo === "semanal" && (
-          <Bloco titulo="Semana" resumo={resumoData}>
-            <div className="flex flex-wrap">
-              {semanas.length === 0 && (
-                <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
-              )}
-              {semanas.map((s) => (
-                <Opcao
-                  key={s.ini}
-                  ativo={semanaSel?.ini === s.ini}
-                  onClick={() => setFiltros((p) => ({ ...p, datas: s.datas }))}
-                >
-                  Semana {s.numero}
-                </Opcao>
-              ))}
-            </div>
-          </Bloco>
+          <>
+            <Bloco titulo="Semana" resumo={resumoData}>
+              <div className="flex flex-wrap">
+                {semanas.length === 0 && (
+                  <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
+                )}
+                {semanas.map((s) => (
+                  <Opcao
+                    key={s.ini}
+                    ativo={semanaAtual === s.ini}
+                    onClick={() => setFiltros((p) => ({ ...p, datas: s.datas }))}
+                  >
+                    Semana {s.numero}
+                  </Opcao>
+                ))}
+              </div>
+            </Bloco>
+
+            {!!semanaBase && (
+              <Bloco
+                titulo="Dia da semana"
+                resumo={
+                  filtros.datas.length === semanaBase.datas.length
+                    ? "todos"
+                    : resumoDe(filtros.datas)
+                }
+              >
+                <div className="flex flex-wrap">
+                  <Opcao
+                    ativo={filtros.datas.length === semanaBase.datas.length}
+                    onClick={() => setFiltros((p) => ({ ...p, datas: semanaBase.datas }))}
+                  >
+                    Todos
+                  </Opcao>
+                  {semanaBase.datas.map((d) => (
+                    <Opcao
+                      key={d}
+                      ativo={filtros.datas.includes(d)}
+                      onClick={() =>
+                        setFiltros((p) => ({
+                          ...p,
+                          datas: p.datas.includes(d)
+                            ? p.datas.filter((x) => x !== d)
+                            : [...p.datas, d].sort(),
+                        }))
+                      }
+                    >
+                      {rotuloDia(d)}
+                    </Opcao>
+                  ))}
+                </div>
+              </Bloco>
+            )}
+          </>
         )}
 
         {periodo === "mensal" && (
-          <Bloco titulo="Mês" resumo={resumoData}>
-            <div className="flex flex-wrap">
-              {meses.length === 0 && (
-                <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
-              )}
-              {meses.map((m) => (
-                <Opcao
-                  key={m.mes}
-                  ativo={mesSel?.mes === m.mes}
-                  onClick={() => setFiltros((p) => ({ ...p, datas: m.datas }))}
-                >
-                  {rotuloMes(m.mes)}
-                </Opcao>
-              ))}
-            </div>
-          </Bloco>
+          <>
+            <Bloco titulo="Mês" resumo={resumoData}>
+              <div className="flex flex-wrap">
+                {meses.length === 0 && (
+                  <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
+                )}
+                {meses.map((m) => (
+                  <Opcao
+                    key={m.mes}
+                    ativo={mesAtual === m.mes}
+                    onClick={() => setFiltros((p) => ({ ...p, datas: m.datas }))}
+                  >
+                    {rotuloMes(m.mes)}
+                  </Opcao>
+                ))}
+              </div>
+            </Bloco>
+
+            {!!semanasDoMes.length && (
+              <Bloco
+                titulo="Semana do mês"
+                resumo={
+                  mesBase && filtros.datas.length === mesBase.datas.length
+                    ? "todas"
+                    : `${filtros.datas.length} dias`
+                }
+              >
+                <div className="flex flex-wrap">
+                  <Opcao
+                    ativo={!!mesBase && filtros.datas.length === mesBase.datas.length}
+                    onClick={() => mesBase && setFiltros((p) => ({ ...p, datas: mesBase.datas }))}
+                  >
+                    Todas
+                  </Opcao>
+                  {semanasDoMes.map((s) => (
+                    <Opcao
+                      key={s.ini}
+                      ativo={
+                        s.datas.every((d) => filtros.datas.includes(d)) &&
+                        filtros.datas.length === s.datas.length
+                      }
+                      onClick={() => setFiltros((p) => ({ ...p, datas: s.datas }))}
+                    >
+                      Semana {s.numero}
+                    </Opcao>
+                  ))}
+                </div>
+              </Bloco>
+            )}
+          </>
         )}
+
 
 
         <Bloco titulo="Região" resumo={resumoDe(filtros.regioes)}>

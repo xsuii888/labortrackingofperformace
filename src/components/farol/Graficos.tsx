@@ -16,13 +16,13 @@ export function BarrasRealizadoPendente({
 }) {
   if (!dados.length)
     return (
-      <p className="py-4 text-center text-[11px] font-semibold text-neutral-600">
+      <p className="py-4 text-center text-[12px] font-semibold text-neutral-600">
         Sem lançamentos para os filtros selecionados
       </p>
     );
 
   return (
-    <div className="grid h-full min-h-[150px] auto-cols-fr grid-flow-col gap-2 overflow-x-auto">
+    <div className="grid h-full min-h-[150px] auto-cols-fr grid-flow-col gap-5 overflow-x-auto">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         const pend = 1 - d.pct;
@@ -30,14 +30,14 @@ export function BarrasRealizadoPendente({
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`group flex h-full min-w-[60px] flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+            className={`group flex h-full min-w-[74px] flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
               dim ? "opacity-35" : ""
             }`}
           >
             <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-lg border border-dhl-red/40 transition-shadow group-hover:shadow-md">
               {pend > 0 && (
                 <div
-                  className="flex min-h-0 items-center justify-center bg-dhl-red text-[10px] font-bold text-dhl-cream transition-[height] duration-700 ease-out"
+                  className="flex min-h-0 items-center justify-center bg-dhl-red text-[12px] font-bold text-dhl-cream transition-[height] duration-700 ease-out"
                   style={{ height: `${pend * 100}%` }}
                 >
                   {pend > 0.06 ? fmtPct(pend) : ""}
@@ -45,7 +45,7 @@ export function BarrasRealizadoPendente({
               )}
               {d.pct > 0 && (
                 <div
-                  className={`flex min-h-0 items-center justify-center text-[10px] font-bold transition-[height] duration-700 ease-out ${
+                  className={`flex min-h-0 items-center justify-center text-[12px] font-bold transition-[height] duration-700 ease-out ${
                     bom(d.pct) ? "bg-dhl-green text-white" : "bg-dhl-yellow text-neutral-900"
                   }`}
                   style={{ height: `${d.pct * 100}%` }}
@@ -54,7 +54,7 @@ export function BarrasRealizadoPendente({
                 </div>
               )}
             </div>
-            <span className="text-[9px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
+            <span className="text-[13px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
           </button>
         );
       })}
@@ -74,32 +74,32 @@ export function BarrasVerticais({
 }) {
   if (!dados.length)
     return (
-      <p className="py-4 text-center text-[11px] font-semibold text-neutral-600">Sem dados</p>
+      <p className="py-4 text-center text-[12px] font-semibold text-neutral-600">Sem dados</p>
     );
 
   return (
-    <div className="flex h-full min-h-[150px] items-end gap-4 overflow-x-auto px-2 pb-1">
+    <div className="flex h-full min-h-[150px] items-end gap-7 overflow-x-auto px-2 pb-1">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         return (
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`flex h-full w-12 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+            className={`flex h-full w-16 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
               dim ? "opacity-35" : ""
             }`}
           >
             <div
-              className={`flex w-9 items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
+              className={`flex w-11 items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
                 bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
               }`}
               style={{ height: `${Math.max(d.pct * 100, 14)}%` }}
             >
-              <span className="rounded-full bg-white/95 px-1 text-[9px] font-extrabold text-neutral-800">
+              <span className="rounded-full bg-white/95 px-1 text-[11px] font-extrabold text-neutral-800">
                 {fmtPct(d.pct)}
               </span>
             </div>
-            <span className="text-[10px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
+            <span className="text-[12px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
           </button>
         );
       })}
@@ -130,12 +130,12 @@ export function Ranking({
               dim ? "opacity-35" : ""
             }`}
           >
-            <span className="w-12 shrink-0 text-left text-[11px] font-bold text-neutral-800">
+            <span className="w-14 shrink-0 text-left text-[13px] font-bold text-neutral-800">
               {siglaFilial(d.filial)}
             </span>
             <span className="flex-1">
               <span
-                className={`flex h-6 items-center justify-center rounded-full px-2 text-[10px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
+                className={`flex h-6 items-center justify-center rounded-full px-2 text-[12px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
                   bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
                 }`}
                 style={{ width: `${Math.max((d.pct / max) * 100, 12)}%` }}
@@ -148,7 +148,7 @@ export function Ranking({
       })}
 
       {!dados.length && (
-        <p className="py-4 text-center text-[11px] font-semibold text-neutral-600">Sem dados</p>
+        <p className="py-4 text-center text-[12px] font-semibold text-neutral-600">Sem dados</p>
       )}
     </div>
   );
@@ -176,7 +176,7 @@ export function Indicadores({
               ativo && ativo !== i.label ? "opacity-40" : ""
             }`}
           >
-            <div className="bg-dhl-red px-1 py-1 text-[10px] font-bold text-dhl-cream">
+            <div className="bg-dhl-red px-1 py-1 text-[12px] font-bold text-dhl-cream">
               {i.label}
             </div>
             <div className="relative flex flex-1 items-end justify-center overflow-hidden">
@@ -207,7 +207,7 @@ export function Indicadores({
 export function AderenciaTurno({ dados }: { dados: LinhaTurno[] }) {
   if (!dados.length)
     return (
-      <p className="py-6 text-center text-[11px] font-semibold text-neutral-600">
+      <p className="py-6 text-center text-[12px] font-semibold text-neutral-600">
         Sem dados de turno para os filtros selecionados
       </p>
     );
@@ -224,12 +224,12 @@ export function AderenciaTurno({ dados }: { dados: LinhaTurno[] }) {
           style={{ animationDelay: `${i * 60}ms` }}
         >
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-bold text-neutral-800">{d.turno}</p>
-            <p className="text-[10px] text-neutral-500">{d.pessoas} colab.</p>
+            <p className="truncate text-[13px] font-bold text-neutral-800">{d.turno}</p>
+            <p className="text-[12px] text-neutral-500">{d.pessoas} colab.</p>
           </div>
           <div className="h-6 overflow-hidden rounded-full bg-dhl-cream ring-1 ring-dhl-red/20">
             <div
-              className={`flex h-full items-center justify-end rounded-full pr-2 text-[10px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110 ${
+              className={`flex h-full items-center justify-end rounded-full pr-2 text-[12px] font-bold text-dhl-cream transition-all duration-700 ease-out group-hover:brightness-110 ${
                 bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
               }`}
               style={{ width: `${Math.max((d.pct / max) * 100, 6)}%` }}
@@ -239,11 +239,11 @@ export function AderenciaTurno({ dados }: { dados: LinhaTurno[] }) {
           </div>
           <div className="w-24 text-right">
             <span
-              className={`text-xs font-extrabold ${bom(d.pct) ? "text-dhl-green" : "text-dhl-red"}`}
+              className={`text-sm font-extrabold ${bom(d.pct) ? "text-dhl-green" : "text-dhl-red"}`}
             >
               {fmtPct(d.pct)}
             </span>
-            <p className="text-[10px] text-neutral-500">
+            <p className="text-[12px] text-neutral-500">
               {d.realizado} ok · {d.pendente} pend.
             </p>
           </div>
