@@ -88,18 +88,37 @@ export function MapaBrasil() {
   const { data: datas } = useDatasDisponiveis();
   const dia = datas?.[0];
   const { data: rows } = useFarolData(dia ? [dia] : []);
+  const { data: pd } = useCultura("PD");
+  const { data: pc } = useCultura("PC");
 
-  const pcts = useMemo(() => {
-    const lista = rows ?? [];
-    const ranking = rankingFiliais(lista, filiaisComDados(lista));
-    const porNome = new Map(ranking.map((r) => [normFilial(r.filial), r.pct]));
+  /** Média das chaves da filial a partir de um mapa por sigla. */
+  const porFilial = (porNome: Map<string, number>) => {
     const out = new Map<string, number>();
     for (const f of TODAS) {
       const achados = f.chaves.map((c) => porNome.get(c)).filter((v): v is number => v != null);
       if (achados.length) out.set(f.sigla, achados.reduce((s, v) => s + v, 0) / achados.length);
     }
     return out;
+  };
+
+  const pcts = useMemo(() => {
+    const lista = rows ?? [];
+    const ranking = rankingFiliais(lista, filiaisComDados(lista));
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows]);
+
+  const pctsPD = useMemo(() => {
+    const ranking = rankingOperacoes(pd ?? []);
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pd]);
+
+  const pctsPC = useMemo(() => {
+    const ranking = rankingOperacoes(pc ?? []);
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pc]);
 
   const geo = ESTADOS_GEO.find((e) => e.uf === ativo) ?? null;
   const filiaisAtivas = ativo ? (FILIAIS[ativo] ?? []) : [];
