@@ -147,36 +147,30 @@ export function PeriodoNav() {
   }, [ativo, todas.length]);
 
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-2 lg:w-[190px]">
-      <div className="flex flex-row gap-2 lg:flex-col">
-        {CARDS.map(({ id, titulo, desc, Icone }) => {
-          const on = ativo === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setAtivo(id)}
-              className={`flex flex-1 items-center gap-2 rounded-2xl border px-3 py-2 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                on
-                  ? "border-dhl-red bg-dhl-red text-dhl-cream"
-                  : "border-dhl-red/40 bg-dhl-cream text-dhl-red"
-              }`}
-            >
-              <Icone className="size-5 shrink-0" />
-              <span className="min-w-0">
-                <span className="block text-[12px] font-extrabold uppercase">{titulo}</span>
-                <span className={`block truncate text-[10px] font-semibold ${on ? "opacity-80" : "opacity-70"}`}>
-                  {desc}
-                </span>
+    <nav className="flex w-full shrink-0 flex-row gap-2">
+      {CARDS.map(({ id, titulo, desc, Icone }) => {
+        const on = ativo === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setAtivo(id)}
+            className={`flex flex-1 items-center gap-2 rounded-2xl border px-3 py-2 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+              on
+                ? "border-dhl-red bg-dhl-red text-dhl-cream"
+                : "border-dhl-red/40 bg-dhl-cream text-dhl-red"
+            }`}
+          >
+            <Icone className="size-5 shrink-0" />
+            <span className="min-w-0">
+              <span className="block text-[12px] font-extrabold uppercase">{titulo}</span>
+              <span className={`block truncate text-[10px] font-semibold ${on ? "opacity-80" : "opacity-70"}`}>
+                {desc}
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="px-1 text-[9px] font-semibold leading-tight text-dhl-red/70">
-        Selecione o recorte no painel de filtros.
-      </p>
-    </aside>
+            </span>
+          </button>
+        );
+      })}
+    </nav>
   );
 }
