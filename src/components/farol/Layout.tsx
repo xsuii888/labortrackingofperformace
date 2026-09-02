@@ -32,10 +32,10 @@ export function Painel({
     <section
       className={`animate-in fade-in-0 slide-in-from-bottom-2 flex min-h-0 flex-col overflow-hidden rounded-2xl border border-dhl-red/40 bg-dhl-cream shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${className}`}
     >
-      <h2 className="bg-dhl-red px-3 py-2 text-center text-[11px] font-bold tracking-wide text-dhl-cream uppercase">
+      <h2 className="bg-dhl-red px-2 py-1.5 text-center text-[11px] font-bold tracking-wide text-dhl-cream uppercase">
         {titulo}
       </h2>
-      <div className={`min-h-0 flex-1 p-3 ${bodyClassName}`}>{children}</div>
+      <div className={`min-h-0 flex-1 p-2 ${bodyClassName}`}>{children}</div>
     </section>
   );
 }
@@ -52,8 +52,8 @@ export function Layout({
   return (
     <div className="relative min-h-screen w-full bg-dhl-yellow">
     <FundoPalavras />
-    <div className="relative z-10 mx-auto w-full max-w-[1600px] p-3 text-[clamp(13px,0.85vw+9px,16px)] text-foreground 2xl:p-5">
-      <header className="mb-3 flex items-stretch gap-2">
+    <div className="relative z-10 mx-auto w-full max-w-[1600px] p-2 text-[clamp(13px,0.85vw+9px,16px)] text-foreground 2xl:p-3">
+      <header className="mb-2 flex items-stretch gap-2">
         <Link
           to="/"
           className="flex w-16 shrink-0 items-center justify-center rounded-2xl border border-dhl-red/30 bg-dhl-cream shadow-sm transition-transform hover:scale-[1.03]"
