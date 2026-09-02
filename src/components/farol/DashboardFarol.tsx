@@ -66,49 +66,23 @@ export function DashboardFarol() {
     );
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-[360px_1fr]">
+    <div className="grid w-full grid-cols-1 items-stretch gap-3 lg:grid-cols-[340px_1fr]">
       {/* Coluna esquerda: resultado geral + ranking por filial */}
-      <div className="flex min-h-0 flex-col gap-3">
+      <div className="flex min-h-0 min-w-0 flex-col gap-3">
         <Painel titulo="Resultado Geral" className="h-[280px] shrink-0">
           <Donut realizado={geral} legenda />
         </Painel>
-        <div className="flex min-h-[420px] flex-1 flex-col gap-2 sm:flex-row">
-          {periodo === "diario" && (
-            <div className="flex shrink-0 flex-row gap-2 sm:w-24 sm:flex-col">
-              {(
-                [
-                  { rotulo: "1 Report", turnos: ["1º TURNO"], ativo: ativo1 },
-                  { rotulo: "2 Report", turnos: ["1º TURNO", "2º TURNO"], ativo: ativo2 },
-                ] as const
-              ).map((b) => (
-                <button
-                  key={b.rotulo}
-                  type="button"
-                  disabled={!diaMaisRecente}
-                  onClick={() => aplicarReport([...b.turnos], b.ativo)}
-                  className={`flex flex-1 items-center justify-center rounded-2xl border border-dhl-red/40 px-2 py-3 text-[11px] font-extrabold uppercase shadow-sm transition-all active:scale-95 sm:flex-none ${
-                    b.ativo
-                      ? "bg-dhl-green text-white"
-                      : "bg-dhl-red text-dhl-cream hover:-translate-y-0.5 hover:shadow-md"
-                  } disabled:opacity-40`}
-                >
-                  {b.rotulo}
-                </button>
-              ))}
-            </div>
-          )}
-          <Painel
-            titulo="Resultado Geral por Operação"
-            className="min-h-0 flex-1"
-            bodyClassName="p-4"
-          >
-            <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
-          </Painel>
-        </div>
+        <Painel
+          titulo="Resultado Geral por Operação"
+          className="min-h-[420px] flex-1"
+          bodyClassName="p-4"
+        >
+          <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
+        </Painel>
       </div>
 
       {/* Coluna direita */}
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         <Painel titulo="Resultado Geral por Lançamento" bodyClassName="p-3">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {ATIVIDADES.map((a) => (
