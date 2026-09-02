@@ -41,25 +41,25 @@ export function DashboardFarol() {
     );
 
   return (
-    <div className="grid w-full grid-cols-1 items-stretch gap-3 lg:grid-cols-[340px_1fr]">
+    <div className="grid w-full grid-cols-1 items-stretch gap-2 lg:grid-cols-[280px_1fr]">
       {/* Coluna esquerda: resultado geral + ranking por filial */}
-      <div className="flex min-h-0 min-w-0 flex-col gap-3">
-        <Painel titulo="Resultado Geral" className="h-[280px] shrink-0">
+      <div className="flex min-h-0 min-w-0 flex-col gap-2">
+        <Painel titulo="Resultado Geral" className="h-[240px] shrink-0">
           <Donut realizado={geral} legenda />
         </Painel>
         <Painel
           titulo="Resultado Geral por Operação"
-          className="min-h-[420px] flex-1"
-          bodyClassName="p-4"
+          className="min-h-[360px] flex-1"
+          bodyClassName="p-2"
         >
           <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
         </Painel>
       </div>
 
       {/* Coluna direita */}
-      <div className="flex min-w-0 flex-col gap-3">
-        <Painel titulo="Resultado Geral por Lançamento" bodyClassName="p-3">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="flex min-w-0 flex-col gap-2">
+        <Painel titulo="Resultado Geral por Lançamento" bodyClassName="p-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ATIVIDADES.map((a) => (
               <div
                 key={a}
