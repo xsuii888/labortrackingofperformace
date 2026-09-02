@@ -75,7 +75,39 @@ export function DashboardFarol() {
           <Donut realizado={geral} legenda />
         </Painel>
         <Painel titulo="Resultado Geral por Operação" className="min-h-[420px] lg:h-[760px]" bodyClassName="p-4">
-          <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
+          <div className="flex h-full flex-col gap-3 lg:flex-row">
+            {periodo === "diario" && (
+              <div className="flex flex-row gap-2 lg:w-24 lg:flex-col shrink-0">
+                <button
+                  type="button"
+                  disabled={!diaMaisRecente}
+                  onClick={aplicar1Report}
+                  className={`flex flex-1 items-center justify-center rounded-xl px-2 py-2 text-[11px] font-extrabold uppercase transition-all active:scale-95 lg:flex-none lg:py-3 ${
+                    ativo1
+                      ? "bg-dhl-green text-white"
+                      : "bg-dhl-red text-dhl-cream hover:-translate-y-0.5 hover:shadow-md"
+                  } disabled:opacity-40`}
+                >
+                  1 Report
+                </button>
+                <button
+                  type="button"
+                  disabled={!diaMaisRecente}
+                  onClick={aplicar2Report}
+                  className={`flex flex-1 items-center justify-center rounded-xl px-2 py-2 text-[11px] font-extrabold uppercase transition-all active:scale-95 lg:flex-none lg:py-3 ${
+                    ativo2
+                      ? "bg-dhl-green text-white"
+                      : "bg-dhl-red text-dhl-cream hover:-translate-y-0.5 hover:shadow-md"
+                  } disabled:opacity-40`}
+                >
+                  2 Report
+                </button>
+              </div>
+            )}
+            <div className="min-h-0 flex-1">
+              <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
+            </div>
+          </div>
         </Painel>
       </div>
 
