@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 import { fmtPct, filiaisComDados, rankingFiliais } from "@/lib/farol";
+import { useCultura } from "@/lib/cultura-data";
+import { rankingOperacoes } from "@/lib/cultura";
 import { ESTADOS_GEO } from "./estados-br";
 
 /** Mapa do Brasil com contornos reais dos estados e as filiais DHL. */
@@ -23,8 +25,8 @@ type Filial = {
   ladoFixo?: "esq" | "dir";
 };
 
-const LARGURA_ROTULO = 132;
-const ALTURA_ROTULO = 30;
+const LARGURA_ROTULO = 150;
+const ALTURA_ROTULO = 46;
 
 /** "FILIAL SPG" -> "SPG", "HUB" -> "HUB". */
 const normFilial = (s: string) =>
@@ -86,18 +88,37 @@ export function MapaBrasil() {
   const { data: datas } = useDatasDisponiveis();
   const dia = datas?.[0];
   const { data: rows } = useFarolData(dia ? [dia] : []);
+  const { data: pd } = useCultura("PD");
+  const { data: pc } = useCultura("PC");
 
-  const pcts = useMemo(() => {
-    const lista = rows ?? [];
-    const ranking = rankingFiliais(lista, filiaisComDados(lista));
-    const porNome = new Map(ranking.map((r) => [normFilial(r.filial), r.pct]));
+  /** Média das chaves da filial a partir de um mapa por sigla. */
+  const porFilial = (porNome: Map<string, number>) => {
     const out = new Map<string, number>();
     for (const f of TODAS) {
       const achados = f.chaves.map((c) => porNome.get(c)).filter((v): v is number => v != null);
       if (achados.length) out.set(f.sigla, achados.reduce((s, v) => s + v, 0) / achados.length);
     }
     return out;
+  };
+
+  const pcts = useMemo(() => {
+    const lista = rows ?? [];
+    const ranking = rankingFiliais(lista, filiaisComDados(lista));
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows]);
+
+  const pctsPD = useMemo(() => {
+    const ranking = rankingOperacoes(pd ?? []);
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pd]);
+
+  const pctsPC = useMemo(() => {
+    const ranking = rankingOperacoes(pc ?? []);
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pc]);
 
   const geo = ESTADOS_GEO.find((e) => e.uf === ativo) ?? null;
   const filiaisAtivas = ativo ? (FILIAIS[ativo] ?? []) : [];
@@ -107,10 +128,13 @@ export function MapaBrasil() {
   const tx = geo ? W / 2 - (b.x + b.w / 2) * k : 0;
   const ty = geo ? H / 2 - (b.y + b.h / 2) * k : 0;
 
-  const media = useMemo(() => {
-    const vals = filiaisAtivas.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
-    return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
-  }, [pcts, filiaisAtivas]);
+  const medias = useMemo(() => {
+    const md = (m: Map<string, number>) => {
+      const vals = filiaisAtivas.map((f) => m.get(f.sigla)).filter((v): v is number => v != null);
+      return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+    };
+    return { lan: md(pcts), pd: md(pctsPD), pc: md(pctsPC) };
+  }, [pcts, pctsPD, pctsPC, filiaisAtivas]);
 
   /** Rótulos posicionados dentro do território do estado ampliado. */
   const rotulos = useMemo(() => {
@@ -218,6 +242,8 @@ export function MapaBrasil() {
         <g key={ativo ?? "br"}>
           {rotulos.map(({ f, sx, sy, lx, ly, lado }, i) => {
             const pct = pcts.get(f.sigla);
+            const pctPD = pctsPD.get(f.sigla);
+            const pctPC = pctsPC.get(f.sigla);
             const ax = lado === "esq" ? lx + LARGURA_ROTULO : lx;
             return (
               <g key={f.sigla} className="mapa-entrada" style={{ animationDelay: `${200 + i * 110}ms` }}>
@@ -246,10 +272,15 @@ export function MapaBrasil() {
                   <rect width={3} height={ALTURA_ROTULO} rx={2} fill="#D40511" />
                   <text x={11} y={13} className="text-[10px] font-extrabold" fill="#FFCC00">
                     {f.sigla}
-                    <tspan fill="#ffffff"> · {pct != null ? fmtPct(pct) : "sem dados"}</tspan>
+                    <tspan fill="rgba(255,255,255,.6)"> · {f.cidade}</tspan>
                   </text>
-                  <text x={11} y={24} className="text-[9px] font-semibold" fill="rgba(255,255,255,.6)">
-                    {f.cidade}
+                  <text x={11} y={26} className="text-[9px] font-bold" fill="#ffffff">
+                    LAN {pct != null ? fmtPct(pct) : "—"}
+                  </text>
+                  <text x={11} y={38} className="text-[9px] font-bold" fill="rgba(255,255,255,.85)">
+                    PD {pctPD != null ? fmtPct(pctPD) : "—"}
+                    <tspan fill="rgba(255,255,255,.45)"> · </tspan>
+                    PC {pctPC != null ? fmtPct(pctPC) : "—"}
                   </text>
                 </g>
               </g>
@@ -269,8 +300,10 @@ export function MapaBrasil() {
       <div className="pointer-events-none absolute top-4 left-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-bold text-white backdrop-blur">
         {geo ? (
           <>
-            <span className="text-dhl-yellow">{geo.nome}</span> · média{" "}
-            {media != null ? fmtPct(media) : "—"}
+            <span className="text-dhl-yellow">{geo.nome}</span> · LAN{" "}
+            {medias.lan != null ? fmtPct(medias.lan) : "—"} · PD{" "}
+            {medias.pd != null ? fmtPct(medias.pd) : "—"} · PC{" "}
+            {medias.pc != null ? fmtPct(medias.pc) : "—"}
           </>
         ) : (
           "Clique em um estado para ampliar"
