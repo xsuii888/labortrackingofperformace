@@ -17,13 +17,40 @@ import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
   const { rows, comDados, isLoading } = useFarol();
-  const { filtros, toggleFilial } = useFiltros();
+  const { filtros, toggleFilial, setFiltros } = useFiltros();
+  const { data: datas } = useDatasDisponiveis();
+  const { periodo, setPeriodo } = usePeriodo();
 
   const escopo = useMemo(() => rows.filter((r) => comDados.has(r.filial)), [rows, comDados]);
   const ader = useMemo(() => calcAderencia(escopo), [escopo]);
 
   const geral = useMemo(() => aderenciaSomada(escopo).pct, [escopo]);
 
+  const diaMaisRecente = datas?.[0];
+  const ativo1 =
+    periodo === "diario" &&
+    filtros.datas.length === 1 &&
+    filtros.datas[0] === diaMaisRecente &&
+    filtros.turnos.length === 1 &&
+    filtros.turnos[0] === "1º TURNO";
+  const ativo2 =
+    periodo === "diario" &&
+    filtros.datas.length === 1 &&
+    filtros.datas[0] === diaMaisRecente &&
+    filtros.turnos.length === 2 &&
+    filtros.turnos.includes("1º TURNO") &&
+    filtros.turnos.includes("2º TURNO");
+
+  const aplicar1Report = () => {
+    if (!diaMaisRecente) return;
+    setPeriodo("diario");
+    setFiltros((p) => ({ ...p, datas: [diaMaisRecente], turnos: ["1º TURNO"] }));
+  };
+  const aplicar2Report = () => {
+    if (!diaMaisRecente) return;
+    setPeriodo("diario");
+    setFiltros((p) => ({ ...p, datas: [diaMaisRecente], turnos: ["1º TURNO", "2º TURNO"] }));
+  };
 
   const ranking = useMemo(() => rankingFiliais(rows, comDados), [rows, comDados]);
   const turnos = useMemo(() => turnosDisponiveis(rows, comDados), [rows, comDados]);
