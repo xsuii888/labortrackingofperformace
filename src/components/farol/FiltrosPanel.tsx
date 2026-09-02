@@ -14,6 +14,12 @@ const paraDate = (iso: string) => {
 const paraISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+const DIAS_CURTOS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"];
+const rotuloDia = (iso: string) =>
+  `${DIAS_CURTOS[paraDate(iso).getDay()]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+
+
 
 function Bloco({
   titulo,
