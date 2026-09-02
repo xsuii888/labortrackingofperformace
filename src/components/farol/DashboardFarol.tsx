@@ -2,17 +2,17 @@ import { useMemo } from "react";
 import { Donut } from "@/components/farol/Donut";
 import { Painel } from "@/components/farol/Layout";
 import { BarrasVerticais, Ranking } from "@/components/farol/Graficos";
+import { usePeriodo } from "@/components/farol/PeriodoTabs";
 import {
   ATIVIDADES,
   aderenciaSomada,
-
   calcAderencia,
   fmtTempo,
   porFilialNoTurno,
   rankingFiliais,
   turnosDisponiveis,
 } from "@/lib/farol";
-import { useFarol, useFiltros } from "@/lib/farol-data";
+import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
