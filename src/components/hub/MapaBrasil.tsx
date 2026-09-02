@@ -239,6 +239,8 @@ export function MapaBrasil() {
         <g key={ativo ?? "br"}>
           {rotulos.map(({ f, sx, sy, lx, ly, lado }, i) => {
             const pct = pcts.get(f.sigla);
+            const pctPD = pctsPD.get(f.sigla);
+            const pctPC = pctsPC.get(f.sigla);
             const ax = lado === "esq" ? lx + LARGURA_ROTULO : lx;
             return (
               <g key={f.sigla} className="mapa-entrada" style={{ animationDelay: `${200 + i * 110}ms` }}>
