@@ -25,8 +25,8 @@ type Filial = {
   ladoFixo?: "esq" | "dir";
 };
 
-const LARGURA_ROTULO = 132;
-const ALTURA_ROTULO = 30;
+const LARGURA_ROTULO = 150;
+const ALTURA_ROTULO = 46;
 
 /** "FILIAL SPG" -> "SPG", "HUB" -> "HUB". */
 const normFilial = (s: string) =>
