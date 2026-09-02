@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 import { fmtPct, filiaisComDados, rankingFiliais } from "@/lib/farol";
+import { useCultura } from "@/lib/cultura-data";
+import { rankingOperacoes } from "@/lib/cultura";
 import { ESTADOS_GEO } from "./estados-br";
 
 /** Mapa do Brasil com contornos reais dos estados e as filiais DHL. */
