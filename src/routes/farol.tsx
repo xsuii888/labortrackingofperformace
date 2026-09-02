@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/farol/Layout";
 import { DashboardFarol } from "@/components/farol/DashboardFarol";
 import { TabelaColaboradores } from "@/components/farol/TabelaColaboradores";
-import { PeriodoNav, PeriodoProvider } from "@/components/farol/PeriodoTabs";
+import { TabelaColaboradoresPeriodo } from "@/components/farol/TabelaColaboradoresPeriodo";
+import { PeriodoNav, PeriodoProvider, usePeriodo } from "@/components/farol/PeriodoTabs";
 
 export const Route = createFileRoute("/farol")({
   head: () => ({
@@ -32,10 +33,16 @@ function Farol() {
           <PeriodoNav />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <DashboardFarol />
-            <TabelaColaboradores />
+            <Colaboradores />
           </div>
         </div>
       </Layout>
     </PeriodoProvider>
   );
+}
+
+/** Diário mostra a base detalhada; semanal e mensal mostram a evolução por período. */
+function Colaboradores() {
+  const { periodo } = usePeriodo();
+  return periodo === "diario" ? <TabelaColaboradores /> : <TabelaColaboradoresPeriodo />;
 }
