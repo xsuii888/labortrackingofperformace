@@ -30,8 +30,8 @@ function Farol() {
   return (
     <PeriodoProvider>
       <Layout titulo="Farol de Lançamentos">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
-          <div className="flex w-full shrink-0 flex-col gap-2 lg:w-[170px]">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-3">
+          <div className="mb-2 flex w-full shrink-0 flex-col gap-2 lg:mb-0 lg:w-[170px]">
             <PeriodoNav />
             <BotoesReport />
           </div>
