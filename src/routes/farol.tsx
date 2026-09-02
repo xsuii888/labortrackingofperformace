@@ -33,10 +33,16 @@ function Farol() {
           <PeriodoNav />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <DashboardFarol />
-            <TabelaColaboradores />
+            <Colaboradores />
           </div>
         </div>
       </Layout>
     </PeriodoProvider>
   );
+}
+
+/** Diário mostra a base detalhada; semanal e mensal mostram a evolução por período. */
+function Colaboradores() {
+  const { periodo } = usePeriodo();
+  return periodo === "diario" ? <TabelaColaboradores /> : <TabelaColaboradoresPeriodo />;
 }
