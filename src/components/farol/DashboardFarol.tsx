@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { Donut } from "@/components/farol/Donut";
 import { Painel } from "@/components/farol/Layout";
 import { BarrasVerticais, Ranking } from "@/components/farol/Graficos";
-import { usePeriodo } from "@/components/farol/PeriodoTabs";
 import {
   ATIVIDADES,
   aderenciaSomada,
@@ -12,7 +11,7 @@ import {
   rankingFiliais,
   turnosDisponiveis,
 } from "@/lib/farol";
-import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
+import { useFarol, useFiltros } from "@/lib/farol-data";
 
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
@@ -96,7 +95,7 @@ export function DashboardFarol() {
         </Painel>
 
         {turnos.map((t) => (
-          <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[230px]">
+          <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[230px]" bodyClassName="overflow-x-auto">
             <BarrasVerticais
               dados={porFilialNoTurno(rows, t, comDados)}
               selecionadas={filtros.filiais}
