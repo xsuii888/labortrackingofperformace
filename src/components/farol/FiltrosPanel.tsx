@@ -83,6 +83,18 @@ export function FiltrosPanel() {
   const mesAtual = primeiraSel ? primeiraSel.slice(0, 7) : null;
   const semanaSel = semanas.find((s) => s.ini === semanaAtual && filtros.datas.length === s.datas.length);
   const mesSel = meses.find((m) => m.mes === mesAtual && filtros.datas.length === m.datas.length);
+  const semanaBase = semanas.find((s) => s.ini === semanaAtual);
+  const mesBase = meses.find((m) => m.mes === mesAtual);
+  const semanasDoMes = useMemo(
+    () =>
+      mesBase
+        ? semanas
+            .map((s) => ({ ...s, datas: s.datas.filter((d) => d.startsWith(mesBase.mes)) }))
+            .filter((s) => s.datas.length)
+            .sort((a, b) => (a.ini < b.ini ? -1 : 1))
+        : [],
+    [semanas, mesBase],
+  );
   const resumoData =
     periodo === "semanal"
       ? semanaSel
@@ -93,6 +105,7 @@ export function FiltrosPanel() {
           ? rotuloMes(mesSel.mes)
           : "todos"
         : resumoDe(filtros.datas);
+
 
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
