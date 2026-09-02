@@ -119,23 +119,23 @@ export function Ranking({
 }) {
   const max = Math.max(...dados.map((d) => d.pct), 0.01);
   return (
-    <div className="flex h-full flex-col items-stretch gap-2 overflow-y-auto">
+    <div className="flex h-full flex-col items-stretch gap-3 overflow-y-auto">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         return (
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`flex w-full shrink-0 items-center gap-2 transition-all duration-300 hover:translate-x-0.5 active:scale-[0.98] ${
+            className={`flex w-full shrink-0 items-center gap-3 transition-all duration-300 hover:translate-x-0.5 active:scale-[0.98] ${
               dim ? "opacity-35" : ""
             }`}
           >
-            <span className="w-14 shrink-0 text-left text-[13px] font-bold text-neutral-800">
+            <span className="w-16 shrink-0 text-left text-[15px] font-bold text-neutral-800">
               {siglaFilial(d.filial)}
             </span>
             <span className="flex-1">
               <span
-                className={`flex h-6 items-center justify-center rounded-full px-2 text-[12px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
+                className={`flex h-9 items-center justify-center rounded-full px-3 text-[14px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
                   bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
                 }`}
                 style={{ width: `${Math.max((d.pct / max) * 100, 12)}%` }}
