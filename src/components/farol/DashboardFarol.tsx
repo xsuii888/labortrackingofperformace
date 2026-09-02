@@ -41,15 +41,13 @@ export function DashboardFarol() {
     filtros.turnos.includes("1º TURNO") &&
     filtros.turnos.includes("2º TURNO");
 
-  const aplicar1Report = () => {
+  /** Aplica o recorte; se já estiver ativo, desmarca voltando ao padrão. */
+  const aplicarReport = (turnos: string[], ativo: boolean) => {
     if (!diaMaisRecente) return;
     setPeriodo("diario");
-    setFiltros((p) => ({ ...p, datas: [diaMaisRecente], turnos: ["1º TURNO"] }));
-  };
-  const aplicar2Report = () => {
-    if (!diaMaisRecente) return;
-    setPeriodo("diario");
-    setFiltros((p) => ({ ...p, datas: [diaMaisRecente], turnos: ["1º TURNO", "2º TURNO"] }));
+    setFiltros((p) =>
+      ativo ? { ...p, datas: [], turnos: [] } : { ...p, datas: [diaMaisRecente], turnos },
+    );
   };
 
   const ranking = useMemo(() => rankingFiliais(rows, comDados), [rows, comDados]);
