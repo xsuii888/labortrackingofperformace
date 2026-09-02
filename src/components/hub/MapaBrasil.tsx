@@ -110,13 +110,13 @@ export function MapaBrasil() {
 
   const pctsPD = useMemo(() => {
     const ranking = rankingOperacoes(pd ?? []);
-    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct / 100])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pd]);
 
   const pctsPC = useMemo(() => {
     const ranking = rankingOperacoes(pc ?? []);
-    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct])));
+    return porFilial(new Map(ranking.map((r) => [normFilial(r.filial), r.pct / 100])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pc]);
 
