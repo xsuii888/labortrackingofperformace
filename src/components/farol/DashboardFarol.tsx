@@ -76,8 +76,8 @@ export function DashboardFarol() {
           </div>
         </Painel>
 
-        <Painel titulo="Tempo Médio em Lançamentos" bodyClassName="p-3">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Painel titulo="Tempo Médio em Lançamentos" bodyClassName="p-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ATIVIDADES.map((a) => (
               <div
                 key={a}
@@ -95,7 +95,7 @@ export function DashboardFarol() {
         </Painel>
 
         {turnos.map((t) => (
-          <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[230px]" bodyClassName="overflow-x-auto">
+          <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[200px]" bodyClassName="overflow-x-auto p-2">
             <BarrasVerticais
               dados={porFilialNoTurno(rows, t, comDados)}
               selecionadas={filtros.filiais}
@@ -105,7 +105,7 @@ export function DashboardFarol() {
         ))}
 
         {!turnos.length && (
-          <Painel titulo="Resultado por Operação no Turno" className="h-[230px]">
+          <Painel titulo="Resultado por Operação no Turno" className="h-[200px]">
             <p className="py-6 text-center text-[11px] font-semibold text-neutral-600">
               Sem dados de turno para os filtros selecionados
             </p>
