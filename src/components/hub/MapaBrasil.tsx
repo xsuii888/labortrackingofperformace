@@ -267,10 +267,15 @@ export function MapaBrasil() {
                   <rect width={3} height={ALTURA_ROTULO} rx={2} fill="#D40511" />
                   <text x={11} y={13} className="text-[10px] font-extrabold" fill="#FFCC00">
                     {f.sigla}
-                    <tspan fill="#ffffff"> · {pct != null ? fmtPct(pct) : "sem dados"}</tspan>
+                    <tspan fill="rgba(255,255,255,.6)"> · {f.cidade}</tspan>
                   </text>
-                  <text x={11} y={24} className="text-[9px] font-semibold" fill="rgba(255,255,255,.6)">
-                    {f.cidade}
+                  <text x={11} y={26} className="text-[9px] font-bold" fill="#ffffff">
+                    LAN {pct != null ? fmtPct(pct) : "—"}
+                  </text>
+                  <text x={11} y={38} className="text-[9px] font-bold" fill="rgba(255,255,255,.85)">
+                    PD {pctPD != null ? fmtPct(pctPD) : "—"}
+                    <tspan fill="rgba(255,255,255,.45)"> · </tspan>
+                    PC {pctPC != null ? fmtPct(pctPC) : "—"}
                   </text>
                 </g>
               </g>
