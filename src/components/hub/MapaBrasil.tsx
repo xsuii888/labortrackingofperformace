@@ -128,10 +128,13 @@ export function MapaBrasil() {
   const tx = geo ? W / 2 - (b.x + b.w / 2) * k : 0;
   const ty = geo ? H / 2 - (b.y + b.h / 2) * k : 0;
 
-  const media = useMemo(() => {
-    const vals = filiaisAtivas.map((f) => pcts.get(f.sigla)).filter((v): v is number => v != null);
-    return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
-  }, [pcts, filiaisAtivas]);
+  const medias = useMemo(() => {
+    const md = (m: Map<string, number>) => {
+      const vals = filiaisAtivas.map((f) => m.get(f.sigla)).filter((v): v is number => v != null);
+      return vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+    };
+    return { lan: md(pcts), pd: md(pctsPD), pc: md(pctsPC) };
+  }, [pcts, pctsPD, pctsPC, filiaisAtivas]);
 
   /** Rótulos posicionados dentro do território do estado ampliado. */
   const rotulos = useMemo(() => {
