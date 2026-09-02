@@ -29,7 +29,7 @@ export function BotoesReport() {
   };
 
   return (
-    <div className="flex flex-row gap-2">
+    <div className="flex flex-row gap-1">
       {PRESETS.map((p) => {
         const ativo = estaAtivo(p.turnos);
         return (
@@ -38,7 +38,7 @@ export function BotoesReport() {
             type="button"
             disabled={!dia}
             onClick={() => aplicar(p.turnos, ativo)}
-            className={`flex flex-1 items-center justify-center rounded-2xl border px-2 py-2 text-[11px] font-extrabold uppercase shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 disabled:opacity-40 ${
+            className={`flex flex-1 items-center justify-center rounded-2xl border px-1 py-1.5 text-[11px] font-extrabold uppercase shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 disabled:opacity-40 ${
               ativo
                 ? "border-dhl-green bg-dhl-green text-white"
                 : "border-dhl-red/40 bg-dhl-red text-dhl-cream"
