@@ -78,37 +78,34 @@ export function BarrasVerticais({
     );
 
   return (
-    <div className="flex h-full min-h-[130px] w-full items-end gap-1 px-1 pb-1">
+    <div className="flex h-full min-h-[150px] items-end gap-3 overflow-x-auto px-1 pb-1">
       {dados.map((d) => {
         const dim = selecionadas.length && !selecionadas.includes(d.filial);
         return (
           <button
             key={d.filial}
             onClick={() => onToggle(d.filial)}
-            className={`flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
+            className={`flex h-full w-12 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
               dim ? "opacity-35" : ""
             }`}
           >
             <div
-              className={`flex w-full max-w-[2rem] items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
+              className={`flex w-8 items-end justify-center rounded-full pb-1 transition-[height] duration-700 ease-out ${
                 bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
               }`}
               style={{ height: `${Math.max(d.pct * 100, 14)}%` }}
             >
-              <span className="rounded-full bg-white/95 px-0.5 text-[10px] font-extrabold text-neutral-800">
+              <span className="rounded-full bg-white/95 px-1 text-[11px] font-extrabold text-neutral-800">
                 {fmtPct(d.pct)}
               </span>
             </div>
-            <span className="w-full truncate text-center text-[11px] font-bold text-neutral-800">
-              {siglaFilial(d.filial)}
-            </span>
+            <span className="text-[12px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
           </button>
         );
       })}
     </div>
   );
 }
-
 
 /** Ranking horizontal de filiais. */
 export function Ranking({

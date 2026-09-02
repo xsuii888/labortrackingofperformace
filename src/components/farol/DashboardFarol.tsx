@@ -94,27 +94,15 @@ export function DashboardFarol() {
           </div>
         </Painel>
 
-        {!!turnos.length && (
-          <div
-            className="grid gap-2"
-            style={{ gridTemplateColumns: `repeat(${turnos.length}, minmax(0, 1fr))` }}
-          >
-            {turnos.map((t) => (
-              <Painel
-                key={t}
-                titulo={`Resultado por Operação — ${t}`}
-                className="h-[200px] min-w-0"
-                bodyClassName="p-2 min-w-0"
-              >
-                <BarrasVerticais
-                  dados={porFilialNoTurno(rows, t, comDados)}
-                  selecionadas={filtros.filiais}
-                  onToggle={toggleFilial}
-                />
-              </Painel>
-            ))}
-          </div>
-        )}
+        {turnos.map((t) => (
+          <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[200px]" bodyClassName="overflow-x-auto p-2">
+            <BarrasVerticais
+              dados={porFilialNoTurno(rows, t, comDados)}
+              selecionadas={filtros.filiais}
+              onToggle={toggleFilial}
+            />
+          </Painel>
+        ))}
 
         {!turnos.length && (
           <Painel titulo="Resultado por Operação no Turno" className="h-[200px]">
