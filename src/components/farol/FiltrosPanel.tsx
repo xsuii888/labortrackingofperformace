@@ -304,15 +304,16 @@ export function FiltrosPanel() {
           </div>
         </Bloco>
 
-        <Bloco titulo="Filial" resumo={resumoDe(filtros.filiais)}>
+        <Bloco titulo="Filial" resumo={resumoDe(filtros.filiais.map(siglaFilial))}>
           <div className="flex flex-wrap">
             {filiais.map((f) => (
               <Opcao key={f} ativo={filtros.filiais.includes(f)} onClick={() => toggleFilial(f)}>
-                {f}
+                {siglaFilial(f)}
               </Opcao>
             ))}
           </div>
         </Bloco>
+
 
         <Bloco titulo="Turno" resumo={resumoDe(filtros.turnos)}>
           <div className="flex flex-wrap">
