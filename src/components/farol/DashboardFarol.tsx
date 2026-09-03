@@ -60,7 +60,7 @@ export function DashboardFarol() {
           className="min-h-[360px] flex-1"
           bodyClassName="p-2"
         >
-          <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={toggleFilial} />
+          <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={clicarFilial} />
         </Painel>
       </div>
 
@@ -107,7 +107,7 @@ export function DashboardFarol() {
             <BarrasVerticais
               dados={porFilialNoTurno(rows, t, comDados)}
               selecionadas={filtros.filiais}
-              onToggle={toggleFilial}
+              onToggle={clicarFilial}
             />
           </Painel>
         ))}
