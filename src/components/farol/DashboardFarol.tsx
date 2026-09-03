@@ -16,9 +16,17 @@ import { useFarol, useFiltros } from "@/lib/farol-data";
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
   const { rows, comDados, isLoading } = useFarol();
-  const { filtros, toggleFilial } = useFiltros();
+  const { filtros, toggleFilial, setFiltros } = useFiltros();
+
+  // Com todas as filiais ativas, o clique no gráfico isola a filial escolhida.
+  const clicarFilial = (f: string) => {
+    const todasAtivas = !filtros.filiais.length || filtros.filiais.length >= comDados.size;
+    if (todasAtivas) setFiltros((p) => ({ ...p, filiais: [f] }));
+    else toggleFilial(f);
+  };
 
   const escopo = useMemo(() => rows.filter((r) => comDados.has(r.filial)), [rows, comDados]);
+
   const ader = useMemo(() => calcAderencia(escopo), [escopo]);
 
   const geral = useMemo(() => aderenciaSomada(escopo).pct, [escopo]);
