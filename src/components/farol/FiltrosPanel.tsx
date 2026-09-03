@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
 import { Calendar } from "@/components/ui/calendar";
-import { REGIOES, regiaoDaFilial } from "@/lib/farol";
+import { REGIOES, regiaoDaFilial, siglaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 import { usePeriodo, useRecortes, inicioSemana, rotuloMes } from "@/components/farol/PeriodoTabs";
 
@@ -304,15 +304,16 @@ export function FiltrosPanel() {
           </div>
         </Bloco>
 
-        <Bloco titulo="Filial" resumo={resumoDe(filtros.filiais)}>
+        <Bloco titulo="Filial" resumo={resumoDe(filtros.filiais.map(siglaFilial))}>
           <div className="flex flex-wrap">
             {filiais.map((f) => (
               <Opcao key={f} ativo={filtros.filiais.includes(f)} onClick={() => toggleFilial(f)}>
-                {f}
+                {siglaFilial(f)}
               </Opcao>
             ))}
           </div>
         </Bloco>
+
 
         <Bloco titulo="Turno" resumo={resumoDe(filtros.turnos)}>
           <div className="flex flex-wrap">
