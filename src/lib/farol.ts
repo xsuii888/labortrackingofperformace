@@ -259,7 +259,7 @@ export function buildRows(
     return {
       ...h,
       dia: data,
-      turno: normalizaTurno(h.turno),
+      turno: normalizaTurno(h.turno, h.filial),
       usuario: usuario || h.usuario,
       user_norm: usuario || h.user_norm,
       gestor: h.gestor || um?.gestor || "",
