@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
 import { Calendar } from "@/components/ui/calendar";
-import { REGIOES, regiaoDaFilial } from "@/lib/farol";
+import { REGIOES, regiaoDaFilial, siglaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 import { usePeriodo, useRecortes, inicioSemana, rotuloMes } from "@/components/farol/PeriodoTabs";
 
