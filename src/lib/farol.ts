@@ -144,7 +144,7 @@ export function chaveAtividade(v: string): Atividade | null {
  * Agrupamento de turnos usado em todo o sistema:
  * 4º turno entra no 2º, 5º turno entra no 3º e ADM entra no 1º.
  */
-export function normalizaTurno(turno: string) {
+export function normalizaTurno(turno: string, filial?: string) {
   const t = (turno ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -152,7 +152,12 @@ export function normalizaTurno(turno: string) {
     .trim();
   if (!t) return "";
   if (/\bADM/.test(t) || /^1/.test(t)) return "1º TURNO";
-  if (/^4/.test(t) || /^2/.test(t)) return "2º TURNO";
+  // 4º turno de SPB/SP conta no 3º turno; nas demais filiais, no 2º.
+  if (/^4/.test(t)) {
+    const sigla = siglaFilial(filial ?? "");
+    return sigla === "SPB" ? "3º TURNO" : "2º TURNO";
+  }
+  if (/^2/.test(t)) return "2º TURNO";
   if (/^3/.test(t) || /^5/.test(t)) return "3º TURNO";
   return turno.trim();
 }
@@ -254,7 +259,7 @@ export function buildRows(
     return {
       ...h,
       dia: data,
-      turno: normalizaTurno(h.turno),
+      turno: normalizaTurno(h.turno, h.filial),
       usuario: usuario || h.usuario,
       user_norm: usuario || h.user_norm,
       gestor: h.gestor || um?.gestor || "",
