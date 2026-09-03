@@ -43,14 +43,14 @@ export function useTurnoPorGestor() {
       const mapa = new Map<string, string>();
       // 1) O próprio gestor cadastrado como colaborador.
       for (const h of hc) {
-        const t = normalizaTurno(h.turno);
+        const t = normalizaTurno(h.turno, h.filial);
         if (h.nome_norm && t) mapa.set(limpaTexto(h.nome_norm), t);
       }
       // 2) Turno predominante da equipe do gestor.
       const contagem = new Map<string, Map<string, number>>();
       for (const h of hc) {
         const g = limpaTexto(h.gestor ?? "");
-        const t = normalizaTurno(h.turno);
+        const t = normalizaTurno(h.turno, h.filial);
         if (!g || !t) continue;
         if (!contagem.has(g)) contagem.set(g, new Map());
         const m = contagem.get(g)!;
