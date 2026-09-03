@@ -1,5 +1,6 @@
 import { usePeriodo } from "@/components/farol/PeriodoTabs";
-import { useDatasDisponiveis, useFiltros } from "@/lib/farol-data";
+import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
+import { siglaFilial } from "@/lib/farol";
 
 const PRESETS = [
   { rotulo: "1 Report", turnos: ["1º TURNO"] },
@@ -10,6 +11,7 @@ const PRESETS = [
 export function BotoesReport() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
+  const { comDados } = useFarol();
   const { periodo, setPeriodo } = usePeriodo();
   const dia = datas?.[0];
 
@@ -28,26 +30,49 @@ export function BotoesReport() {
     );
   };
 
+  // Teams: todas as filiais reconhecidas, exceto o HUB.
+  const semHub = [...comDados].filter((f) => siglaFilial(f) !== "HUB").sort();
+  const teamsAtivo =
+    semHub.length > 0 &&
+    filtros.filiais.length === semHub.length &&
+    semHub.every((f) => filtros.filiais.includes(f));
+
+  const aplicarTeams = () =>
+    setFiltros((p) => ({ ...p, filiais: teamsAtivo ? [] : semHub }));
+
+  const classe = (ativo: boolean) =>
+    `flex flex-1 items-center justify-center rounded-2xl border px-1 py-1.5 text-[11px] font-extrabold uppercase shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 disabled:opacity-40 ${
+      ativo
+        ? "border-dhl-green bg-dhl-green text-white"
+        : "border-dhl-red/40 bg-dhl-red text-dhl-cream"
+    }`;
+
   return (
-    <div className="flex flex-row gap-1">
-      {PRESETS.map((p) => {
-        const ativo = estaAtivo(p.turnos);
-        return (
-          <button
-            key={p.rotulo}
-            type="button"
-            disabled={!dia}
-            onClick={() => aplicar(p.turnos, ativo)}
-            className={`flex flex-1 items-center justify-center rounded-2xl border px-1 py-1.5 text-[11px] font-extrabold uppercase shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95 disabled:opacity-40 ${
-              ativo
-                ? "border-dhl-green bg-dhl-green text-white"
-                : "border-dhl-red/40 bg-dhl-red text-dhl-cream"
-            }`}
-          >
-            {p.rotulo}
-          </button>
-        );
-      })}
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-row gap-1">
+        {PRESETS.map((p) => {
+          const ativo = estaAtivo(p.turnos);
+          return (
+            <button
+              key={p.rotulo}
+              type="button"
+              disabled={!dia}
+              onClick={() => aplicar(p.turnos, ativo)}
+              className={classe(ativo)}
+            >
+              {p.rotulo}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        disabled={!semHub.length}
+        onClick={aplicarTeams}
+        className={classe(teamsAtivo)}
+      >
+        Teams
+      </button>
     </div>
   );
 }
