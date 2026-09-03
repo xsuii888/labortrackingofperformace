@@ -86,10 +86,24 @@ const CENTROS = new Map(ESTADOS_GEO.map((e) => [e.uf, centroPath(e.d)]));
 export function MapaBrasil() {
   const [ativo, setAtivo] = useState<string | null>(null);
   const { data: datas } = useDatasDisponiveis();
-  const dia = datas?.[0];
-  const { data: rows } = useFarolData(dia ? [dia] : []);
+  // Período do mapa: do primeiro dia do mês atual até o dia anterior a hoje.
+  const periodo = useMemo(() => {
+    const hoje = new Date();
+    const ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    const fim = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1);
+    const iso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return { ini: iso(ini), fim: iso(fim) };
+  }, []);
+  const dias = useMemo(
+    () => (datas ?? []).filter((d) => d >= periodo.ini && d <= periodo.fim).sort(),
+    [datas, periodo],
+  );
+  const dia = dias.length ? `${dias[0]} a ${dias[dias.length - 1]}` : null;
+  const { data: rows } = useFarolData(dias);
   const { data: pd } = useCultura("PD");
   const { data: pc } = useCultura("PC");
+
 
   /** Média das chaves da filial a partir de um mapa por sigla. */
   const porFilial = (porNome: Map<string, number>) => {
