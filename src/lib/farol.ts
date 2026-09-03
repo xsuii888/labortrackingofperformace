@@ -9,7 +9,8 @@ export const REGIOES: Record<string, string[]> = {
 };
 
 export function regiaoDaFilial(f: string) {
-  const alvo = (f ?? "").toUpperCase();
+  // A base traz "FILIAL SPB - ..."; a região é definida pela sigla.
+  const alvo = siglaFilial(f ?? "");
   for (const [r, fs] of Object.entries(REGIOES)) if (fs.includes(alvo)) return r;
   return "Outros";
 }
