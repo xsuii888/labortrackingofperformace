@@ -43,7 +43,8 @@ type Area = {
   width: string;
   height: string;
   raio: string;
-  acao: "farol" | "span" | "dev" | "adm" | "mapa" | "cultura";
+  acao: "farol" | "span" | "dev" | "adm" | "mapa" | "cultura" | "link";
+  url?: string;
 };
 
 const AREAS: Area[] = [
@@ -75,7 +76,8 @@ const AREAS: Area[] = [
     width: "27.5%",
     height: "25.65%",
     raio: "1.6rem",
-    acao: "dev",
+    acao: "link",
+    url: "https://teams.microsoft.com/l/message/19:a0f6b7c8-cfa4-4d3b-a520-cdea836d1ac7_f50257af-1d49-4ed5-a861-6c1cb139ed41@unq.gbl.spaces/1788442919653?context=%7B%22contextType%22%3A%22chat%22%7D",
   },
   {
     id: "span",
@@ -140,6 +142,7 @@ function Hub() {
     if (a.acao === "cultura") return void navigate({ to: "/pdpc", search: { base: "PD" } });
     if (a.acao === "span") return void navigate({ to: "/span" });
     if (a.acao === "mapa") return setMapaAberto(true);
+    if (a.acao === "link" && a.url) return void window.open(a.url, "_blank", "noopener,noreferrer");
     if (a.acao === "adm") {
       setPin("");
       return setPinAberto(true);

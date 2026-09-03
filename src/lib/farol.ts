@@ -2,10 +2,10 @@ export const ATIVIDADES = ["ISTART", "PAUSA", "LUNCH", "IEND"] as const;
 export type Atividade = (typeof ATIVIDADES)[number];
 
 export const REGIOES: Record<string, string[]> = {
-  NONECO: ["SSA", "REC", "FOR", "GYN"],
-  Sul: ["POA", "JOI", "CWB"],
+  NONECO: ["SSA", "GYN", "REC", "FOR"],
   Sudeste: ["VIX", "RIO", "BHZ"],
-  "Sao Paulo": ["SPB", "SPG", "RAO", "LOU"],
+  SP: ["SPB", "SPG", "LOU", "RAO"],
+  Sul: ["POA", "CWB"],
 };
 
 export function regiaoDaFilial(f: string) {
