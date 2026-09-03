@@ -36,9 +36,9 @@ export function useTurnoPorGestor() {
   return useQuery({
     queryKey: ["cultura-turnos"],
     queryFn: async () => {
-      const hc = await fetchAll<{ nome_norm: string; gestor: string; turno: string }>(
+      const hc = await fetchAll<{ nome_norm: string; gestor: string; turno: string; filial: string }>(
         "abs_head_count",
-        "nome_norm,gestor,turno",
+        "nome_norm,gestor,turno,filial",
       );
       const mapa = new Map<string, string>();
       // 1) O próprio gestor cadastrado como colaborador.
