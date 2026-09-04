@@ -31,7 +31,7 @@ export function BarrasRealizadoPendente({
             key={d.filial}
             onClick={() => onToggle(d.filial)}
             className={`group flex h-full min-w-[56px] flex-col items-center gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
-              dim ? "opacity-35" : ""
+              dim ? "opacity-60" : ""
             }`}
           >
             <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-lg border border-dhl-red/40 transition-shadow group-hover:shadow-md">
@@ -86,7 +86,7 @@ export function BarrasVerticais({
             key={d.filial}
             onClick={() => onToggle(d.filial)}
             className={`flex h-full w-12 shrink-0 flex-col items-center justify-end gap-1 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 ${
-              dim ? "opacity-35" : ""
+              dim ? "opacity-60" : ""
             }`}
           >
             <div
@@ -127,7 +127,7 @@ export function Ranking({
             key={d.filial}
             onClick={() => onToggle(d.filial)}
             className={`flex w-full shrink-0 items-center gap-3 transition-all duration-300 hover:translate-x-0.5 active:scale-[0.98] ${
-              dim ? "opacity-35" : ""
+              dim ? "opacity-60" : ""
             }`}
           >
             <span className="w-16 shrink-0 text-left text-[15px] font-bold text-neutral-800">

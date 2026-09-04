@@ -5,7 +5,9 @@ import { BarrasVerticais, Ranking } from "@/components/farol/Graficos";
 import {
   ATIVIDADES,
   aderenciaSomada,
+  aplicaFiltros,
   calcAderencia,
+  filiaisComDados,
   fmtTempo,
   porFilialNoTurno,
   rankingFiliais,
@@ -15,7 +17,7 @@ import { useFarol, useFiltros } from "@/lib/farol-data";
 
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
-  const { rows, comDados, isLoading } = useFarol();
+  const { rows, todas, comDados, isLoading } = useFarol();
   const { filtros, toggleFilial, setFiltros } = useFiltros();
 
   // Com todas as filiais ativas, o clique no gráfico isola a filial escolhida.
@@ -31,10 +33,16 @@ export function DashboardFarol() {
 
   const geral = useMemo(() => aderenciaSomada(escopo).pct, [escopo]);
 
+  // Gráficos mantêm todas as filiais visíveis, apenas realçando as selecionadas.
+  const escopoGraficos = useMemo(() => {
+    const semFilial = { ...filtros, filiais: [] };
+    return aplicaFiltros(todas, semFilial);
+  }, [todas, filtros]);
 
+  const comDadosGraficos = useMemo(() => filiaisComDados(escopoGraficos), [escopoGraficos]);
 
-  const ranking = useMemo(() => rankingFiliais(rows, comDados), [rows, comDados]);
-  const turnos = useMemo(() => turnosDisponiveis(rows, comDados), [rows, comDados]);
+  const ranking = useMemo(() => rankingFiliais(escopoGraficos, comDadosGraficos), [escopoGraficos, comDadosGraficos]);
+  const turnos = useMemo(() => turnosDisponiveis(escopoGraficos, comDadosGraficos), [escopoGraficos, comDadosGraficos]);
 
   if (isLoading)
     return (
@@ -105,7 +113,7 @@ export function DashboardFarol() {
         {turnos.map((t) => (
           <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[200px]" bodyClassName="overflow-x-auto p-2">
             <BarrasVerticais
-              dados={porFilialNoTurno(rows, t, comDados)}
+              dados={porFilialNoTurno(escopoGraficos, t, comDadosGraficos)}
               selecionadas={filtros.filiais}
               onToggle={clicarFilial}
             />
