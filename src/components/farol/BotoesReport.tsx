@@ -1,6 +1,6 @@
 import { usePeriodo } from "@/components/farol/PeriodoTabs";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
-import { siglaFilial } from "@/lib/farol";
+import { filiaisComDados, siglaFilial } from "@/lib/farol";
 
 const PRESETS = [
   { rotulo: "1 Report", turnos: ["1º TURNO"] },
@@ -11,7 +11,7 @@ const PRESETS = [
 export function BotoesReport() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
-  const { comDados } = useFarol();
+  const { todas } = useFarol();
   const { periodo, setPeriodo } = usePeriodo();
   const dia = datas?.[0];
 
@@ -30,8 +30,9 @@ export function BotoesReport() {
     );
   };
 
-  // Teams: todas as filiais reconhecidas, exceto o HUB.
-  const semHub = [...comDados].filter((f) => siglaFilial(f) !== "HUB").sort();
+  // Teams: todas as filiais reconhecidas no conjunto completo, exceto o HUB.
+  const comDadosTodas = filiaisComDados(todas);
+  const semHub = [...comDadosTodas].filter((f) => siglaFilial(f) !== "HUB").sort();
   const teamsAtivo =
     semHub.length > 0 &&
     filtros.filiais.length === semHub.length &&
