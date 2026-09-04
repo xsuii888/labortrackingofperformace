@@ -26,16 +26,14 @@ export const MESES_CURTOS = [
   "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
 ];
 
-/** Registro é considerado realizado quando a coluna E ("Válido") é "Sim". */
+/** Registro é considerado realizado quando a coluna E ("Válido") tiver qualquer valor preenchido. */
 export function ehValido(v: string) {
-  const t = limpaTexto(v);
-  return t === "SIM" || t === "S" || t === "YES" || t === "TRUE" || t === "1";
+  return (v ?? "").trim() !== "";
 }
 
-/** Pendente: coluna E vazia ou "Não". */
+/** Pendente: coluna E vazia. */
 export function ehPendente(v: string) {
-  const t = limpaTexto(v);
-  return t === "" || t === "NAO" || t === "N" || t === "NO" || t === "FALSE" || t === "0";
+  return (v ?? "").trim() === "";
 }
 
 /** Semana do ano de uma data ISO (padrão ISO 8601). */
