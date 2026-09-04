@@ -104,15 +104,14 @@ export const BASES: DefinicaoBase[] = [
   {
     id: "cultura_pc",
     titulo: "PC",
-    descricao: "Farol de Cultura — PC. Mesmo mapeamento da base PD.",
+    descricao: "Farol de Cultura — PC. Mapeamento próprio: A operação, B usuário, C semana dos dados, E válido, H completed on, F completed by/gestor.",
     colunas: [
       { letra: "A", rotulo: "Operação (BI) → Filial" },
       { letra: "B", rotulo: "Usuário LMS" },
-      { letra: "D", rotulo: "Semana dos Dados" },
+      { letra: "C", rotulo: "Semana dos Dados" },
       { letra: "E", rotulo: "Válido" },
-      { letra: "I", rotulo: "Completed On" },
-      { letra: "J", rotulo: "Completed By" },
-      { letra: "K", rotulo: "Gestor" },
+      { letra: "H", rotulo: "Completed On" },
+      { letra: "F", rotulo: "Completed By / Gestor" },
     ],
     obrigatorias: ["A"],
   },
@@ -309,8 +308,7 @@ async function vincularUsuarios() {
 
 /**
  * Farol de Cultura (PD e PC) — coluna A traz o nome da operação, convertido na
- * sigla da filial. As demais colunas são guardadas como estão, usando o
- * cabeçalho da planilha, para que o layout possa evoluir sem migração.
+ * sigla da filial. PC tem mapeamento próprio de colunas.
  */
 async function impCultura(
   base: "PD" | "PC",
@@ -318,6 +316,10 @@ async function impCultura(
   linhas: LinhaBruta[],
   o: Opcoes,
 ): Promise<Resultado> {
+  const map = base === "PC"
+    ? { semana: "C", valido: "E", completedOn: "H", completedBy: "F", gestor: "F" }
+    : { semana: "D", valido: "E", completedOn: "I", completedBy: "J", gestor: "K" };
+
   const iData = cabecalho.findIndex((h) => /\bDATA\b|\bDIA\b|\bMES\b|COMPETENCIA/.test(limpaTexto(h)));
 
   const regs = linhas
@@ -329,7 +331,7 @@ async function impCultura(
         const chave = (cabecalho[i] ?? `Coluna ${i + 1}`).trim() || `Coluna ${i + 1}`;
         dados[chave] = (v ?? "").trim();
       });
-      const completedOn = col(l, "I");
+      const completedOn = col(l, map.completedOn);
       const dia = paraData(completedOn) || (iData >= 0 ? paraData(l[iData] ?? "") : "");
       const usuario = col(l, "B");
       return {
@@ -339,11 +341,11 @@ async function impCultura(
         dia: dia || null,
         usuario_lms: usuario,
         user_norm: limpaTexto(usuario),
-        semana_dados: col(l, "D"),
-        valido: col(l, "E"),
+        semana_dados: col(l, map.semana),
+        valido: col(l, map.valido),
         completed_on: completedOn,
-        completed_by: col(l, "J"),
-        gestor: col(l, "K"),
+        completed_by: col(l, map.completedBy),
+        gestor: col(l, map.gestor),
         dados,
       };
 
