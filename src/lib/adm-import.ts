@@ -321,10 +321,16 @@ async function impCultura(
     : { semana: "D", valido: "E", completedOn: "I", completedBy: "J", gestor: "K" };
 
   const iData = cabecalho.findIndex((h) => /\bDATA\b|\bDIA\b|\bMES\b|COMPETENCIA/.test(limpaTexto(h)));
+  // Alguns arquivos não trazem a operação na coluna A; nesse caso procuramos
+  // uma coluna cujo cabeçalho indique operação/setor/filial.
+  const iOper = cabecalho.findIndex((h) => /OPERAC|SETOR|FILIAL|SITE|LOCAL/.test(limpaTexto(h)));
 
   const regs = linhas
     .map((l) => {
-      const operacao = col(l, "A");
+      const colA = col(l, "A");
+      const alt = iOper >= 0 ? (l[iOper] ?? "").trim() : "";
+      const filial = filialDaOperacao(colA) || filialDaOperacao(alt);
+      const operacao = filialDaOperacao(colA) ? colA : alt || colA;
       if (!operacao) return null;
       const dados: Record<string, string> = {};
       l.forEach((v, i) => {
@@ -337,7 +343,8 @@ async function impCultura(
       return {
         base,
         operacao,
-        filial: filialDaOperacao(operacao),
+        filial,
+
         dia: dia || null,
         usuario_lms: usuario,
         user_norm: limpaTexto(usuario),
