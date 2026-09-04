@@ -30,8 +30,10 @@ export function filialDaOperacao(nome: string): string {
   if (!chave) return "";
   const exata = PORCHAVE.get(chave);
   if (exata) return exata;
-  // Já veio a sigla direto na planilha.
-  const sigla = OPERACOES.find((o) => o.filial === chave)?.filial;
+  // Já veio a sigla direto na planilha (ex.: "VIX", "FILIAL VIX", "HUB").
+  const primeira = chave.replace(/\bFILIA(?:L|IS)\b/g, "").trim().split(" ")[0] ?? "";
+  const norm = primeira === "SP" ? "SPB" : primeira;
+  const sigla = OPERACOES.find((o) => o.filial === norm)?.filial;
   if (sigla) return sigla;
   // Casamento parcial: "XD Rede Sao Paulo" sem o sufixo TSP, por exemplo.
   for (const [k, v] of PORCHAVE) {
