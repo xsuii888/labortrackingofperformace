@@ -220,4 +220,20 @@ export function porMes(rows: CulturaRow[]) {
   });
 }
 
+export type JobOfensor = { job: string; count: number };
+
+/** Top N jobs mais recomendados (mais frequentes) — usado na base PC. */
+export function topJobs(rows: CulturaRow[], limite = 5): JobOfensor[] {
+  const mapa = new Map<string, number>();
+  for (const r of rows) {
+    const job = (r.dados?.job ?? "").trim();
+    if (!job) continue;
+    mapa.set(job, (mapa.get(job) ?? 0) + 1);
+  }
+  return [...mapa.entries()]
+    .map(([job, count]) => ({ job, count }))
+    .sort((a, b) => b.count - a.count || a.job.localeCompare(b.job))
+    .slice(0, limite);
+}
+
 export const META = 85;
