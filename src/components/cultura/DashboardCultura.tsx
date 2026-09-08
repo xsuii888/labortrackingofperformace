@@ -48,8 +48,10 @@ import {
   rankingOperacoes,
   realizadosXPendentes,
   resumo,
+  topJobs,
   type CulturaRow,
   type Filtros,
+  type JobOfensor,
 } from "@/lib/cultura";
 import { limpaTexto } from "@/lib/import-utils";
 import { regiaoDaFilial } from "@/lib/farol";
