@@ -14,7 +14,10 @@ import {
   AlertCircle,
 } from "lucide-react";
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
   ReferenceLine,
@@ -45,8 +48,10 @@ import {
   rankingOperacoes,
   realizadosXPendentes,
   resumo,
+  topJobs,
   type CulturaRow,
   type Filtros,
+  type JobOfensor,
 } from "@/lib/cultura";
 import { limpaTexto } from "@/lib/import-utils";
 import { regiaoDaFilial } from "@/lib/farol";
@@ -134,6 +139,47 @@ function Barra({ valor }: { valor: number }) {
       >
         {pct(valor)}
       </div>
+    </div>
+  );
+}
+
+function BarrasHorizontais({ dados }: { dados: JobOfensor[] }) {
+  if (!dados.length)
+    return (
+      <p className="py-6 text-center text-[11px] font-bold text-neutral-600">
+        Importe a base PC para ver os jobs mais recomendados
+      </p>
+    );
+  return (
+    <div className="h-[210px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={dados}
+          layout="vertical"
+          margin={{ top: 8, right: 24, left: 8, bottom: 4 }}
+        >
+          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#ddd" />
+          <XAxis type="number" hide />
+          <YAxis
+            type="category"
+            dataKey="job"
+            width={120}
+            tick={{ fontSize: 10, fontWeight: 800, fill: "#333" }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(0,0,0,0.04)" }}
+            formatter={(v: number) => [`${v} recomendações`, ""]}
+            labelStyle={{ fontWeight: 800 }}
+          />
+          <Bar dataKey="count" radius={[0, 8, 8, 0]}>
+            {dados.map((_, i) => (
+              <Cell key={`cell-${i}`} fill={i === 0 ? "#D40511" : i === 1 ? "#FF6B00" : "#F9D026"} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }
@@ -244,6 +290,7 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
   const tabela = useMemo(() => realizadosXPendentes(rows), [rows]);
   const semanal = useMemo(() => porSemana(rows), [rows]);
   const anual = useMemo(() => porMes(rows), [rows]);
+  const jobsOfensores = useMemo(() => (base === "PC" ? topJobs(rows) : []), [rows, base]);
 
   const toggle = <K extends keyof Filtros>(campo: K, valor: Filtros[K][number]) =>
     setFiltros((p) => ({
@@ -477,10 +524,17 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
             </div>
 
             <div className="flex flex-col gap-3">
-              <Card>
-                <Titulo meta>Aderência Semanal</Titulo>
-                <Linha dados={semanal} chave="semanal" />
-              </Card>
+              {base === "PC" ? (
+                <Card>
+                  <Titulo>Top 5 Jobs mais Ofensores</Titulo>
+                  <BarrasHorizontais dados={jobsOfensores} />
+                </Card>
+              ) : (
+                <Card>
+                  <Titulo meta>Aderência Semanal</Titulo>
+                  <Linha dados={semanal} chave="semanal" />
+                </Card>
+              )}
               <Card>
                 <Titulo meta>Histórico Anual</Titulo>
                 <Linha dados={anual} chave="anual" />
