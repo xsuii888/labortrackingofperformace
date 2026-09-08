@@ -338,7 +338,7 @@ async function impCultura(
         dados[chave] = (v ?? "").trim();
       });
       // Na base PC o job fica na coluna D; padronizamos para leitura no dashboard.
-      if (base === "PC") dados.job = col(l, "D");
+      if (base === "PC") dados["job"] = col(l, "D");
       const completedOn = col(l, map.completedOn);
       const dia = paraData(completedOn) || (iData >= 0 ? paraData(l[iData] ?? "") : "");
       const usuario = col(l, "B");
