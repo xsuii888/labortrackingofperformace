@@ -150,7 +150,6 @@ function BarrasHorizontais({ dados }: { dados: JobOfensor[] }) {
         Importe a base PC para ver os jobs mais recomendados
       </p>
     );
-  const max = Math.max(...dados.map((d) => d.count), 1);
   return (
     <div className="h-[210px] w-full">
       <ResponsiveContainer width="100%" height="100%">
