@@ -226,7 +226,7 @@ export type JobOfensor = { job: string; count: number };
 export function topJobs(rows: CulturaRow[], limite = 5): JobOfensor[] {
   const mapa = new Map<string, number>();
   for (const r of rows) {
-    const job = (r.dados?.job ?? "").trim();
+    const job = (r.dados?.["job"] ?? "").trim();
     if (!job) continue;
     mapa.set(job, (mapa.get(job) ?? 0) + 1);
   }
