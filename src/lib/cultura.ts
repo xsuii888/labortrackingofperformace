@@ -26,14 +26,14 @@ export const MESES_CURTOS = [
   "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
 ];
 
-/** Registro é considerado realizado quando a coluna E ("Válido") tiver qualquer valor preenchido. */
+/** Registro é considerado realizado apenas quando a coluna E ("Válido") for "SIM". */
 export function ehValido(v: string) {
-  return (v ?? "").trim() !== "";
+  return limpaTexto(v) === "SIM";
 }
 
-/** Pendente: coluna E vazia. */
+/** Pendente: coluna E diferente de "SIM" (vazio, "Não" etc.). */
 export function ehPendente(v: string) {
-  return (v ?? "").trim() === "";
+  return !ehValido(v);
 }
 
 /** Semana do ano de uma data ISO (padrão ISO 8601). */
