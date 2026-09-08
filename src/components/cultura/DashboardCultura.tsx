@@ -143,6 +143,48 @@ function Barra({ valor }: { valor: number }) {
   );
 }
 
+function BarrasHorizontais({ dados }: { dados: JobOfensor[] }) {
+  if (!dados.length)
+    return (
+      <p className="py-6 text-center text-[11px] font-bold text-neutral-600">
+        Importe a base PC para ver os jobs mais recomendados
+      </p>
+    );
+  const max = Math.max(...dados.map((d) => d.count), 1);
+  return (
+    <div className="h-[210px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={dados}
+          layout="vertical"
+          margin={{ top: 8, right: 24, left: 8, bottom: 4 }}
+        >
+          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#ddd" />
+          <XAxis type="number" hide />
+          <YAxis
+            type="category"
+            dataKey="job"
+            width={120}
+            tick={{ fontSize: 10, fontWeight: 800, fill: "#333" }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(0,0,0,0.04)" }}
+            formatter={(v: number) => [`${v} recomendações`, ""]}
+            labelStyle={{ fontWeight: 800 }}
+          />
+          <Bar dataKey="count" radius={[0, 8, 8, 0]}>
+            {dados.map((_, i) => (
+              <Cell key={`cell-${i}`} fill={i === 0 ? "#D40511" : i === 1 ? "#FF6B00" : "#F9D026"} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
 function Linha({
   dados,
   chave,
