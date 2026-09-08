@@ -19,6 +19,8 @@ export type CulturaRow = {
   completed_on: string;
   completed_by: string;
   gestor: string;
+  /** Dados brutos importados (colunas originais da planilha). */
+  dados?: Record<string, string>;
 };
 
 export const MESES_CURTOS = [
