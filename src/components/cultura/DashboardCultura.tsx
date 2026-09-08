@@ -525,10 +525,17 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
             </div>
 
             <div className="flex flex-col gap-3">
-              <Card>
-                <Titulo meta>Aderência Semanal</Titulo>
-                <Linha dados={semanal} chave="semanal" />
-              </Card>
+              {base === "PC" ? (
+                <Card>
+                  <Titulo>Top 5 Jobs mais Ofensores</Titulo>
+                  <BarrasHorizontais dados={jobsOfensores} />
+                </Card>
+              ) : (
+                <Card>
+                  <Titulo meta>Aderência Semanal</Titulo>
+                  <Linha dados={semanal} chave="semanal" />
+                </Card>
+              )}
               <Card>
                 <Titulo meta>Histórico Anual</Titulo>
                 <Linha dados={anual} chave="anual" />
