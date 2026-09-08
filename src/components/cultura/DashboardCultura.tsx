@@ -291,6 +291,7 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
   const tabela = useMemo(() => realizadosXPendentes(rows), [rows]);
   const semanal = useMemo(() => porSemana(rows), [rows]);
   const anual = useMemo(() => porMes(rows), [rows]);
+  const jobsOfensores = useMemo(() => (base === "PC" ? topJobs(rows) : []), [rows, base]);
 
   const toggle = <K extends keyof Filtros>(campo: K, valor: Filtros[K][number]) =>
     setFiltros((p) => ({
