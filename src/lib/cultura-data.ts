@@ -5,7 +5,7 @@ import { normalizaTurno } from "@/lib/farol";
 import type { CulturaRow } from "@/lib/cultura";
 
 const CAMPOS =
-  "base,operacao,filial,dia,usuario_lms,user_norm,semana_dados,valido,completed_on,completed_by,gestor";
+  "base,operacao,filial,dia,usuario_lms,user_norm,semana_dados,valido,completed_on,completed_by,gestor,dados";
 
 async function fetchAll<T>(table: string, cols: string, filtro?: { campo: string; valor: string }) {
   const out: T[] = [];
