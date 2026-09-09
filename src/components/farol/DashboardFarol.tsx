@@ -4,7 +4,6 @@ import { Painel } from "@/components/farol/Layout";
 import { BarrasVerticais, Ranking } from "@/components/farol/Graficos";
 import {
   ATIVIDADES,
-  aderenciaSomada,
   aplicaFiltros,
   calcAderencia,
   filiaisComDados,
@@ -31,7 +30,12 @@ export function DashboardFarol() {
 
   const ader = useMemo(() => calcAderencia(escopo), [escopo]);
 
-  const geral = useMemo(() => aderenciaSomada(escopo).pct, [escopo]);
+  // Resultado geral = média da aderência das filiais (não soma de lançamentos).
+  const geral = useMemo(() => {
+    const porFilial = rankingFiliais(escopo, comDados);
+    if (!porFilial.length) return 0;
+    return porFilial.reduce((s, f) => s + f.pct, 0) / porFilial.length;
+  }, [escopo, comDados]);
 
   // Gráficos mantêm todas as filiais visíveis, apenas realçando as selecionadas.
   const escopoGraficos = useMemo(() => {
