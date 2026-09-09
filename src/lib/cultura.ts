@@ -28,14 +28,21 @@ export const MESES_CURTOS = [
   "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
 ];
 
-/** Registro é considerado realizado apenas quando a coluna E ("Válido") for "SIM". */
-export function ehValido(v: string) {
-  return limpaTexto(v) === "SIM";
+/**
+ * Realizado:
+ * · PD — coluna E ("Válido") igual a "SIM".
+ * · PC — coluna E ("Record No") preenchida, o que só ocorre quando a
+ *   auditoria foi finalizada e aplicada.
+ */
+export function ehValido(v: string, base?: string) {
+  const t = (v ?? "").trim();
+  if ((base ?? "").toUpperCase() === "PC") return t.length > 0;
+  return limpaTexto(t) === "SIM";
 }
 
-/** Pendente: coluna E diferente de "SIM" (vazio, "Não" etc.). */
-export function ehPendente(v: string) {
-  return !ehValido(v);
+/** Pendente: tudo que não é realizado. */
+export function ehPendente(v: string, base?: string) {
+  return !ehValido(v, base);
 }
 
 /** Semana do ano de uma data ISO (padrão ISO 8601). */
@@ -129,8 +136,8 @@ export function aplicaFiltros(
 export type Resumo = { total: number; realizado: number; pendente: number; pct: number };
 
 export function resumo(rows: CulturaRow[]): Resumo {
-  const realizado = rows.filter((r) => ehValido(r.valido)).length;
-  const pendente = rows.filter((r) => !ehValido(r.valido) && ehPendente(r.valido)).length;
+  const realizado = rows.filter((r) => ehValido(r.valido, r.base)).length;
+  const pendente = rows.filter((r) => ehPendente(r.valido, r.base)).length;
   const total = realizado + pendente;
   return {
     total,

@@ -593,10 +593,10 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
                   <td className="px-2 py-1 text-center">{periodoDaLinha(r).semana ?? "—"}</td>
                   <td
                     className={`px-2 py-1 text-center font-black ${
-                      ehValido(r.valido) ? "text-dhl-green" : "text-dhl-red"
+                      ehValido(r.valido, r.base) ? "text-dhl-green" : "text-dhl-red"
                     }`}
                   >
-                    {ehValido(r.valido) ? "Realizado" : "Pendente"}
+                    {ehValido(r.valido, r.base) ? "Realizado" : "Pendente"}
                   </td>
                 </tr>
               ))}
