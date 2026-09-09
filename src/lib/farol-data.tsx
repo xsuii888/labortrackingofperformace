@@ -60,6 +60,23 @@ export function useDatasDisponiveis() {
 }
 
 
+/** Data/hora da última importação do Report Summary. */
+export function useUltimaAtualizacao() {
+  return useQuery({
+    queryKey: ["ultima-atualizacao"],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any)
+        .from("report_summary")
+        .select("created_at")
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      return (data as { created_at: string }[] | null)?.[0]?.created_at ?? null;
+    },
+  });
+}
+
 export function useFarolData(datasSel: string[]) {
   const chaveDatas = [...datasSel].sort().join(",");
   return useQuery({
