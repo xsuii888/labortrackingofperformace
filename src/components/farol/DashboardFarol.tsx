@@ -19,9 +19,15 @@ export function DashboardFarol() {
   const { rows, todas, comDados, isLoading } = useFarol();
   const { filtros, toggleFilial, setFiltros } = useFiltros();
 
-  // Com todas as filiais ativas, o clique no gráfico isola a filial escolhida.
+  // Clicar numa filial já selecionada a desmarca; com todas ativas, o clique
+  // isola a filial escolhida; com seleção parcial, o clique adiciona.
+  const totalFiliais = useMemo(
+    () => new Set(todas.map((r) => r.filial).filter(Boolean)).size,
+    [todas],
+  );
   const clicarFilial = (f: string) => {
-    const todasAtivas = !filtros.filiais.length || filtros.filiais.length >= comDados.size;
+    if (filtros.filiais.includes(f)) return toggleFilial(f);
+    const todasAtivas = !filtros.filiais.length || filtros.filiais.length >= totalFiliais;
     if (todasAtivas) setFiltros((p) => ({ ...p, filiais: [f] }));
     else toggleFilial(f);
   };
