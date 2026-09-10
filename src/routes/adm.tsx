@@ -57,6 +57,9 @@ function Adm() {
         <TabsContent value="comparacao" className="mt-0">
           <ComparacaoBases />
         </TabsContent>
+        <TabsContent value="parcial" className="mt-0">
+          <RelatorioTexto />
+        </TabsContent>
       </Tabs>
     </Layout>
   );
