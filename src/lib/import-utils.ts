@@ -116,6 +116,30 @@ export function paraData(v: string) {
   return "";
 }
 
+/**
+ * Hora do dia (em minutos, 0–1439) contida no valor, quando houver.
+ * Aceita "dd/mm/aaaa hh:mm[:ss]", ISO com hora e serial do Excel com fração.
+ */
+export function paraMinutos(v: string): number | null {
+  const t = (v ?? "").trim();
+  if (!t) return null;
+  const hm = t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+  if (hm) {
+    let h = parseInt(hm[1] as string, 10);
+    const m = parseInt(hm[2] as string, 10);
+    const suf = (hm[4] ?? "").toUpperCase();
+    if (suf === "PM" && h < 12) h += 12;
+    if (suf === "AM" && h === 12) h = 0;
+    return h * 60 + m;
+  }
+  if (/^\d{5}\.\d+$/.test(t)) {
+    const frac = parseFloat(t) % 1;
+    return Math.round(frac * 1440) % 1440;
+  }
+  return null;
+}
+
+
 
 /**
  * Converte "hh:mm:ss", "mm:ss" ou número decimal em segundos.

@@ -4,7 +4,7 @@
  * programa que gerou a planilha.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { chaveNome, col, idx, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
+import { chaveNome, col, idx, limpaTexto, paraData, paraMinutos, paraSeg, type LinhaBruta } from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
 import { filialDaOperacao } from "@/lib/operacoes";
 
@@ -171,13 +171,52 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
   return { linhas: regs.length, mensagem: `${regs.length} usuários importados` };
 }
 
+/**
+ * Turno da madrugada (T3): a partir de um ISTART, todos os lançamentos
+ * seguintes do mesmo colaborador caem no dia do ISTART. O turno encerra no
+ * IEND (que ainda pertence ao dia do ISTART) ou quando passam 12 horas.
+ */
+function ajustaTurnoNoturno<T extends { dia: string; usuario: string; lancamento: string; min: number | null; ordem: number }>(
+  regs: T[],
+) {
+  const ts = (r: T) => Date.parse(`${r.dia}T00:00:00Z`) + (r.min ?? 0) * 60000;
+  const porUsuario = new Map<string, T[]>();
+  for (const r of regs) {
+    const arr = porUsuario.get(r.usuario);
+    if (arr) arr.push(r);
+    else porUsuario.set(r.usuario, [r]);
+  }
+  for (const lista of porUsuario.values()) {
+    lista.sort((a, b) => ts(a) - ts(b) || a.ordem - b.ordem);
+    let ancora: { dia: string; ts: number } | null = null;
+    for (const r of lista) {
+      const atv = r.lancamento.toUpperCase();
+      if (atv.includes("ISTART")) {
+        ancora = { dia: r.dia, ts: ts(r) };
+        continue;
+      }
+      if (!ancora) continue;
+      if (ts(r) - ancora.ts > 12 * 3600000) {
+        ancora = null;
+        continue;
+      }
+      r.dia = ancora.dia;
+      if (atv.includes("IEND")) ancora = null;
+    }
+  }
+  return regs;
+}
+
 /** Report Summary — A: dia, B: user, C: lançamento, M/N: tempos. */
 async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
-  const regs = linhas
-    .map((l) => {
+  const brutos = linhas
+    .map((l, ordem) => {
       const usuario = col(l, "B").toUpperCase();
       return {
         dia: paraData(col(l, "A")),
+        diaOriginal: paraData(col(l, "A")),
+        min: paraMinutos(col(l, "A")),
+        ordem,
         usuario,
         user_norm: usuario,
         lancamento: col(l, "C").toUpperCase(),
@@ -187,10 +226,12 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
       };
     })
     .filter((r) => r.dia && r.usuario && r.lancamento);
-  if (!regs.length)
+  if (!brutos.length)
     throw new Error("Nenhum lançamento válido — confira as colunas A (dia), B (user) e C (lançamento)");
 
-  const dias = [...new Set(regs.map((r) => r.dia))];
+  ajustaTurnoNoturno(brutos);
+  const dias = [...new Set(brutos.flatMap((r) => [r.dia, r.diaOriginal]))];
+  const regs = brutos.map(({ diaOriginal: _d, min: _m, ordem: _o, ...r }) => r);
   // Reimportar um dia substitui os dados anteriores daquele mesmo dia.
   await client.from("report_summary").delete().in("dia", dias);
   await gravar("report_summary", regs, null, o.onProgresso);
