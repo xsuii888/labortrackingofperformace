@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
+import { RelatorioTexto } from "@/components/farol/RelatorioTexto";
 import { BASES } from "@/lib/adm-import";
 
 export const Route = createFileRoute("/adm")({
@@ -28,10 +29,11 @@ export const Route = createFileRoute("/adm")({
 });
 
 function Adm() {
-  const abas = [...BASES.map((b) => ({ id: b.id, titulo: b.titulo })), {
-    id: "comparacao",
-    titulo: "Comparação",
-  }];
+  const abas = [
+    ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
+    { id: "comparacao", titulo: "Comparação" },
+    { id: "parcial", titulo: "Parcial em texto" },
+  ];
 
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
@@ -54,6 +56,9 @@ function Adm() {
         ))}
         <TabsContent value="comparacao" className="mt-0">
           <ComparacaoBases />
+        </TabsContent>
+        <TabsContent value="parcial" className="mt-0">
+          <RelatorioTexto />
         </TabsContent>
       </Tabs>
     </Layout>
