@@ -4,7 +4,7 @@
  * programa que gerou a planilha.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { chaveNome, col, idx, limpaTexto, paraData, paraSeg, type LinhaBruta } from "@/lib/import-utils";
+import { chaveNome, col, idx, limpaTexto, paraData, paraMinutos, paraSeg, type LinhaBruta } from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
 import { filialDaOperacao } from "@/lib/operacoes";
 
