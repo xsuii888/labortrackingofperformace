@@ -4,7 +4,7 @@ import { useDatasDisponiveis, useFiltros, useUltimaAtualizacao } from "@/lib/far
 
 const PRESETS = [
   { rotulo: "1 Turno", turnos: ["1º TURNO"] },
-  { rotulo: "2 Turno", turnos: ["1º TURNO", "2º TURNO"] },
+  { rotulo: "2 Turno", turnos: ["2º TURNO"] },
   { rotulo: "3 Turno", turnos: ["3º TURNO"] },
 ] as const;
 
@@ -15,7 +15,7 @@ function fmtDataHora(iso: string | null | undefined) {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/** Atalhos de recorte diário: dia mais recente + turnos definidos. */
+/** Atalhos de recorte diário: dia mais recente + turnos definidos (seleção múltipla). */
 export function BotoesReport() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
@@ -24,18 +24,19 @@ export function BotoesReport() {
   const dia = datas?.[0];
 
   const estaAtivo = (turnos: readonly string[]) =>
-    periodo === "diario" &&
-    filtros.datas.length === 1 &&
-    filtros.datas[0] === dia &&
-    filtros.turnos.length === turnos.length &&
-    turnos.every((t) => filtros.turnos.includes(t));
+    periodo === "diario" && turnos.every((t) => filtros.turnos.includes(t));
 
+  // Cada botão liga/desliga seus turnos, permitindo combinar mais de um.
   const aplicar = (turnos: readonly string[], ativo: boolean) => {
     if (!dia) return;
     setPeriodo("diario");
-    setFiltros((p) =>
-      ativo ? { ...p, datas: [], turnos: [] } : { ...p, datas: [dia], turnos: [...turnos] },
-    );
+    setFiltros((p) => ({
+      ...p,
+      datas: p.datas.length === 1 && p.datas[0] === dia ? p.datas : [dia],
+      turnos: ativo
+        ? p.turnos.filter((t) => !turnos.includes(t))
+        : [...new Set([...p.turnos, ...turnos])],
+    }));
   };
 
   const classe = (ativo: boolean) =>
