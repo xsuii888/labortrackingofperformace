@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { aplicaFiltros } from "@/lib/farol";
 import { useFarol, useFiltros } from "@/lib/farol-data";
 import { gerarTextoReport } from "@/lib/report-text";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
@@ -39,7 +40,9 @@ async function mesclarImagens(prints: [Print, Print]) {
   const alturas = imagens.map((img) => Math.max(1, Math.round(img.naturalHeight * escala)));
   const canvas = document.createElement("canvas");
   canvas.width = largura;
-  canvas.height = alturas[0] + alturas[1];
+  const alturaPrimeiroPrint = alturas[0] ?? 1;
+  const alturaSegundoPrint = alturas[1] ?? 1;
+  canvas.height = alturaPrimeiroPrint + alturaSegundoPrint;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Não foi possível preparar a imagem final.");
   ctx.fillStyle = "white";
@@ -109,7 +112,7 @@ function PrintSlot({
 
 export function TelegramReport() {
   const { filtros } = useFiltros();
-  const { rows } = useFarol();
+  const { todas } = useFarol();
   const enviar = useServerFn(enviarReportTelegram);
   const [aberto, setAberto] = useState(false);
   const [tipo, setTipo] = useState<TipoReport>("primeiro");
@@ -120,9 +123,16 @@ export function TelegramReport() {
   const urlsRef = useRef<string[]>([]);
 
   const filial = filtros.filiais.length === 1 ? filtros.filiais[0] ?? null : null;
+  const linhasDoReport = useMemo(
+    () =>
+      filial
+        ? aplicaFiltros(todas, { ...filtros, filiais: [filial], turnos: [] })
+        : [],
+    [filial, filtros, todas],
+  );
   const texto = useMemo(
-    () => (filial ? gerarTextoReport(filial, tipo, rows.filter((r) => r.filial === filial)) : ""),
-    [filial, rows, tipo],
+    () => (filial ? gerarTextoReport(filial, tipo, linhasDoReport) : ""),
+    [filial, linhasDoReport, tipo],
   );
 
   const receberPrint = useCallback((file: File) => {
