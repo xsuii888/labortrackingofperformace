@@ -33,9 +33,10 @@ function carregarImagem(url: string) {
 }
 
 async function mesclarImagens(prints: [Print, Print]) {
-  const [imagemAutomatica, segundoPrint] = await Promise.all(
-    prints.map((print) => carregarImagem(print.url)),
-  );
+  const [imagemAutomatica, segundoPrint]: [HTMLImageElement, HTMLImageElement] = await Promise.all([
+    carregarImagem(prints[0].url),
+    carregarImagem(prints[1].url),
+  ]);
   const targetWidth = Math.max(1, imagemAutomatica.naturalWidth);
   const targetHeight = Math.max(1, imagemAutomatica.naturalHeight);
   const canvas = document.createElement("canvas");
