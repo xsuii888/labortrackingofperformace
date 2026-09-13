@@ -11,8 +11,9 @@ Permitir que os reports sejam preparados em lote por região, criando dois espa�
 - Mostrar o texto calculado correspondente dentro de cada seção.
 
 ## Envio
-- Habilitar o envio quando todas as filiais selecionadas tiverem os dois prints e texto prontos.
-- Enviar uma imagem e sua respectiva legenda para cada filial, em sequência, usando a função segura já existente.
+- Cada filial terá seu próprio botão de envio, habilitado assim que os dois prints e o texto daquela filial estiverem prontos.
+- Não exigir que as outras filiais selecionadas estejam concluídas para liberar o envio.
+- Enviar a imagem e a respectiva legenda somente da filial acionada, usando a função segura já existente.
 - Exibir progresso e informar sucesso ou falha sem expor credenciais.
 
 ## Validação
