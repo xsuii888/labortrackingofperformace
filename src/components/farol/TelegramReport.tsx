@@ -23,9 +23,6 @@ type TipoReport = "primeiro" | "segundo";
 type Print = { file?: File; url: string; automatico?: boolean };
 type ReportPronto = { imageDataUrl: string; caption: string };
 
-const MAX_WIDTH = 1600;
-const MAX_HEIGHT = 5000;
-
 function carregarImagem(url: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
@@ -36,29 +33,23 @@ function carregarImagem(url: string) {
 }
 
 async function mesclarImagens(prints: [Print, Print]) {
-  const imagens = await Promise.all(prints.map((print) => carregarImagem(print.url)));
-  const larguraNatural = Math.max(...imagens.map((img) => img.naturalWidth));
-  const alturaNatural = imagens.reduce((soma, img) => soma + img.naturalHeight, 0);
-  const escala = Math.min(1, MAX_WIDTH / larguraNatural, MAX_HEIGHT / alturaNatural);
-  const largura = Math.max(1, Math.round(larguraNatural * escala));
-  const alturas = imagens.map((img) => Math.max(1, Math.round(img.naturalHeight * escala)));
+  const [imagemAutomatica, segundoPrint]: [HTMLImageElement, HTMLImageElement] = await Promise.all([
+    carregarImagem(prints[0].url),
+    carregarImagem(prints[1].url),
+  ]);
+  const targetWidth = Math.max(1, imagemAutomatica.naturalWidth);
+  const targetHeight = Math.max(1, imagemAutomatica.naturalHeight);
   const canvas = document.createElement("canvas");
-  canvas.width = largura;
-  const alturaPrimeiroPrint = alturas[0] ?? 1;
-  const alturaSegundoPrint = alturas[1] ?? 1;
-  canvas.height = alturaPrimeiroPrint + alturaSegundoPrint;
+  canvas.width = targetWidth;
+  canvas.height = targetHeight * 2;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Não foi possível preparar a imagem final.");
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  let y = 0;
-  imagens.forEach((img, index) => {
-    const w = Math.round(img.naturalWidth * escala);
-    const h = alturas[index] ?? 1;
-    ctx.drawImage(img, Math.round((largura - w) / 2), y, w, h);
-    y += h;
-  });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(imagemAutomatica, 0, 0, targetWidth, targetHeight);
+  ctx.drawImage(segundoPrint, 0, targetHeight, targetWidth, targetHeight);
   return canvas.toDataURL("image/jpeg", 0.9);
 }
 
