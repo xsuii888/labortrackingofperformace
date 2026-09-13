@@ -77,7 +77,7 @@ const AREAS: Area[] = [
     height: "25.65%",
     raio: "1.6rem",
     acao: "link",
-    url: "https://app.powerbi.com/groups/b850d7f4-5893-457d-ae0a-e5d6f33c35e7/reports/c5c330a4-9b8e-42de-b70c-0e9cb7b290dd/b98a9dc85ee03b755683?experience=power-bi&bookmarkGuid=e344eb9ad792e4d09498",
+    url: "https://app.powerbi.com/singleSignOn?experience=power-bi&ru=https%3A%2F%2Fapp.powerbi.com%2Fgroups%2Ff414eca4-056a-4b94-8543-4dfe17791060%2Freports%2Fc17643c8-ee0a-4bcc-9e0a-e6e88c7d1b50%2Fbc7f4cdbd4f416345f50%3Fexperience%3Dpower-bi%26noSignUpCheck%3D1",
   },
   {
     id: "span",
