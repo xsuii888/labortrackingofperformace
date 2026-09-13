@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
+import { toPng } from "html-to-image";
 import { ClipboardPaste, ImagePlus, Send, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -16,9 +17,10 @@ import { useFarol, useFiltros } from "@/lib/farol-data";
 import { gerarTextoReport } from "@/lib/report-text";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
 import { Checkbox } from "@/components/ui/checkbox";
+import { TabelaColaboradoresCaptura } from "@/components/farol/TabelaColaboradores";
 
 type TipoReport = "primeiro" | "segundo";
-type Print = { file: File; url: string };
+type Print = { file?: File; url: string; automatico?: boolean };
 type ReportPronto = { imageDataUrl: string; caption: string };
 
 const MAX_WIDTH = 1600;
@@ -67,6 +69,8 @@ function PrintSlot({
   ativo,
   onAtivar,
   onRemover,
+  automatico = false,
+  preparando = false,
 }: {
   filial: string;
   numero: number;
@@ -74,14 +78,16 @@ function PrintSlot({
   ativo: boolean;
   onAtivar: () => void;
   onRemover: () => void;
+  automatico?: boolean;
+  preparando?: boolean;
 }) {
   return (
     <div
       role="button"
       tabIndex={0}
       aria-label={`${filial} - colar print ${numero}`}
-      onClick={onAtivar}
-      onFocus={onAtivar}
+      onClick={automatico ? undefined : onAtivar}
+      onFocus={automatico ? undefined : onAtivar}
       className={`relative flex min-h-28 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-dashed p-2 text-center transition-colors ${
         ativo ? "border-dhl-red bg-dhl-yellow/30" : "border-dhl-red/35 bg-dhl-cream"
       }`}
@@ -89,7 +95,7 @@ function PrintSlot({
       {print ? (
         <>
           <img src={print.url} alt={`Print ${numero} do report`} className="max-h-44 max-w-full object-contain" />
-          <Button
+          {!automatico && <Button
             type="button"
             size="icon"
             variant="destructive"
@@ -101,13 +107,18 @@ function PrintSlot({
             className="absolute right-2 top-2 size-7"
           >
             <X />
-          </Button>
+          </Button>}
+          {automatico && (
+            <span className="absolute bottom-2 left-2 rounded bg-dhl-red px-2 py-1 text-[9px] font-extrabold text-dhl-cream uppercase">
+              Base automática
+            </span>
+          )}
         </>
       ) : (
         <span className="flex flex-col items-center gap-2 text-dhl-red">
-          <ClipboardPaste className="size-6" />
-          <strong className="text-xs uppercase">Report {numero} - Colar print</strong>
-          <span className="text-[10px] font-semibold opacity-75">Clique aqui e pressione Ctrl+V</span>
+          {automatico ? <ImagePlus className="size-6" /> : <ClipboardPaste className="size-6" />}
+          <strong className="text-xs uppercase">{automatico ? (preparando ? "Preparando base automática..." : "Base automática") : `Report ${numero} - Colar print`}</strong>
+          <span className="text-[10px] font-semibold opacity-75">{automatico ? "Capturada diretamente da tabela de colaboradores" : "Clique aqui e pressione Ctrl+V"}</span>
         </span>
       )}
     </div>
@@ -126,10 +137,21 @@ function ReportDaFilial({
   onPronto: (filial: string, report: ReportPronto | null) => void;
 }) {
   const [prints, setPrints] = useState<[Print | null, Print | null]>([null, null]);
-  const [slotAtivo, setSlotAtivo] = useState<0 | 1>(0);
+  const [slotAtivo, setSlotAtivo] = useState<0 | 1>(1);
+  const [preparandoCaptura, setPreparandoCaptura] = useState(true);
   const [imagemFinal, setImagemFinal] = useState<string | null>(null);
   const urlsRef = useRef<string[]>([]);
   const texto = useMemo(() => gerarTextoReport(filial, tipo, linhas), [filial, linhas, tipo]);
+  const captureId = useMemo(() => `base-colaboradores-report-${tipo}-${siglaFilial(filial).toLowerCase()}`, [filial, tipo]);
+  const linhasCaptura = useMemo(() => {
+    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
+    return linhas
+      .filter((linha) => turnos.includes(linha.turno))
+      .sort((a, b) => {
+        const porTurno = turnos.indexOf(a.turno) - turnos.indexOf(b.turno);
+        return porTurno || a.nome.localeCompare(b.nome, "pt-BR");
+      });
+  }, [linhas, tipo]);
 
   const receberPrint = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) return;
@@ -140,8 +162,36 @@ function ReportDaFilial({
       novos[slotAtivo] = { file, url };
       return novos;
     });
-    setSlotAtivo(slotAtivo === 0 ? 1 : 0);
+    setSlotAtivo(1);
   }, [slotAtivo]);
+
+  useEffect(() => {
+    let cancelado = false;
+    setPreparandoCaptura(true);
+    setPrints((atuais) => [null, atuais[1]]);
+    const capturar = async () => {
+      await document.fonts?.ready;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const tabela = document.getElementById(captureId);
+      if (!tabela) throw new Error("Tabela de colaboradores não encontrada.");
+      const url = await toPng(tabela, {
+        cacheBust: true,
+        pixelRatio: 1.5,
+        backgroundColor: "#ffffff",
+        width: tabela.scrollWidth,
+        height: tabela.scrollHeight,
+      });
+      if (!cancelado) setPrints((atuais) => [{ url, automatico: true }, atuais[1]]);
+    };
+    capturar()
+      .catch(() => {
+        if (!cancelado) toast.error(`Não foi possível capturar a base de ${siglaFilial(filial)}.`);
+      })
+      .finally(() => {
+        if (!cancelado) setPreparandoCaptura(false);
+      });
+    return () => { cancelado = true; };
+  }, [captureId, filial, linhasCaptura]);
 
   const colar = (event: ClipboardEvent<HTMLElement>) => {
     const item = [...event.clipboardData.items].find((entrada) => entrada.type.startsWith("image/"));
@@ -181,6 +231,9 @@ function ReportDaFilial({
 
   return (
     <section onPaste={colar} className="min-w-0 rounded-lg border border-dhl-red/30 bg-white p-3">
+      <div aria-hidden="true" className="fixed left-[-20000px] top-0 w-[1600px] bg-white">
+        <TabelaColaboradoresCaptura rows={linhasCaptura} id={captureId} />
+      </div>
       <h3 className="mb-3 text-sm font-extrabold text-dhl-red uppercase">Filial {siglaFilial(filial)}</h3>
       <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="min-w-0 space-y-2">
@@ -194,9 +247,12 @@ function ReportDaFilial({
                 filial={siglaFilial(filial)}
                 numero={index + 1}
                 print={prints[index as 0 | 1]}
-                ativo={slotAtivo === index}
-                onAtivar={() => setSlotAtivo(index as 0 | 1)}
+                ativo={index === 1 && slotAtivo === index}
+                automatico={index === 0}
+                preparando={index === 0 && preparandoCaptura}
+                onAtivar={() => setSlotAtivo(1)}
                 onRemover={() => {
+                  if (index === 0) return;
                   setPrints((atuais) => {
                     const novos: [Print | null, Print | null] = [...atuais];
                     novos[index as 0 | 1] = null;
