@@ -20,6 +20,28 @@ function imagemDoDataUrl(dataUrl: string) {
   return new Blob([bytes], { type: "image/jpeg" });
 }
 
+function mensagemErroTelegram(status: number, responseText: string) {
+  let description = "";
+  try {
+    description = (JSON.parse(responseText) as { description?: string }).description ?? "";
+  } catch {
+    description = "";
+  }
+
+  const detalhe = description.toLowerCase();
+  if (detalhe.includes("chat not found")) {
+    return "O destino do Telegram não foi encontrado. Abra uma conversa com o bot ou adicione-o novamente ao grupo.";
+  }
+  if (detalhe.includes("bot was blocked")) {
+    return "O bot está bloqueado nessa conversa. Desbloqueie-o no Telegram e tente novamente.";
+  }
+  if (detalhe.includes("not enough rights") || detalhe.includes("forbidden")) {
+    return "O bot não tem permissão para enviar mensagens nesse grupo.";
+  }
+  if (status === 429) return "O Telegram recebeu muitos envios. Aguarde um pouco e tente novamente.";
+  return `Não foi possível enviar o report ao Telegram (erro ${status}).`;
+}
+
 /** Envia imagem + texto pelo servidor; nenhuma credencial chega ao navegador. */
 export const enviarReportTelegram = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
@@ -48,7 +70,7 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
     const responseText = await response.text();
     if (!response.ok) {
       console.error(`Telegram sendPhoto failed [${response.status}]: ${responseText}`);
-      throw new Error("Não foi possível enviar o report ao Telegram.");
+      throw new Error(mensagemErroTelegram(response.status, responseText));
     }
 
     let telegramOk = false;
