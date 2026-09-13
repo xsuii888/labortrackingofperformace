@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Search } from "lucide-react";
-import { ATIVIDADES, ehAuxiliar, fmtTempo, limparAcentos, siglaFilial, type ColabRow } from "@/lib/farol";
+import {
+  ATIVIDADES,
+  ehAuxiliar,
+  fmtTempo,
+  limparAcentos,
+  siglaFilial,
+  type ColabRow,
+} from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
 
@@ -17,51 +24,50 @@ const COLS: Col[] = [
   { key: "escala", label: "Escala", w: "5.5%", get: (r) => rotuloEscala(r.escala) },
 ];
 
-/** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
-export function TabelaColaboradores() {
-  const { rows, isLoading } = useFarol();
-  const [ordem, setOrdem] = useState<{ key: string; asc: boolean }>({ key: "filial", asc: true });
-  const [busca, setBusca] = useState("");
+type TabelaBaseProps = {
+  rows: ColabRow[];
+  sectionId: string;
+  isLoading?: boolean;
+  captura?: boolean;
+  busca?: string;
+  onBusca?: (valor: string) => void;
+  onSort?: (key: string) => void;
+};
 
-  const ordenadas = useMemo(() => {
-    const termo = limparAcentos(busca);
-    // O cálculo de aderência considera todos os cargos; a tabela mostra só AUX LOG I e II.
-    const base = rows.filter((r) => ehAuxiliar(r.cargo));
-    const filtradas = termo
-      ? base.filter((r) =>
-          limparAcentos(`${r.nome} ${r.usuario} ${r.registro} ${r.gestor}`).includes(termo),
-        )
-      : base;
-
-    const col = COLS.find((c) => c.key === ordem.key);
-    const val = (r: ColabRow) => {
-      if (col) return col.get(r);
-      const [tipo, at] = ordem.key.split(":") as [string, (typeof ATIVIDADES)[number]];
-      if (tipo === "mark") return r.marcas[at].feito ? "1" : "0";
-      return String(r.marcas[at].tempo ?? -1).padStart(8, "0");
-    };
-    return [...filtradas].sort((a, b) => (val(a) > val(b) ? 1 : -1) * (ordem.asc ? 1 : -1));
-  }, [rows, ordem, busca]);
-
-  const sort = (key: string) => setOrdem((p) => ({ key, asc: p.key === key ? !p.asc : true }));
-
+function TabelaBase({
+  rows,
+  sectionId,
+  isLoading = false,
+  captura = false,
+  busca = "",
+  onBusca,
+  onSort,
+}: TabelaBaseProps) {
   return (
-    <section className="animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden rounded-2xl border border-dhl-red/40 bg-dhl-cream shadow-sm duration-500">
+    <section
+      id={sectionId}
+      data-capture-table={captura ? "true" : undefined}
+      className={`${captura ? "overflow-visible" : "animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden duration-500"} rounded-2xl border border-dhl-red/40 bg-dhl-cream shadow-sm`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 bg-dhl-red px-3 py-2">
         <h2 className="text-[11px] font-bold text-dhl-cream uppercase">
-          Colaboradores — {ordenadas.length}
+          Colaboradores — {rows.length}
         </h2>
-        <label className="flex items-center gap-1 rounded-xl bg-white px-2 py-1">
-          <Search className="size-3.5 text-dhl-red" />
-          <input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar colaborador, gestor ou matrícula"
-            className="w-52 bg-transparent text-[11px] outline-none sm:w-72"
-          />
-        </label>
+        {!captura && onBusca && (
+          <label className="flex items-center gap-1 rounded-xl bg-white px-2 py-1">
+            <Search className="size-3.5 text-dhl-red" />
+            <input
+              value={busca}
+              onChange={(e) => onBusca(e.target.value)}
+              placeholder="Buscar colaborador, gestor ou matrícula"
+              className="w-52 bg-transparent text-[11px] outline-none sm:w-72"
+            />
+          </label>
+        )}
       </div>
-      <div className="max-h-[70vh] overflow-x-hidden overflow-y-auto bg-white">
+      <div
+        className={`${captura ? "overflow-visible" : "max-h-[70vh] overflow-x-hidden overflow-y-auto"} bg-white`}
+      >
         <table className="w-full table-fixed border-collapse text-[10px] leading-none font-bold">
           <colgroup>
             {COLS.map((c) => (
@@ -73,31 +79,31 @@ export function TabelaColaboradores() {
             ])}
             <col style={{ width: "6%" }} />
           </colgroup>
-          <thead className="sticky top-0 z-10">
+          <thead className={captura ? "" : "sticky top-0 z-10"}>
             <tr className="bg-dhl-red text-dhl-cream">
               {COLS.map((c) => (
                 <th
                   key={c.key}
-                  onClick={() => sort(c.key)}
-                  className="cursor-pointer border-r border-dhl-cream/60 px-1 py-1 text-left text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
+                  onClick={() => onSort?.(c.key)}
+                  className={`${onSort ? "cursor-pointer hover:bg-dhl-red-dark" : ""} border-r border-dhl-cream/60 px-1 py-1 text-left text-[9px] font-bold uppercase transition-colors`}
                 >
                   <span className="inline-flex items-center gap-0.5">
-                    {c.label} <ArrowUpDown className="size-2.5 opacity-70" />
+                    {c.label} {onSort && <ArrowUpDown className="size-2.5 opacity-70" />}
                   </span>
                 </th>
               ))}
               {ATIVIDADES.map((a) => [
                 <th
                   key={a}
-                  onClick={() => sort(`mark:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/60 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
+                  onClick={() => onSort?.(`mark:${a}`)}
+                  className={`${onSort ? "cursor-pointer hover:bg-dhl-red-dark" : ""} border-r border-dhl-cream/60 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors`}
                 >
                   {a}
                 </th>,
                 <th
                   key={`${a}-t`}
-                  onClick={() => sort(`time:${a}`)}
-                  className="cursor-pointer border-r border-dhl-cream/60 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors hover:bg-dhl-red-dark"
+                  onClick={() => onSort?.(`time:${a}`)}
+                  className={`${onSort ? "cursor-pointer hover:bg-dhl-red-dark" : ""} border-r border-dhl-cream/60 px-1 py-1 text-center text-[9px] font-bold uppercase transition-colors`}
                 >
                   Tempo de {a}
                 </th>,
@@ -106,15 +112,17 @@ export function TabelaColaboradores() {
             </tr>
           </thead>
           <tbody>
-            {ordenadas.map((r) => (
+            {rows.map((r, index) => (
               <tr
-                key={`${r.dia}-${r.registro}`}
+                key={`${r.dia}-${r.registro}-${index}`}
                 className={`transition-colors odd:bg-white even:bg-dhl-cream/40 ${
                   r.ausente
                     ? "bg-dhl-blue-soft font-semibold"
                     : !r.escalado
                       ? "text-neutral-500"
-                      : "hover:bg-dhl-yellow/40"
+                      : captura
+                        ? ""
+                        : "hover:bg-dhl-yellow/40"
                 }`}
               >
                 {COLS.map((c) => (
@@ -136,7 +144,13 @@ export function TabelaColaboradores() {
                             ? "bg-dhl-green"
                             : "bg-dhl-red"
                       }`}
-                      title={r.considerado ? (r.marcas[a].feito ? "Lançado" : "Não lançado") : "Não considerado"}
+                      title={
+                        r.considerado
+                          ? r.marcas[a].feito
+                            ? "Lançado"
+                            : "Não lançado"
+                          : "Não considerado"
+                      }
                     >
                       {!r.considerado ? "–" : r.marcas[a].feito ? "1" : "0"}
                     </span>
@@ -153,7 +167,7 @@ export function TabelaColaboradores() {
                 </td>
               </tr>
             ))}
-            {!ordenadas.length && !isLoading && (
+            {!rows.length && !isLoading && (
               <tr>
                 <td colSpan={18} className="p-4 text-center font-bold text-dhl-red">
                   Nenhum colaborador para os filtros selecionados
@@ -164,5 +178,48 @@ export function TabelaColaboradores() {
         </table>
       </div>
     </section>
+  );
+}
+
+/** Versão completa da tabela usada exclusivamente na captura automática do report. */
+export function TabelaColaboradoresCaptura({ rows, id }: { rows: ColabRow[]; id: string }) {
+  return <TabelaBase rows={rows} sectionId={id} captura />;
+}
+
+/** Tabela detalhada de colaboradores, exibida logo abaixo das aderências. */
+export function TabelaColaboradores() {
+  const { rows, isLoading } = useFarol();
+  const [ordem, setOrdem] = useState<{ key: string; asc: boolean }>({ key: "filial", asc: true });
+  const [busca, setBusca] = useState("");
+
+  const ordenadas = useMemo(() => {
+    const termo = limparAcentos(busca);
+    const base = rows.filter((r) => ehAuxiliar(r.cargo));
+    const filtradas = termo
+      ? base.filter((r) =>
+          limparAcentos(`${r.nome} ${r.usuario} ${r.registro} ${r.gestor}`).includes(termo),
+        )
+      : base;
+    const col = COLS.find((c) => c.key === ordem.key);
+    const val = (r: ColabRow) => {
+      if (col) return col.get(r);
+      const [tipo, at] = ordem.key.split(":") as [string, (typeof ATIVIDADES)[number]];
+      if (tipo === "mark") return r.marcas[at].feito ? "1" : "0";
+      return String(r.marcas[at].tempo ?? -1).padStart(8, "0");
+    };
+    return [...filtradas].sort((a, b) => (val(a) > val(b) ? 1 : -1) * (ordem.asc ? 1 : -1));
+  }, [rows, ordem, busca]);
+
+  const sort = (key: string) => setOrdem((p) => ({ key, asc: p.key === key ? !p.asc : true }));
+
+  return (
+    <TabelaBase
+      rows={ordenadas}
+      sectionId="base-colaboradores"
+      isLoading={isLoading}
+      busca={busca}
+      onBusca={setBusca}
+      onSort={sort}
+    />
   );
 }

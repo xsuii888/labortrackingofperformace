@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
+import { toJpeg } from "html-to-image";
 import { ClipboardPaste, ImagePlus, Send, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -16,9 +17,10 @@ import { useFarol, useFiltros } from "@/lib/farol-data";
 import { gerarTextoReport } from "@/lib/report-text";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
 import { Checkbox } from "@/components/ui/checkbox";
+import { TabelaColaboradoresCaptura } from "@/components/farol/TabelaColaboradores";
 
 type TipoReport = "primeiro" | "segundo";
-type Print = { file: File; url: string };
+type Print = { file?: File; url: string; automatico?: boolean };
 type ReportPronto = { imageDataUrl: string; caption: string };
 
 const MAX_WIDTH = 1600;
@@ -67,6 +69,8 @@ function PrintSlot({
   ativo,
   onAtivar,
   onRemover,
+  automatico = false,
+  preparando = false,
 }: {
   filial: string;
   numero: number;
@@ -74,40 +78,63 @@ function PrintSlot({
   ativo: boolean;
   onAtivar: () => void;
   onRemover: () => void;
+  automatico?: boolean;
+  preparando?: boolean;
 }) {
   return (
     <div
       role="button"
-      tabIndex={0}
-      aria-label={`${filial} - colar print ${numero}`}
-      onClick={onAtivar}
-      onFocus={onAtivar}
+      tabIndex={automatico ? -1 : 0}
+      aria-label={automatico ? `${filial} - base automática` : `${filial} - colar print ${numero}`}
+      onClick={automatico ? undefined : onAtivar}
+      onFocus={automatico ? undefined : onAtivar}
       className={`relative flex min-h-28 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-dashed p-2 text-center transition-colors ${
         ativo ? "border-dhl-red bg-dhl-yellow/30" : "border-dhl-red/35 bg-dhl-cream"
       }`}
     >
       {print ? (
         <>
-          <img src={print.url} alt={`Print ${numero} do report`} className="max-h-44 max-w-full object-contain" />
-          <Button
-            type="button"
-            size="icon"
-            variant="destructive"
-            aria-label={`Remover print ${numero}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onRemover();
-            }}
-            className="absolute right-2 top-2 size-7"
-          >
-            <X />
-          </Button>
+          <img
+            src={print.url}
+            alt={`Print ${numero} do report`}
+            className="max-h-44 max-w-full object-contain"
+          />
+          {!automatico && (
+            <Button
+              type="button"
+              size="icon"
+              variant="destructive"
+              aria-label={`Remover print ${numero}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onRemover();
+              }}
+              className="absolute right-2 top-2 size-7"
+            >
+              <X />
+            </Button>
+          )}
+          {automatico && (
+            <span className="absolute bottom-2 left-2 rounded bg-dhl-red px-2 py-1 text-[9px] font-extrabold text-dhl-cream uppercase">
+              Base automática
+            </span>
+          )}
         </>
       ) : (
         <span className="flex flex-col items-center gap-2 text-dhl-red">
-          <ClipboardPaste className="size-6" />
-          <strong className="text-xs uppercase">Report {numero} - Colar print</strong>
-          <span className="text-[10px] font-semibold opacity-75">Clique aqui e pressione Ctrl+V</span>
+          {automatico ? <ImagePlus className="size-6" /> : <ClipboardPaste className="size-6" />}
+          <strong className="text-xs uppercase">
+            {automatico
+              ? preparando
+                ? "Preparando base automática..."
+                : "Base automática"
+              : `Report ${numero} - Colar print`}
+          </strong>
+          <span className="text-[10px] font-semibold opacity-75">
+            {automatico
+              ? "Capturada diretamente da tabela de colaboradores"
+              : "Clique aqui e pressione Ctrl+V"}
+          </span>
         </span>
       )}
     </div>
@@ -126,25 +153,73 @@ function ReportDaFilial({
   onPronto: (filial: string, report: ReportPronto | null) => void;
 }) {
   const [prints, setPrints] = useState<[Print | null, Print | null]>([null, null]);
-  const [slotAtivo, setSlotAtivo] = useState<0 | 1>(0);
+  const [slotAtivo, setSlotAtivo] = useState<0 | 1>(1);
+  const [preparandoCaptura, setPreparandoCaptura] = useState(true);
   const [imagemFinal, setImagemFinal] = useState<string | null>(null);
   const urlsRef = useRef<string[]>([]);
   const texto = useMemo(() => gerarTextoReport(filial, tipo, linhas), [filial, linhas, tipo]);
+  const captureId = useMemo(
+    () => `base-colaboradores-report-${tipo}-${siglaFilial(filial).toLowerCase()}`,
+    [filial, tipo],
+  );
+  const linhasCaptura = useMemo(() => {
+    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
+    return turnos.flatMap((turno) => linhas.filter((linha) => linha.turno === turno));
+  }, [linhas, tipo]);
 
-  const receberPrint = useCallback((file: File) => {
-    if (!file.type.startsWith("image/")) return;
-    const url = URL.createObjectURL(file);
-    urlsRef.current.push(url);
-    setPrints((atuais) => {
-      const novos: [Print | null, Print | null] = [...atuais];
-      novos[slotAtivo] = { file, url };
-      return novos;
-    });
-    setSlotAtivo(slotAtivo === 0 ? 1 : 0);
-  }, [slotAtivo]);
+  const receberPrint = useCallback(
+    (file: File) => {
+      if (!file.type.startsWith("image/")) return;
+      const url = URL.createObjectURL(file);
+      urlsRef.current.push(url);
+      setPrints((atuais) => {
+        const novos: [Print | null, Print | null] = [...atuais];
+        novos[slotAtivo] = { file, url };
+        return novos;
+      });
+      setSlotAtivo(1);
+    },
+    [slotAtivo],
+  );
+
+  useEffect(() => {
+    let cancelado = false;
+    setPreparandoCaptura(true);
+    setPrints((atuais) => [null, atuais[1]]);
+    const capturar = async () => {
+      await document.fonts?.ready;
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      const tabela = document.getElementById(captureId);
+      if (!tabela) throw new Error("Tabela de colaboradores não encontrada.");
+      const pixelRatio = Math.min(1.5, Math.max(0.75, 24000 / Math.max(tabela.scrollHeight, 1)));
+      const url = await toJpeg(tabela, {
+        cacheBust: true,
+        quality: 0.94,
+        pixelRatio,
+        backgroundColor: "#ffffff",
+        width: tabela.scrollWidth,
+        height: tabela.scrollHeight,
+      });
+      if (!cancelado) setPrints((atuais) => [{ url, automatico: true }, atuais[1]]);
+    };
+    capturar()
+      .catch(() => {
+        if (!cancelado) toast.error(`Não foi possível capturar a base de ${siglaFilial(filial)}.`);
+      })
+      .finally(() => {
+        if (!cancelado) setPreparandoCaptura(false);
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [captureId, filial, linhasCaptura]);
 
   const colar = (event: ClipboardEvent<HTMLElement>) => {
-    const item = [...event.clipboardData.items].find((entrada) => entrada.type.startsWith("image/"));
+    const item = [...event.clipboardData.items].find((entrada) =>
+      entrada.type.startsWith("image/"),
+    );
     const file = item?.getAsFile();
     if (!file) {
       toast.error("A área de transferência não contém uma imagem.");
@@ -165,7 +240,8 @@ function ReportDaFilial({
         if (!cancelado) setImagemFinal(resultado);
       })
       .catch(() => {
-        if (!cancelado) toast.error(`Não foi possível mesclar os prints de ${siglaFilial(filial)}.`);
+        if (!cancelado)
+          toast.error(`Não foi possível mesclar os prints de ${siglaFilial(filial)}.`);
       });
     return () => {
       cancelado = true;
@@ -181,7 +257,12 @@ function ReportDaFilial({
 
   return (
     <section onPaste={colar} className="min-w-0 rounded-lg border border-dhl-red/30 bg-white p-3">
-      <h3 className="mb-3 text-sm font-extrabold text-dhl-red uppercase">Filial {siglaFilial(filial)}</h3>
+      <div aria-hidden="true" className="fixed left-[-20000px] top-0 w-[1600px] bg-white">
+        <TabelaColaboradoresCaptura rows={linhasCaptura} id={captureId} />
+      </div>
+      <h3 className="mb-3 text-sm font-extrabold text-dhl-red uppercase">
+        Filial {siglaFilial(filial)}
+      </h3>
       <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="min-w-0 space-y-2">
           <pre className="max-h-64 overflow-auto rounded-lg border border-dhl-red/20 bg-dhl-cream p-3 text-xs leading-relaxed font-semibold whitespace-pre-wrap text-foreground">
@@ -194,9 +275,12 @@ function ReportDaFilial({
                 filial={siglaFilial(filial)}
                 numero={index + 1}
                 print={prints[index as 0 | 1]}
-                ativo={slotAtivo === index}
-                onAtivar={() => setSlotAtivo(index as 0 | 1)}
+                ativo={index === 1 && slotAtivo === index}
+                automatico={index === 0}
+                preparando={index === 0 && preparandoCaptura}
+                onAtivar={() => setSlotAtivo(1)}
                 onRemover={() => {
+                  if (index === 0) return;
                   setPrints((atuais) => {
                     const novos: [Print | null, Print | null] = [...atuais];
                     novos[index as 0 | 1] = null;
@@ -220,7 +304,9 @@ function ReportDaFilial({
             />
           ) : (
             <div className="flex min-h-40 items-center justify-center text-center text-xs font-semibold text-muted-foreground">
-              Cole os dois prints desta filial.
+              {preparandoCaptura
+                ? "Preparando a base automática..."
+                : "Cole o segundo print desta filial."}
             </div>
           )}
         </div>
@@ -251,7 +337,9 @@ export function TelegramReport() {
     () =>
       Object.entries(REGIOES).flatMap(([regiao, siglas]) =>
         regioes.includes(regiao)
-          ? siglas.map((sigla) => filiaisDisponiveis.get(sigla)).filter((filial): filial is string => Boolean(filial))
+          ? siglas
+              .map((sigla) => filiaisDisponiveis.get(sigla))
+              .filter((filial): filial is string => Boolean(filial))
           : [],
       ),
     [filiaisDisponiveis, regioes],
@@ -259,7 +347,10 @@ export function TelegramReport() {
   const linhasPorFilial = useMemo(() => {
     const resultado = new Map<string, ColabRow[]>();
     filiaisSelecionadas.forEach((filial) => {
-      resultado.set(filial, aplicaFiltros(todas, { ...filtros, regioes: [], filiais: [filial], turnos: [] }));
+      resultado.set(
+        filial,
+        aplicaFiltros(todas, { ...filtros, regioes: [], filiais: [filial], turnos: [] }),
+      );
     });
     return resultado;
   }, [filiaisSelecionadas, filtros, todas]);
@@ -293,10 +384,14 @@ export function TelegramReport() {
         await enviar({ data: report });
         enviados += 1;
       }
-      toast.success(`${enviados} ${enviados === 1 ? "report enviado" : "reports enviados"} para o Telegram`);
+      toast.success(
+        `${enviados} ${enviados === 1 ? "report enviado" : "reports enviados"} para o Telegram`,
+      );
     } catch (error) {
       const detalhe = enviados ? `${enviados} enviado(s) antes da falha. ` : "";
-      toast.error(`${detalhe}${error instanceof Error ? error.message : "Não foi possível enviar o report."}`);
+      toast.error(
+        `${detalhe}${error instanceof Error ? error.message : "Não foi possível enviar o report."}`,
+      );
     } finally {
       setEnviando(false);
     }
@@ -325,9 +420,7 @@ export function TelegramReport() {
         </DialogTrigger>
       </div>
 
-      <DialogContent
-        className="max-h-[92vh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-lg border-dhl-red/40 bg-dhl-cream p-4 sm:p-5"
-      >
+      <DialogContent className="max-h-[92vh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-lg border-dhl-red/40 bg-dhl-cream p-4 sm:p-5">
         <DialogHeader>
           <DialogTitle className="text-dhl-red uppercase">
             {tipo === "primeiro" ? "1º Report" : "2º Report"}
@@ -343,13 +436,18 @@ export function TelegramReport() {
             {Object.entries(REGIOES).map(([regiao, siglas]) => {
               const quantidade = siglas.filter((sigla) => filiaisDisponiveis.has(sigla)).length;
               return (
-                <label key={regiao} className={`flex items-center gap-2 text-xs font-bold ${quantidade ? "cursor-pointer" : "opacity-45"}`}>
+                <label
+                  key={regiao}
+                  className={`flex items-center gap-2 text-xs font-bold ${quantidade ? "cursor-pointer" : "opacity-45"}`}
+                >
                   <Checkbox
                     checked={regioes.includes(regiao)}
                     disabled={!quantidade}
                     onCheckedChange={() =>
                       setRegioes((atuais) =>
-                        atuais.includes(regiao) ? atuais.filter((item) => item !== regiao) : [...atuais, regiao],
+                        atuais.includes(regiao)
+                          ? atuais.filter((item) => item !== regiao)
+                          : [...atuais, regiao],
                       )
                     }
                   />
@@ -384,7 +482,10 @@ export function TelegramReport() {
           onClick={enviarReport}
           className="w-full bg-dhl-red font-extrabold text-dhl-cream uppercase hover:bg-dhl-red-dark"
         >
-          <Send /> {enviando ? "Enviando..." : `Enviar para Telegram${completos.length ? ` (${completos.length})` : ""}`}
+          <Send />{" "}
+          {enviando
+            ? "Enviando..."
+            : `Enviar para Telegram${completos.length ? ` (${completos.length})` : ""}`}
         </Button>
       </DialogContent>
     </Dialog>
