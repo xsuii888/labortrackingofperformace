@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
-import { toPng } from "html-to-image";
+import { toJpeg } from "html-to-image";
 import { ClipboardPaste, ImagePlus, Send, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -84,8 +84,8 @@ function PrintSlot({
   return (
     <div
       role="button"
-      tabIndex={0}
-      aria-label={`${filial} - colar print ${numero}`}
+      tabIndex={automatico ? -1 : 0}
+      aria-label={automatico ? `${filial} - base automática` : `${filial} - colar print ${numero}`}
       onClick={automatico ? undefined : onAtivar}
       onFocus={automatico ? undefined : onAtivar}
       className={`relative flex min-h-28 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-dashed p-2 text-center transition-colors ${
@@ -145,12 +145,7 @@ function ReportDaFilial({
   const captureId = useMemo(() => `base-colaboradores-report-${tipo}-${siglaFilial(filial).toLowerCase()}`, [filial, tipo]);
   const linhasCaptura = useMemo(() => {
     const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
-    return linhas
-      .filter((linha) => turnos.includes(linha.turno))
-      .sort((a, b) => {
-        const porTurno = turnos.indexOf(a.turno) - turnos.indexOf(b.turno);
-        return porTurno || a.nome.localeCompare(b.nome, "pt-BR");
-      });
+    return turnos.flatMap((turno) => linhas.filter((linha) => linha.turno === turno));
   }, [linhas, tipo]);
 
   const receberPrint = useCallback((file: File) => {
@@ -174,9 +169,11 @@ function ReportDaFilial({
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const tabela = document.getElementById(captureId);
       if (!tabela) throw new Error("Tabela de colaboradores não encontrada.");
-      const url = await toPng(tabela, {
+      const pixelRatio = Math.min(1.5, Math.max(0.75, 24000 / Math.max(tabela.scrollHeight, 1)));
+      const url = await toJpeg(tabela, {
         cacheBust: true,
-        pixelRatio: 1.5,
+        quality: 0.94,
+        pixelRatio,
         backgroundColor: "#ffffff",
         width: tabela.scrollWidth,
         height: tabela.scrollHeight,
@@ -276,7 +273,7 @@ function ReportDaFilial({
             />
           ) : (
             <div className="flex min-h-40 items-center justify-center text-center text-xs font-semibold text-muted-foreground">
-              Cole os dois prints desta filial.
+              {preparandoCaptura ? "Preparando a base automática..." : "Cole o segundo print desta filial."}
             </div>
           )}
         </div>
