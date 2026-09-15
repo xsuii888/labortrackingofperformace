@@ -14,6 +14,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   listarColaboradoresAusencia,
@@ -97,28 +104,30 @@ export function AusenciaManual() {
               maxLength={120}
               autoComplete="off"
             />
-            <select
-              aria-label="Selecionar colaborador"
+            <Select
               value={registro}
-              onChange={(evento) => setRegistro(evento.target.value)}
+              onValueChange={setRegistro}
               disabled={colaboradores.isLoading || colaboradores.isError}
-              className="h-36 w-full rounded-md border border-input bg-background px-2 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
-              size={Math.min(Math.max(opcoes.length + 1, 3), 7)}
-              required
             >
-              <option value="" disabled>
-                {colaboradores.isLoading
-                  ? "Carregando colaboradores…"
-                  : colaboradores.isError
-                    ? "Não foi possível carregar os colaboradores"
-                    : "Selecione um colaborador"}
-              </option>
-              {opcoes.map((colaborador) => (
-                <option key={colaborador.registro} value={colaborador.registro}>
-                  {colaborador.nome} · {colaborador.registro} · {colaborador.filial}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="Selecionar colaborador" className="bg-background">
+                <SelectValue
+                  placeholder={
+                    colaboradores.isLoading
+                      ? "Carregando colaboradores…"
+                      : colaboradores.isError
+                        ? "Não foi possível carregar os colaboradores"
+                        : "Selecione um colaborador"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent className="max-h-72">
+                {opcoes.map((colaborador) => (
+                  <SelectItem key={colaborador.registro} value={colaborador.registro}>
+                    {colaborador.nome} · {colaborador.registro} · {colaborador.filial}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid gap-2">

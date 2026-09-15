@@ -17,41 +17,46 @@ const ausenciaSchema = z.object({
   dia: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe uma data válida")
-    .refine((valor) => !Number.isNaN(new Date(`${valor}T00:00:00`).getTime()), "Informe uma data válida"),
+    .refine((valor) => {
+      const [ano, mes, dia] = valor.split("-").map(Number);
+      if (!ano || !mes || !dia) return false;
+      const data = new Date(Date.UTC(ano, mes - 1, dia));
+      return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
+    }, "Informe uma data válida"),
   motivo: z.string().trim().min(1, "Informe o motivo da ausência").max(300, "O motivo deve ter até 300 caracteres"),
 });
-
-async function exigirAdmin(
-  supabase: Parameters<Parameters<typeof requireSupabaseAuth.options.server>[0]>[0] extends never
-    ? never
-    : any,
-  userId: string,
-) {
-  const { data: admin, error } = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: "admin",
-  });
-  if (error || !admin) throw new Error("Acesso restrito aos administradores");
-}
 
 export const listarColaboradoresAusencia = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ColaboradorAusencia[]> => {
-    await exigirAdmin(context.supabase, context.userId);
+    const { data: admin, error: erroPapel } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (erroPapel || !admin) throw new Error("Acesso restrito aos administradores");
     const { data, error } = await context.supabase
       .from("abs_head_count")
       .select("registro,nome,cargo,gestor,turno,filial")
       .order("nome", { ascending: true })
       .limit(20000);
     if (error) throw new Error(error.message);
-    return (data ?? []) as ColaboradorAusencia[];
+    const unicos = new Map<string, ColaboradorAusencia>();
+    for (const colaborador of (data ?? []) as ColaboradorAusencia[]) {
+      if (colaborador.registro && !unicos.has(colaborador.registro))
+        unicos.set(colaborador.registro, colaborador);
+    }
+    return [...unicos.values()];
   });
 
 export const salvarAusenciaManual = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ausenciaSchema.parse(input))
   .handler(async ({ data, context }) => {
-    await exigirAdmin(context.supabase, context.userId);
+    const { data: admin, error: erroPapel } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (erroPapel || !admin) throw new Error("Acesso restrito aos administradores");
 
     const { data: colaborador, error: erroColaborador } = await context.supabase
       .from("abs_head_count")
@@ -84,7 +89,11 @@ export const salvarAusenciaManual = createServerFn({ method: "POST" })
     if (erroBusca) throw new Error(erroBusca.message);
 
     const consulta = existente
-      ? context.supabase.from("abs_ausencia").update(registro).eq("id", existente.id)
+      ? context.supabase
+          .from("abs_ausencia")
+          .update(registro)
+          .eq("registro", data.registro)
+          .eq("dia", data.dia)
       : context.supabase.from("abs_ausencia").insert(registro);
     const { error } = await consulta;
     if (error) throw new Error(error.message);
