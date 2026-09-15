@@ -103,7 +103,11 @@ export const salvarAusenciaManual = createServerFn({ method: "POST" })
     if (erroBusca) throw new Error(erroBusca.message);
 
     const consulta = existente
-      ? client.from("abs_ausencia").update(registro).eq("registro", data.registro).eq("dia", data.dia)
+      ? client
+          .from("abs_ausencia")
+          .update(registro)
+          .eq("registro", data.registro)
+          .eq("dia", data.dia)
       : client.from("abs_ausencia").insert(registro);
     const { error } = await consulta;
     if (error) throw new Error(error.message);
