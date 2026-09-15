@@ -35,12 +35,17 @@ const ausenciaSchema = z.object({
 export const listarColaboradoresAusencia = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ColaboradorAusencia[]> => {
-    const { data: admin, error: erroPapel } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (erroPapel || !admin) throw new Error("Acesso restrito aos administradores");
-    const { data, error } = await context.supabase
+    const { data: papeis } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin");
+    if (!papeis?.length) throw new Error("Acesso restrito aos administradores");
+
+    // As tabelas ABS podem não constar no tipo gerado em ambientes antigos.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const client = context.supabase as any;
+    const { data, error } = await client
       .from("abs_head_count")
       .select("registro,nome,cargo,gestor,turno,filial")
       .order("nome", { ascending: true })
@@ -58,13 +63,16 @@ export const salvarAusenciaManual = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ausenciaSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: erroPapel } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (erroPapel || !admin) throw new Error("Acesso restrito aos administradores");
+    const { data: papeis } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin");
+    if (!papeis?.length) throw new Error("Acesso restrito aos administradores");
 
-    const { data: colaborador, error: erroColaborador } = await context.supabase
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const client = context.supabase as any;
+    const { data: colaborador, error: erroColaborador } = await client
       .from("abs_head_count")
       .select("registro,nome,cargo,gestor,turno,filial")
       .eq("registro", data.registro)
@@ -84,7 +92,7 @@ export const salvarAusenciaManual = createServerFn({ method: "POST" })
       dia: data.dia,
     };
 
-    const { data: existente, error: erroBusca } = await context.supabase
+    const { data: existente, error: erroBusca } = await client
       .from("abs_ausencia")
       .select("id")
       .eq("registro", data.registro)
@@ -95,12 +103,8 @@ export const salvarAusenciaManual = createServerFn({ method: "POST" })
     if (erroBusca) throw new Error(erroBusca.message);
 
     const consulta = existente
-      ? context.supabase
-          .from("abs_ausencia")
-          .update(registro)
-          .eq("registro", data.registro)
-          .eq("dia", data.dia)
-      : context.supabase.from("abs_ausencia").insert(registro);
+      ? client.from("abs_ausencia").update(registro).eq("registro", data.registro).eq("dia", data.dia)
+      : client.from("abs_ausencia").insert(registro);
     const { error } = await consulta;
     if (error) throw new Error(error.message);
 
