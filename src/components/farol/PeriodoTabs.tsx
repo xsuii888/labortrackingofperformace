@@ -47,6 +47,12 @@ export function rotuloMes(mes: string) {
   return `${MESES[(m ?? 1) - 1] ?? mes} ${a ?? ""}`;
 }
 
+/** Segunda a sexta-feira, usando a data local para evitar deslocamento de fuso. */
+export function ehDiaUtil(iso: string) {
+  const dia = new Date(`${iso}T00:00:00`).getDay();
+  return dia !== 0 && dia !== 6;
+}
+
 export interface Semana {
   ini: string;
   fim: string;
@@ -85,6 +91,7 @@ export function useRecortes() {
   const meses = useMemo<Mes[]>(() => {
     const mapa = new Map<string, string[]>();
     for (const d of todas) {
+      if (!ehDiaUtil(d)) continue;
       const mes = d.slice(0, 7);
       if (!mapa.has(mes)) mapa.set(mes, []);
       mapa.get(mes)!.push(d);

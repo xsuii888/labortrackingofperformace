@@ -4,7 +4,7 @@ import { SheetClose } from "@/components/ui/sheet";
 import { Calendar } from "@/components/ui/calendar";
 import { REGIOES, regiaoDaFilial, siglaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
-import { usePeriodo, useRecortes, inicioSemana, rotuloMes } from "@/components/farol/PeriodoTabs";
+import { ehDiaUtil, usePeriodo, useRecortes, inicioSemana, rotuloMes } from "@/components/farol/PeriodoTabs";
 
 /** "YYYY-MM-DD" ↔ Date local (evita deslocamento de fuso). */
 const paraDate = (iso: string) => {
@@ -95,7 +95,10 @@ export function FiltrosPanel() {
     () =>
       mesBase
         ? semanas
-            .map((s) => ({ ...s, datas: s.datas.filter((d) => d.startsWith(mesBase.mes)) }))
+            .map((s) => ({
+              ...s,
+              datas: s.datas.filter((d) => d.startsWith(mesBase.mes) && ehDiaUtil(d)),
+            }))
             .filter((s) => s.datas.length)
             .sort((a, b) => (a.ini < b.ini ? -1 : 1))
         : [],

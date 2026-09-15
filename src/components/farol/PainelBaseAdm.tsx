@@ -20,6 +20,7 @@ import {
 } from "@/lib/adm-import";
 import { abrirPlanilha, hashArquivo, type Planilha } from "@/lib/planilha";
 import type { LinhaBruta } from "@/lib/import-utils";
+import { AusenciaManual } from "@/components/farol/AusenciaManual";
 
 const ACEITOS = ".xlsx,.xls,.xlsm,.xlsb,.csv,.txt";
 
@@ -122,8 +123,13 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
       {/* Upload */}
       <section className="flex flex-col gap-3 rounded-2xl border border-dhl-red/30 bg-white p-4 shadow-sm">
         <header>
-          <h3 className="text-sm font-extrabold text-dhl-red uppercase">{def.titulo}</h3>
-          <p className="text-xs text-neutral-600">{def.descricao}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-extrabold text-dhl-red uppercase">{def.titulo}</h3>
+              <p className="text-xs text-neutral-600">{def.descricao}</p>
+            </div>
+            {base === "abs_ausencia" && <AusenciaManual />}
+          </div>
         </header>
 
         <label
