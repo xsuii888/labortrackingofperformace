@@ -21,9 +21,15 @@ const ausenciaSchema = z.object({
       const [ano, mes, dia] = valor.split("-").map(Number);
       if (!ano || !mes || !dia) return false;
       const data = new Date(Date.UTC(ano, mes - 1, dia));
-      return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
+      return (
+        data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia
+      );
     }, "Informe uma data válida"),
-  motivo: z.string().trim().min(1, "Informe o motivo da ausência").max(300, "O motivo deve ter até 300 caracteres"),
+  motivo: z
+    .string()
+    .trim()
+    .min(1, "Informe o motivo da ausência")
+    .max(300, "O motivo deve ter até 300 caracteres"),
 });
 
 export const listarColaboradoresAusencia = createServerFn({ method: "GET" })

@@ -22,10 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  listarColaboradoresAusencia,
-  salvarAusenciaManual,
-} from "@/lib/ausencia-manual.functions";
+import { listarColaboradoresAusencia, salvarAusenciaManual } from "@/lib/ausencia-manual.functions";
 
 const hoje = () => new Date().toISOString().slice(0, 10);
 
@@ -49,7 +46,9 @@ export function AusenciaManual() {
     const lista = colaboradores.data ?? [];
     if (!termo) return lista.slice(0, 100);
     return lista
-      .filter((c) => `${c.nome} ${c.registro} ${c.filial}`.toLocaleLowerCase("pt-BR").includes(termo))
+      .filter((c) =>
+        `${c.nome} ${c.registro} ${c.filial}`.toLocaleLowerCase("pt-BR").includes(termo),
+      )
       .slice(0, 100);
   }, [busca, colaboradores.data]);
 
@@ -67,7 +66,8 @@ export function AusenciaManual() {
       setMotivo("");
       await qc.invalidateQueries();
     },
-    onError: (erro) => toast.error(erro instanceof Error ? erro.message : "Não foi possível lançar a ausência"),
+    onError: (erro) =>
+      toast.error(erro instanceof Error ? erro.message : "Não foi possível lançar a ausência"),
   });
 
   const podeSalvar = Boolean(registro && dia && motivo.trim()) && !gravar.isPending;
@@ -134,7 +134,13 @@ export function AusenciaManual() {
             <label htmlFor="dia-ausencia" className="text-xs font-bold text-dhl-red uppercase">
               Dia da ausência
             </label>
-            <Input id="dia-ausencia" type="date" value={dia} onChange={(evento) => setDia(evento.target.value)} required />
+            <Input
+              id="dia-ausencia"
+              type="date"
+              value={dia}
+              onChange={(evento) => setDia(evento.target.value)}
+              required
+            />
           </div>
 
           <div className="grid gap-2">
@@ -149,11 +155,17 @@ export function AusenciaManual() {
               maxLength={300}
               required
             />
-            <span className="text-right text-[10px] text-muted-foreground">{motivo.length}/300</span>
+            <span className="text-right text-[10px] text-muted-foreground">
+              {motivo.length}/300
+            </span>
           </div>
 
           <DialogFooter>
-            <Button type="submit" disabled={!podeSalvar} className="bg-dhl-red text-dhl-cream hover:bg-dhl-red/90">
+            <Button
+              type="submit"
+              disabled={!podeSalvar}
+              className="bg-dhl-red text-dhl-cream hover:bg-dhl-red/90"
+            >
               {gravar.isPending ? <Loader2 className="animate-spin" /> : <CalendarPlus />}
               {gravar.isPending ? "Salvando…" : "Salvar ausência"}
             </Button>

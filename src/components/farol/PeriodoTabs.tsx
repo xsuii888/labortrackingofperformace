@@ -11,8 +11,18 @@ const CARDS: { id: Periodo; titulo: string; desc: string; Icone: typeof Calendar
 ];
 
 const MESES = [
-  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
 ];
 
 /** Início (segunda-feira) da semana de uma data ISO. */
@@ -40,7 +50,6 @@ export function numeroSemanaISO(iso: string) {
   primeiraQuinta.setUTCDate(primeiraQuinta.getUTCDate() - diaPQ + 3);
   return 1 + Math.round((alvo.getTime() - primeiraQuinta.getTime()) / (7 * 86400000));
 }
-
 
 export function rotuloMes(mes: string) {
   const [a, m] = mes.split("-").map(Number);
@@ -116,9 +125,7 @@ export function usePeriodo() {
 export function PeriodoProvider({ children }: { children: React.ReactNode }) {
   const [periodo, setPeriodo] = useState<Periodo>("diario");
   return (
-    <PeriodoContext.Provider value={{ periodo, setPeriodo }}>
-      {children}
-    </PeriodoContext.Provider>
+    <PeriodoContext.Provider value={{ periodo, setPeriodo }}>{children}</PeriodoContext.Provider>
   );
 }
 
@@ -172,7 +179,9 @@ export function PeriodoNav() {
               <Icone className="size-5 shrink-0" />
               <span className="min-w-0">
                 <span className="block text-[12px] font-extrabold uppercase">{titulo}</span>
-                <span className={`block truncate text-[10px] font-semibold ${on ? "opacity-80" : "opacity-70"}`}>
+                <span
+                  className={`block truncate text-[10px] font-semibold ${on ? "opacity-80" : "opacity-70"}`}
+                >
                   {desc}
                 </span>
               </span>
