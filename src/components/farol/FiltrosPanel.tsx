@@ -4,7 +4,13 @@ import { SheetClose } from "@/components/ui/sheet";
 import { Calendar } from "@/components/ui/calendar";
 import { REGIOES, regiaoDaFilial, siglaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
-import { usePeriodo, useRecortes, inicioSemana, rotuloMes } from "@/components/farol/PeriodoTabs";
+import {
+  ehDiaUtil,
+  usePeriodo,
+  useRecortes,
+  inicioSemana,
+  rotuloMes,
+} from "@/components/farol/PeriodoTabs";
 
 /** "YYYY-MM-DD" ↔ Date local (evita deslocamento de fuso). */
 const paraDate = (iso: string) => {
@@ -17,9 +23,6 @@ const paraISO = (d: Date) =>
 const DIAS_CURTOS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"];
 const rotuloDia = (iso: string) =>
   `${DIAS_CURTOS[paraDate(iso).getDay()]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-
-
-
 
 function Bloco({
   titulo,
@@ -40,8 +43,14 @@ function Bloco({
         className="flex w-full items-center justify-between gap-2 rounded-lg bg-dhl-red px-2 py-1.5 text-[11px] font-bold text-dhl-cream uppercase transition-all active:scale-[0.99]"
       >
         <span className="flex-1 text-left">{titulo}</span>
-        {resumo && <span className="truncate text-[10px] font-semibold normal-case opacity-90">{resumo}</span>}
-        <ChevronDown className={`size-3.5 shrink-0 transition-transform ${aberto ? "rotate-180" : ""}`} />
+        {resumo && (
+          <span className="truncate text-[10px] font-semibold normal-case opacity-90">
+            {resumo}
+          </span>
+        )}
+        <ChevronDown
+          className={`size-3.5 shrink-0 transition-transform ${aberto ? "rotate-180" : ""}`}
+        />
       </button>
       {aberto && <div className="px-1 pt-1">{children}</div>}
     </div>
@@ -87,7 +96,9 @@ export function FiltrosPanel() {
   const primeiraSel = selOrdenadas[0] ?? null;
   const semanaAtual = primeiraSel ? inicioSemana(primeiraSel) : null;
   const mesAtual = primeiraSel ? primeiraSel.slice(0, 7) : null;
-  const semanaSel = semanas.find((s) => s.ini === semanaAtual && filtros.datas.length === s.datas.length);
+  const semanaSel = semanas.find(
+    (s) => s.ini === semanaAtual && filtros.datas.length === s.datas.length,
+  );
   const mesSel = meses.find((m) => m.mes === mesAtual && filtros.datas.length === m.datas.length);
   const semanaBase = semanas.find((s) => s.ini === semanaAtual);
   const mesBase = meses.find((m) => m.mes === mesAtual);
@@ -95,7 +106,10 @@ export function FiltrosPanel() {
     () =>
       mesBase
         ? semanas
-            .map((s) => ({ ...s, datas: s.datas.filter((d) => d.startsWith(mesBase.mes)) }))
+            .map((s) => ({
+              ...s,
+              datas: s.datas.filter((d) => d.startsWith(mesBase.mes) && ehDiaUtil(d)),
+            }))
             .filter((s) => s.datas.length)
             .sort((a, b) => (a.ini < b.ini ? -1 : 1))
         : [],
@@ -111,8 +125,6 @@ export function FiltrosPanel() {
           ? rotuloMes(mesSel.mes)
           : "todos"
         : resumoDe(filtros.datas);
-
-
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
   const filiais = useMemo(() => {
@@ -174,7 +186,9 @@ export function FiltrosPanel() {
             <Bloco titulo="Semana" resumo={resumoData}>
               <div className="flex flex-wrap">
                 {semanas.length === 0 && (
-                  <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
+                  <span className="px-1 text-[10px] font-semibold text-neutral-600">
+                    Sem dados.
+                  </span>
                 )}
                 {semanas.map((s) => (
                   <Opcao
@@ -231,7 +245,9 @@ export function FiltrosPanel() {
             <Bloco titulo="Mês" resumo={resumoData}>
               <div className="flex flex-wrap">
                 {meses.length === 0 && (
-                  <span className="px-1 text-[10px] font-semibold text-neutral-600">Sem dados.</span>
+                  <span className="px-1 text-[10px] font-semibold text-neutral-600">
+                    Sem dados.
+                  </span>
                 )}
                 {meses.map((m) => (
                   <Opcao
@@ -288,8 +304,6 @@ export function FiltrosPanel() {
           </>
         )}
 
-
-
         <Bloco titulo="Região" resumo={resumoDe(filtros.regioes)}>
           <div className="flex flex-wrap">
             {Object.keys(REGIOES).map((r) => (
@@ -313,7 +327,6 @@ export function FiltrosPanel() {
             ))}
           </div>
         </Bloco>
-
 
         <Bloco titulo="Turno" resumo={resumoDe(filtros.turnos)}>
           <div className="flex flex-wrap">
