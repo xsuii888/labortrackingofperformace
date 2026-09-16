@@ -5,7 +5,7 @@ export const REGIOES: Record<string, string[]> = {
   NONECO: ["SSA", "GYN", "REC", "FOR"],
   SUDESTE: ["VIX", "RIO", "BHZ"],
   SP: ["SPB", "SPG", "LOU", "RAO"],
-  SUL: ["POA", "CWB"],
+  SUL: ["POA", "CWB", "ITJ"],
 };
 
 export function regiaoDaFilial(f: string) {
@@ -27,6 +27,8 @@ export type HeadCount = {
   escala: string;
   usuario: string;
   user_norm: string;
+  /** Primeiro dia em que o colaborador integra o Farol; nulo preserva o histórico legado. */
+  data_inicio: string | null;
 };
 
 /** Report Summary — lançamentos do dia. */
@@ -226,7 +228,7 @@ export function buildRows(
     if (a.nome_norm) ausPorNome.set(a.nome_norm, a);
   }
 
-  return hc.map((h) => {
+  return hc.filter((h) => !h.data_inicio || data >= h.data_inicio).map((h) => {
     const reg = chaveRegistro(h.registro);
     const um = umPorRegistro.get(reg);
     const usuario = usuarioDe.get(reg) ?? "";

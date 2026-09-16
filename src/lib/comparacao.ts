@@ -79,7 +79,7 @@ async function carregarTodos(
 
 export async function carregarComparacao(dia: string | null): Promise<DadosComparacao> {
   const [hc, um, rs, aus] = await Promise.all([
-    carregarTodos("abs_head_count", "registro,nome,gestor,filial,cargo,turno"),
+    carregarTodos("abs_head_count", "registro,nome,gestor,filial,cargo,turno,data_inicio"),
     carregarTodos("user_maintenance", "usuario,registro,nome,gestor,status"),
     carregarTodos("report_summary", "dia,usuario,lancamento", dia),
     carregarTodos("abs_ausencia", "dia,registro,motivo", dia),
@@ -126,6 +126,7 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     filial: string;
     cargo: string;
     turno: string;
+    data_inicio: string | null;
   };
   /** Somente auxiliares logísticos I e II entram no farol. */
   const ehAuxiliar = (cargo: string) => {
@@ -133,7 +134,9 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
     return /^AUX(ILIAR)? LOG(ISTICO)? (I|II|1|2)$/.test(c);
   };
   const todosHc = hc as Hc[];
-  const listaHc = todosHc.filter((h) => ehAuxiliar(h.cargo));
+  const listaHc = todosHc.filter(
+    (h) => ehAuxiliar(h.cargo) && (!dia || !h.data_inicio || dia >= h.data_inicio),
+  );
   const hcPorRegistro = new Map<string, Hc>();
   for (const h of todosHc) {
     const r = normRegistro(h.registro);

@@ -291,9 +291,30 @@ async function impAbsHeadCount(
     });
   }
 
-  const regs = [...mapa.values()];
+  let regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum colaborador válido encontrado na planilha");
-  if (o.substituir) await client.from("abs_head_count").delete().neq("registro", "___nunca___");
+  if (o.substituir) {
+    const datasInicio = new Map<string, string | null>();
+    for (let inicio = 0; ; inicio += 1000) {
+      const { data, error } = await client
+        .from("abs_head_count")
+        .select("registro,data_inicio")
+        .range(inicio, inicio + 999);
+      if (error) throw new Error(error.message);
+      const pagina = (data ?? []) as { registro: string; data_inicio: string | null }[];
+      for (const item of pagina) datasInicio.set(item.registro, item.data_inicio);
+      if (pagina.length < 1000) break;
+    }
+    const hoje = new Date().toISOString().slice(0, 10);
+    regs = regs.map((item) => {
+      const registro = String((item as { registro?: unknown }).registro ?? "");
+      return {
+        ...item,
+        data_inicio: datasInicio.has(registro) ? (datasInicio.get(registro) ?? null) : hoje,
+      };
+    });
+    await client.from("abs_head_count").delete().neq("registro", "___nunca___");
+  }
   await gravar("abs_head_count", regs, "registro", o.onProgresso);
   await vincularUsuarios();
   return { linhas: regs.length, mensagem: `${regs.length} colaboradores importados` };
