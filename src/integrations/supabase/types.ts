@@ -60,6 +60,7 @@ export type Database = {
         Row: {
           cargo: string
           created_at: string
+          data_inicio: string | null
           escala: string
           filial: string
           gestor: string
@@ -76,6 +77,7 @@ export type Database = {
         Insert: {
           cargo?: string
           created_at?: string
+          data_inicio?: string | null
           escala?: string
           filial?: string
           gestor?: string
@@ -92,6 +94,7 @@ export type Database = {
         Update: {
           cargo?: string
           created_at?: string
+          data_inicio?: string | null
           escala?: string
           filial?: string
           gestor?: string
