@@ -42,7 +42,6 @@ export type DadosComparacao = { dias: string[]; linhas: LinhaComparacao[] };
 
 const vazio = (): Record<Atividade, number> => ({ ISTART: 0, PAUSA: 0, LUNCH: 0, IEND: 0 });
 
-
 const norm = (v: string | null | undefined) =>
   (v ?? "")
     .normalize("NFD")
@@ -66,7 +65,10 @@ async function carregarTodos(
 ): Promise<Record<string, unknown>[]> {
   const resultado: Record<string, unknown>[] = [];
   for (let inicio = 0; ; inicio += PAGINA) {
-    let consulta = client.from(tabela).select(colunas).range(inicio, inicio + PAGINA - 1);
+    let consulta = client
+      .from(tabela)
+      .select(colunas)
+      .range(inicio, inicio + PAGINA - 1);
     if (dia) consulta = consulta.eq("dia", dia);
     const { data, error } = await consulta;
     if (error) throw new Error(error.message);
@@ -130,7 +132,9 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
   };
   /** Somente auxiliares logísticos I e II entram no farol. */
   const ehAuxiliar = (cargo: string) => {
-    const c = norm(cargo).replace(/[^A-Z0-9]+/g, " ").trim();
+    const c = norm(cargo)
+      .replace(/[^A-Z0-9]+/g, " ")
+      .trim();
     return /^AUX(ILIAR)? LOG(ISTICO)? (I|II|1|2)$/.test(c);
   };
   const todosHc = hc as Hc[];
@@ -217,5 +221,3 @@ export async function carregarComparacao(dia: string | null): Promise<DadosCompa
   linhas.sort((a, b) => a.nome.localeCompare(b.nome));
   return { dias, linhas };
 }
-
-

@@ -4,7 +4,16 @@
  * programa que gerou a planilha.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { chaveNome, col, idx, limpaTexto, paraData, paraMinutos, paraSeg, type LinhaBruta } from "@/lib/import-utils";
+import {
+  chaveNome,
+  col,
+  idx,
+  limpaTexto,
+  paraData,
+  paraMinutos,
+  paraSeg,
+  type LinhaBruta,
+} from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
 import { filialDaOperacao } from "@/lib/operacoes";
 
@@ -89,7 +98,8 @@ export const BASES: DefinicaoBase[] = [
   {
     id: "cultura_pd",
     titulo: "PD",
-    descricao: "Farol de Cultura — PD (treinamento). Coluna A traz a operação, convertida na sigla da filial.",
+    descricao:
+      "Farol de Cultura — PD (treinamento). Coluna A traz a operação, convertida na sigla da filial.",
     colunas: [
       { letra: "A", rotulo: "Operação (BI) → Filial" },
       { letra: "B", rotulo: "Usuário LMS" },
@@ -104,7 +114,8 @@ export const BASES: DefinicaoBase[] = [
   {
     id: "cultura_pc",
     titulo: "PC",
-    descricao: "Farol de Cultura — PC. Mapeamento próprio: A operação, B usuário, C semana dos dados, E válido, H completed on, F completed by/gestor.",
+    descricao:
+      "Farol de Cultura — PC. Mapeamento próprio: A operação, B usuário, C semana dos dados, E válido, H completed on, F completed by/gestor.",
     colunas: [
       { letra: "A", rotulo: "Operação (BI) → Filial" },
       { letra: "B", rotulo: "Usuário LMS" },
@@ -115,7 +126,6 @@ export const BASES: DefinicaoBase[] = [
     ],
     obrigatorias: ["A"],
   },
-
 ];
 
 export type Opcoes = {
@@ -176,9 +186,9 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
  * seguintes do mesmo colaborador caem no dia do ISTART. O turno encerra no
  * IEND (que ainda pertence ao dia do ISTART) ou quando passam 12 horas.
  */
-function ajustaTurnoNoturno<T extends { dia: string; usuario: string; lancamento: string; min: number | null; ordem: number }>(
-  regs: T[],
-) {
+function ajustaTurnoNoturno<
+  T extends { dia: string; usuario: string; lancamento: string; min: number | null; ordem: number },
+>(regs: T[]) {
   const ts = (r: T) => Date.parse(`${r.dia}T00:00:00Z`) + (r.min ?? 0) * 60000;
   const porUsuario = new Map<string, T[]>();
   for (const r of regs) {
@@ -227,7 +237,9 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
     })
     .filter((r) => r.dia && r.usuario && r.lancamento);
   if (!brutos.length)
-    throw new Error("Nenhum lançamento válido — confira as colunas A (dia), B (user) e C (lançamento)");
+    throw new Error(
+      "Nenhum lançamento válido — confira as colunas A (dia), B (user) e C (lançamento)",
+    );
 
   ajustaTurnoNoturno(brutos);
   const dias = [...new Set(brutos.flatMap((r) => [r.dia, r.diaOriginal]))];
@@ -359,8 +371,7 @@ async function vincularUsuarios() {
   const updates = (hc as { registro: string; nome_norm: string; usuario: string }[])
     .filter((h) => !h.usuario)
     .map((h) => {
-      const achado =
-        porChave.get(chaveNome(h.registro)) ?? porChave.get(h.nome_norm) ?? null;
+      const achado = porChave.get(chaveNome(h.registro)) ?? porChave.get(h.nome_norm) ?? null;
       return achado ? { registro: h.registro, usuario: achado, user_norm: achado } : null;
     })
     .filter((x): x is { registro: string; usuario: string; user_norm: string } => !!x);
@@ -378,11 +389,14 @@ async function impCultura(
   linhas: LinhaBruta[],
   o: Opcoes,
 ): Promise<Resultado> {
-  const map = base === "PC"
-    ? { semana: "C", valido: "E", completedOn: "H", completedBy: "F", gestor: "F" }
-    : { semana: "D", valido: "E", completedOn: "I", completedBy: "J", gestor: "K" };
+  const map =
+    base === "PC"
+      ? { semana: "C", valido: "E", completedOn: "H", completedBy: "F", gestor: "F" }
+      : { semana: "D", valido: "E", completedOn: "I", completedBy: "J", gestor: "K" };
 
-  const iData = cabecalho.findIndex((h) => /\bDATA\b|\bDIA\b|\bMES\b|COMPETENCIA/.test(limpaTexto(h)));
+  const iData = cabecalho.findIndex((h) =>
+    /\bDATA\b|\bDIA\b|\bMES\b|COMPETENCIA/.test(limpaTexto(h)),
+  );
   // Alguns arquivos não trazem a operação na coluna A; nesse caso procuramos
   // uma coluna cujo cabeçalho indique operação/setor/filial.
   const iOper = cabecalho.findIndex((h) => /OPERAC|SETOR|FILIAL|SITE|LOCAL/.test(limpaTexto(h)));
@@ -419,7 +433,6 @@ async function impCultura(
         gestor: col(l, map.gestor),
         dados,
       };
-
     })
     .filter((r): r is NonNullable<typeof r> => !!r);
 
@@ -439,7 +452,9 @@ async function impCultura(
     linhas: regs.length,
     mensagem:
       `${regs.length} linhas importadas para ${base}` +
-      (semFilial.length ? ` · ${semFilial.length} operação(ões) sem filial: ${semFilial.slice(0, 3).join(", ")}` : ""),
+      (semFilial.length
+        ? ` · ${semFilial.length} operação(ões) sem filial: ${semFilial.slice(0, 3).join(", ")}`
+        : ""),
   };
 }
 
