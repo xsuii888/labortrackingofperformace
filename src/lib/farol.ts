@@ -5,7 +5,7 @@ export const REGIOES: Record<string, string[]> = {
   NONECO: ["SSA", "GYN", "REC", "FOR"],
   SUDESTE: ["VIX", "RIO", "BHZ"],
   SP: ["SPB", "SPG", "LOU", "RAO"],
-  SUL: ["POA", "CWB"],
+  SUL: ["POA", "CWB", "ITJ"],
 };
 
 export function regiaoDaFilial(f: string) {
@@ -27,6 +27,8 @@ export type HeadCount = {
   escala: string;
   usuario: string;
   user_norm: string;
+  /** Primeiro dia em que o colaborador integra o Farol; nulo preserva o histórico legado. */
+  data_inicio: string | null;
 };
 
 /** Report Summary — lançamentos do dia. */
@@ -122,7 +124,6 @@ export function siglaFilial(v: string) {
   const sigla = (partes[0] ?? "").toUpperCase();
   return sigla === "SP" ? "SPB" : sigla;
 }
-
 
 /** Lançamentos que contam como PAUSA além do próprio "PAUSA". */
 export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA"];
@@ -226,53 +227,56 @@ export function buildRows(
     if (a.nome_norm) ausPorNome.set(a.nome_norm, a);
   }
 
-  return hc.map((h) => {
-    const reg = chaveRegistro(h.registro);
-    const um = umPorRegistro.get(reg);
-    const usuario = usuarioDe.get(reg) ?? "";
-    const entradas = lancPorColab.get(reg) ?? [];
-    const marcas = {} as ColabRow["marcas"];
-    // Evita duplicidade de tempo quando a planilha traz a mesma linha repetida.
-    const vistos = new Set<string>();
-    const unicas = entradas.filter((x) => {
-      const k = `${(x.lancamento ?? "").toUpperCase()}|${x.tempo_sem_lunch_seg ?? ""}|${x.tempo_com_lunch_seg ?? ""}`;
-      if (vistos.has(k)) return false;
-      vistos.add(k);
-      return true;
-    });
-    for (const at of ATIVIDADES) {
-      // ISTART/IEND/PAUSA usam a coluna M (TOTAL); LUNCH usa a coluna N (UNPDBRK).
-      // PAUSA soma PAUSA + MPAUSA + NOTK.
-      const doAtivo = unicas.filter((x) => chaveAtividade(x.lancamento) === at);
-      const soma = doAtivo.reduce(
-        (s, x) => s + ((at === "LUNCH" ? x.tempo_com_lunch_seg : x.tempo_sem_lunch_seg) ?? 0),
-        0,
-      );
-      marcas[at] = { feito: doAtivo.length > 0, tempo: doAtivo.length ? soma : null };
-    }
-    const falta = ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
-    // Toda ausência (justificada ou injustificada) é anulada: sai das métricas.
-    const ausente = !!falta;
-    // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
-    const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
-    const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
+  return hc
+    .filter((h) => !h.data_inicio || data >= h.data_inicio)
+    .map((h) => {
+      const reg = chaveRegistro(h.registro);
+      const um = umPorRegistro.get(reg);
+      const usuario = usuarioDe.get(reg) ?? "";
+      const entradas = lancPorColab.get(reg) ?? [];
+      const marcas = {} as ColabRow["marcas"];
+      // Evita duplicidade de tempo quando a planilha traz a mesma linha repetida.
+      const vistos = new Set<string>();
+      const unicas = entradas.filter((x) => {
+        const k = `${(x.lancamento ?? "").toUpperCase()}|${x.tempo_sem_lunch_seg ?? ""}|${x.tempo_com_lunch_seg ?? ""}`;
+        if (vistos.has(k)) return false;
+        vistos.add(k);
+        return true;
+      });
+      for (const at of ATIVIDADES) {
+        // ISTART/IEND/PAUSA usam a coluna M (TOTAL); LUNCH usa a coluna N (UNPDBRK).
+        // PAUSA soma PAUSA + MPAUSA + NOTK.
+        const doAtivo = unicas.filter((x) => chaveAtividade(x.lancamento) === at);
+        const soma = doAtivo.reduce(
+          (s, x) => s + ((at === "LUNCH" ? x.tempo_com_lunch_seg : x.tempo_sem_lunch_seg) ?? 0),
+          0,
+        );
+        marcas[at] = { feito: doAtivo.length > 0, tempo: doAtivo.length ? soma : null };
+      }
+      const falta =
+        ausPorRegistro.get(h.registro.trim().toUpperCase()) ?? ausPorNome.get(h.nome_norm);
+      // Toda ausência (justificada ou injustificada) é anulada: sai das métricas.
+      const ausente = !!falta;
+      // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
+      const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
+      const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
 
-    return {
-      ...h,
-      dia: data,
-      turno: normalizaTurno(h.turno, h.filial),
-      usuario: usuario || h.usuario,
-      user_norm: usuario || h.user_norm,
-      gestor: h.gestor || um?.gestor || "",
-      regiao: regiaoDaFilial(h.filial),
-      status: um?.status ?? umPorUsuario.get(usuario)?.status ?? "",
-      escalado,
-      ausente,
-      motivo: falta?.motivo ?? null,
-      considerado: escalado && !ausente,
-      marcas,
-    };
-  });
+      return {
+        ...h,
+        dia: data,
+        turno: normalizaTurno(h.turno, h.filial),
+        usuario: usuario || h.usuario,
+        user_norm: usuario || h.user_norm,
+        gestor: h.gestor || um?.gestor || "",
+        regiao: regiaoDaFilial(h.filial),
+        status: um?.status ?? umPorUsuario.get(usuario)?.status ?? "",
+        escalado,
+        ausente,
+        motivo: falta?.motivo ?? null,
+        considerado: escalado && !ausente,
+        marcas,
+      };
+    });
 }
 
 /** Somente auxiliares logísticos I e II (usado na tabela de colaboradores). */
@@ -423,5 +427,10 @@ export function aderenciaSomada(rows: ColabRow[]) {
   const esperado = base.length * ATIVIDADES.length;
   let realizado = 0;
   for (const r of base) for (const a of ATIVIDADES) if (r.marcas[a].feito) realizado += 1;
-  return { realizado, esperado, pendente: esperado - realizado, pct: esperado ? realizado / esperado : 0 };
+  return {
+    realizado,
+    esperado,
+    pendente: esperado - realizado,
+    pct: esperado ? realizado / esperado : 0,
+  };
 }

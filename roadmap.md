@@ -8,3 +8,6 @@
 - [x] Excluir sábados e domingos da visão mensal.
 - [x] Adicionar lançamento manual de ausência na aba ABS Ausência do ADM.
 - [x] Validar o novo formulário e a visão mensal.
+- [x] Reconhecer ITJ como filial da região Sul.
+- [x] Aplicar a data de entrada do colaborador ao histórico do Farol.
+- [ ] Validar a gravação da ausência manual com uma sessão ADM válida.

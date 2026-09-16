@@ -1,5 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { trabalhaNoDia } from "./escala";
 import {
@@ -21,7 +29,10 @@ async function fetchAll<T>(table: string, cols: string, filtro?: { campo: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   for (let from = 0; ; from += size) {
-    let q = client.from(table).select(cols).range(from, from + size - 1);
+    let q = client
+      .from(table)
+      .select(cols)
+      .range(from, from + size - 1);
     if (filtro) q = q.eq(filtro.campo, filtro.valor);
     const { data: rows, error } = await q;
     if (error) throw error;
@@ -59,7 +70,6 @@ export function useDatasDisponiveis() {
   });
 }
 
-
 /** Data/hora da última importação do Report Summary. */
 export function useUltimaAtualizacao() {
   return useQuery({
@@ -86,7 +96,7 @@ export function useFarolData(datasSel: string[]) {
       const [hcTodos, users] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
-          "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
+          "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm,data_inicio",
         ),
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
       ]);
