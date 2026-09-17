@@ -11,6 +11,6 @@
 - [x] Reconhecer ITJ como filial da região Sul.
 - [x] Aplicar a data de entrada do colaborador ao histórico do Farol.
 - [x] Adicionar substituição de dados ao ABS Head Count e User Maintenance.
-- [ ] Manter a visão semanal ou mensal ao selecionar turnos.
-- [ ] Mover os botões de geração de reports do Farol para o ADM.
+- [x] Manter a visão semanal ou mensal ao selecionar turnos.
+- [x] Mover os botões de geração de reports do Farol para o ADM.
 - [ ] Validar a gravação da ausência manual com uma sessão ADM válida.

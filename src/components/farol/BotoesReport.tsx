@@ -1,5 +1,4 @@
 import { Clock } from "lucide-react";
-import { usePeriodo } from "@/components/farol/PeriodoTabs";
 import { useDatasDisponiveis, useFiltros, useUltimaAtualizacao } from "@/lib/farol-data";
 
 const PRESETS = [
@@ -20,16 +19,14 @@ export function BotoesReport() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
   const { data: ultimaAtualizacao } = useUltimaAtualizacao();
-  const { periodo, setPeriodo } = usePeriodo();
   const dia = datas?.[0];
 
   const estaAtivo = (turnos: readonly string[]) =>
-    periodo === "diario" && turnos.every((t) => filtros.turnos.includes(t));
+    turnos.every((t) => filtros.turnos.includes(t));
 
   // Cada botão liga/desliga seus turnos, permitindo combinar mais de um.
   const aplicar = (turnos: readonly string[], ativo: boolean) => {
     if (!dia) return;
-    setPeriodo("diario");
     setFiltros((p) => ({
       ...p,
       datas: p.datas.length === 1 && p.datas[0] === dia ? p.datas : [dia],
