@@ -10,4 +10,5 @@
 - [x] Validar o novo formulário e a visão mensal.
 - [x] Reconhecer ITJ como filial da região Sul.
 - [x] Aplicar a data de entrada do colaborador ao histórico do Farol.
+- [x] Adicionar substituição de dados ao ABS Head Count e User Maintenance.
 - [ ] Validar a gravação da ausência manual com uma sessão ADM válida.

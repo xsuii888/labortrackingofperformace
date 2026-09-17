@@ -43,7 +43,10 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
   const [pct, setPct] = useState(0);
   const [substituir, setSubstituir] = useState(false);
   const podeSubstituir =
-    base === "abs_head_count" || base === "cultura_pd" || base === "cultura_pc";
+    base === "user_maintenance" ||
+    base === "abs_head_count" ||
+    base === "cultura_pd" ||
+    base === "cultura_pc";
 
   const historico = useQuery({ queryKey: ["importacoes-adm"], queryFn: ultimasImportacoes });
   const ultima = useMemo<Importacao | undefined>(
