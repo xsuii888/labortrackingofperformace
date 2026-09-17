@@ -177,8 +177,15 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
 
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum usuário válido encontrado na planilha");
+  if (o.substituir) {
+    const { error } = await client.from("user_maintenance").delete().neq("usuario", "___nunca___");
+    if (error) throw new Error(error.message);
+  }
   await gravar("user_maintenance", regs, "usuario", o.onProgresso);
-  return { linhas: regs.length, mensagem: `${regs.length} usuários importados` };
+  return {
+    linhas: regs.length,
+    mensagem: `${regs.length} usuários ${o.substituir ? "substituídos" : "importados"}`,
+  };
 }
 
 /**
