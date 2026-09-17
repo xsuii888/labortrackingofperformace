@@ -4,6 +4,8 @@ import { Layout } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
 import { RelatorioTexto } from "@/components/farol/RelatorioTexto";
+import { BotoesReport } from "@/components/farol/BotoesReport";
+import { TelegramReport } from "@/components/farol/TelegramReport";
 import { BASES } from "@/lib/adm-import";
 
 export const Route = createFileRoute("/adm")({
@@ -33,6 +35,7 @@ function Adm() {
     ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
     { id: "comparacao", titulo: "Comparação" },
     { id: "parcial", titulo: "Parcial em texto" },
+    { id: "reports", titulo: "Reports" },
   ];
 
   return (
@@ -59,6 +62,20 @@ function Adm() {
         </TabsContent>
         <TabsContent value="parcial" className="mt-0">
           <RelatorioTexto />
+        </TabsContent>
+        <TabsContent value="reports" className="mt-0">
+          <section className="flex flex-col gap-3 rounded-2xl border border-dhl-red/30 bg-white p-4 shadow-sm">
+            <header>
+              <h3 className="text-sm font-extrabold text-dhl-red uppercase">Reports</h3>
+              <p className="text-xs text-neutral-600">
+                Selecione os turnos e gere o primeiro ou segundo report para envio.
+              </p>
+            </header>
+            <div className="w-full max-w-sm space-y-2">
+              <BotoesReport />
+              <TelegramReport />
+            </div>
+          </section>
         </TabsContent>
       </Tabs>
     </Layout>
