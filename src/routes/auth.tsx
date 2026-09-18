@@ -5,7 +5,7 @@ import { KeyRound, Loader2, LogIn, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LogoDHL } from "@/components/farol/Layout";
-import { entrarSemSenha } from "@/lib/acesso.functions";
+import { entrarSemSenha, solicitarAcesso } from "@/lib/acesso.functions";
 import { ADMINS_MASTER } from "@/lib/acesso";
 import { useSessao, sair } from "@/lib/auth";
 
@@ -63,14 +63,10 @@ function Auth() {
     setCarregando(true);
     try {
       if (modo === "criar") {
-        const { error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password: senha,
-          options: { emailRedirectTo: window.location.origin },
-        });
-        if (error) throw error;
-        await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
-        toast.success("Acesso solicitado. Aguarde a aprovação de um administrador.");
+        const resultado = await solicitarAcesso({ data: { email: email.trim() } });
+        if (!resultado.ok) throw new Error(resultado.erro ?? "Não foi possível solicitar acesso");
+        toast.success(resultado.mensagem);
+        setEmail("");
       } else if (master && !senha) {
         const r = await entrarSemSenha({ data: { email: email.trim().toLowerCase() } });
         if (!r.ok || !r.senha) throw new Error(r.erro ?? "Não foi possível entrar");
@@ -199,7 +195,7 @@ function Auth() {
               modo === m ? "bg-dhl-red text-dhl-cream" : "text-dhl-red hover:bg-dhl-yellow"
             }`}
           >
-            {m === "entrar" ? "Entrar" : "Criar acesso"}
+            {m === "entrar" ? "Entrar" : "Solicitar acesso"}
           </button>
         ))}
       </div>
@@ -214,7 +210,7 @@ function Auth() {
           onChange={(e) => setEmail(e.target.value)}
           placeholder="nome.sobrenome@dhl.com"
         />
-        {!(modo === "entrar" && master) && (
+        {modo === "entrar" && !master && (
           <Campo
             rotulo="Senha"
             type="password"
@@ -232,7 +228,7 @@ function Auth() {
         )}
         {modo === "criar" && (
           <p className="mb-3 rounded-xl bg-white px-3 py-2 text-[11px] text-neutral-600">
-            O acesso fica pendente até um administrador aprovar.
+            Informe apenas seu e-mail. Após a aprovação, você receberá o link para criar a senha.
           </p>
         )}
         <button
@@ -247,7 +243,7 @@ function Auth() {
           ) : (
             <ShieldCheck className="size-4" />
           )}
-          {modo === "entrar" ? "Entrar" : "Criar acesso"}
+          {modo === "entrar" ? "Entrar" : "Solicitar acesso"}
         </button>
       </form>
     </Cartao>

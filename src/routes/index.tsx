@@ -8,9 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { MapaBrasil } from "@/components/hub/MapaBrasil";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
@@ -133,9 +131,7 @@ const AREAS: Area[] = [
 
 function Hub() {
   const navigate = useNavigate();
-  const [pinAberto, setPinAberto] = useState(false);
   const [mapaAberto, setMapaAberto] = useState(false);
-  const [pin, setPin] = useState("");
 
   function abrir(a: Area) {
     if (a.acao === "farol") return void navigate({ to: "/farol" });
@@ -144,19 +140,9 @@ function Hub() {
     if (a.acao === "mapa") return setMapaAberto(true);
     if (a.acao === "link" && a.url) return void window.open(a.url, "_blank", "noopener,noreferrer");
     if (a.acao === "adm") {
-      setPin("");
-      return setPinAberto(true);
+      return void navigate({ to: "/adm" });
     }
     toast.info(`${a.rotulo} está em desenvolvimento`);
-  }
-
-  function confirmarPin() {
-    if (pin.trim() === "1978") {
-      setPinAberto(false);
-      navigate({ to: "/adm" });
-    } else {
-      toast.error("PIN incorreto");
-    }
   }
 
   return (
@@ -197,25 +183,6 @@ function Hub() {
         })}
 
       </div>
-
-      <Dialog open={pinAberto} onOpenChange={setPinAberto}>
-        <DialogContent className="max-w-xs">
-          <DialogHeader>
-            <DialogTitle>Acesso ADM</DialogTitle>
-            <DialogDescription>Informe o PIN para abrir o módulo administrativo.</DialogDescription>
-          </DialogHeader>
-          <Input
-            autoFocus
-            type="password"
-            inputMode="numeric"
-            placeholder="PIN"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && confirmarPin()}
-          />
-          <Button onClick={confirmarPin}>Entrar</Button>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={mapaAberto} onOpenChange={setMapaAberto}>
         <DialogContent className="max-w-3xl border-white/10 bg-[#0a0e17] text-white">
