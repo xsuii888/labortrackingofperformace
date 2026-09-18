@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Loader2, LockKeyhole } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
@@ -6,7 +7,9 @@ import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
 import { RelatorioTexto } from "@/components/farol/RelatorioTexto";
 import { BotoesReport } from "@/components/farol/BotoesReport";
 import { TelegramReport } from "@/components/farol/TelegramReport";
+import { AprovacoesAdm } from "@/components/farol/AprovacoesAdm";
 import { BASES } from "@/lib/adm-import";
+import { useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/adm")({
   head: () => ({
@@ -31,7 +34,36 @@ export const Route = createFileRoute("/adm")({
 });
 
 function Adm() {
+  const { sessao, isLoading } = useSessao();
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow text-dhl-red">
+        <Loader2 className="size-7 animate-spin" />
+      </main>
+    );
+  }
+
+  if (!sessao.userId || !sessao.isAdmin) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow p-4">
+        <section className="w-full max-w-sm rounded-2xl border border-dhl-red/30 bg-dhl-cream p-6 text-center shadow-lg">
+          <LockKeyhole className="mx-auto mb-3 size-8 text-dhl-red" />
+          <h1 className="text-lg font-extrabold text-dhl-red uppercase">Acesso restrito</h1>
+          <p className="mt-2 text-sm text-neutral-600">Somente administradores podem abrir o ADM.</p>
+          <Link
+            to="/auth"
+            className="mt-4 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
+          >
+            Entrar
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
   const abas = [
+    { id: "aprovacoes", titulo: "Aprovações" },
     ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
     { id: "comparacao", titulo: "Comparação" },
     { id: "parcial", titulo: "Parcial em texto" },
@@ -40,7 +72,7 @@ function Adm() {
 
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
-      <Tabs defaultValue={BASES[0]!.id} className="gap-3">
+      <Tabs defaultValue="aprovacoes" className="gap-3">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream p-1.5">
           {abas.map((b) => (
             <TabsTrigger
@@ -52,6 +84,9 @@ function Adm() {
             </TabsTrigger>
           ))}
         </TabsList>
+        <TabsContent value="aprovacoes" className="mt-0">
+          <AprovacoesAdm />
+        </TabsContent>
         {BASES.map((b) => (
           <TabsContent key={b.id} value={b.id} className="mt-0">
             <PainelBaseAdm base={b.id} />

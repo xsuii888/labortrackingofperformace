@@ -14,3 +14,5 @@
 - [x] Manter a visão semanal ou mensal ao selecionar turnos.
 - [x] Mover os botões de geração de reports do Farol para o ADM.
 - [ ] Validar a gravação da ausência manual com uma sessão ADM válida.
+- [x] Criar solicitação de acesso somente por e-mail.
+- [x] Adicionar aprovações de acesso no ADM e proteger a área por perfil administrador.
