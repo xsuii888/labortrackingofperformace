@@ -21,8 +21,7 @@ export function BotoesReport() {
   const { data: ultimaAtualizacao } = useUltimaAtualizacao();
   const dia = datas?.[0];
 
-  const estaAtivo = (turnos: readonly string[]) =>
-    turnos.every((t) => filtros.turnos.includes(t));
+  const estaAtivo = (turnos: readonly string[]) => turnos.every((t) => filtros.turnos.includes(t));
 
   // Cada botão liga/desliga seus turnos, permitindo combinar mais de um.
   const aplicar = (turnos: readonly string[], ativo: boolean) => {
