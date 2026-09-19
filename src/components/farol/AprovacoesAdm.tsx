@@ -36,7 +36,10 @@ export function AprovacoesAdm() {
         const { error } = await supabase.auth.resetPasswordForEmail(resultado.email, {
           redirectTo: `${window.location.origin}/auth`,
         });
-        if (error) throw new Error(`Acesso aprovado, mas o e-mail de senha não foi enviado: ${error.message}`);
+        if (error)
+          throw new Error(
+            `Acesso aprovado, mas o e-mail de senha não foi enviado: ${error.message}`,
+          );
       }
       return resultado;
     },
@@ -48,7 +51,8 @@ export function AprovacoesAdm() {
       );
       await qc.invalidateQueries({ queryKey: ["solicitacoes-acesso"] });
     },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Não foi possível concluir"),
+    onError: (error) =>
+      toast.error(error instanceof Error ? error.message : "Não foi possível concluir"),
   });
 
   return (
@@ -79,7 +83,9 @@ export function AprovacoesAdm() {
               <div key={item.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-foreground">{item.email}</p>
-                  <p className="text-xs text-muted-foreground">Solicitado em {dataHora(item.created_at)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Solicitado em {dataHora(item.created_at)}
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button

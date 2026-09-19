@@ -14,20 +14,16 @@ export type SolicitacaoAcesso = {
   created_at: string;
 };
 
-async function garantirAdmin(context: {
-  userId: string;
-  supabase: {
-    rpc: (nome: string, parametros: Record<string, string>) => PromiseLike<{
-      data: boolean | null;
-      error: { message: string } | null;
-    }>;
-  };
-}) {
-  const { data, error } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
-  if (error || !data) throw new Error("Acesso restrito a administradores.");
+async function garantirAdmin(
+  consultar: () => PromiseLike<{
+    data: { role: string }[] | null;
+    error: { message: string } | null;
+  }>,
+) {
+  const { data, error } = await consultar();
+  if (error || !data?.some((papel) => papel.role === "admin")) {
+    throw new Error("Acesso restrito a administradores.");
+  }
 }
 
 /** Registra um pedido pendente usando apenas o e-mail. */
@@ -49,7 +45,8 @@ export const solicitarAcesso = createServerFn({ method: "POST" })
     if (existente) {
       const status = existente.status_acesso;
       if (status === "aprovado") return { ok: false, erro: "Este e-mail já possui acesso." };
-      if (status === "pendente") return { ok: true, mensagem: "Solicitação já está aguardando aprovação." };
+      if (status === "pendente")
+        return { ok: true, mensagem: "Solicitação já está aguardando aprovação." };
       return { ok: false, erro: "Esta solicitação foi recusada. Fale com um administrador." };
     }
 
@@ -77,7 +74,13 @@ export const solicitarAcesso = createServerFn({ method: "POST" })
 export const listarSolicitacoesAcesso = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<SolicitacaoAcesso[]> => {
-    await garantirAdmin(context);
+    await garantirAdmin(() =>
+      context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin"),
+    );
     const { data, error } = await context.supabase
       .from("profiles")
       .select("id,email,nome,status_acesso,created_at")
@@ -91,7 +94,13 @@ export const decidirSolicitacaoAcesso = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { userId: string; decisao: "leitura" | "admin" | "recusar" }) => data)
   .handler(async ({ data, context }) => {
-    await garantirAdmin(context);
+    await garantirAdmin(() =>
+      context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin"),
+    );
 
     const { data: perfil, error: perfilError } = await context.supabase
       .from("profiles")
@@ -169,7 +178,8 @@ export const entrarSemSenha = createServerFn({ method: "POST" })
         password: senha,
         email_confirm: true,
       });
-      if (error || !criado.user) return { ok: false, erro: error?.message ?? "Falha ao criar conta" };
+      if (error || !criado.user)
+        return { ok: false, erro: error?.message ?? "Falha ao criar conta" };
       await supabaseAdmin
         .from("profiles")
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
