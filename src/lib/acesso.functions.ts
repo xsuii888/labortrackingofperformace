@@ -14,19 +14,13 @@ export type SolicitacaoAcesso = {
   created_at: string;
 };
 
-async function garantirAdmin(context: {
-  userId: string;
-  supabase: {
-    rpc: (nome: string, parametros: Record<string, string>) => PromiseLike<{
-      data: boolean | null;
-      error: { message: string } | null;
-    }>;
-  };
-}) {
-  const { data, error } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
+async function garantirAdmin(
+  consultar: () => PromiseLike<{
+    data: boolean | null;
+    error: { message: string } | null;
+  }>,
+) {
+  const { data, error } = await consultar();
   if (error || !data) throw new Error("Acesso restrito a administradores.");
 }
 
@@ -77,7 +71,9 @@ export const solicitarAcesso = createServerFn({ method: "POST" })
 export const listarSolicitacoesAcesso = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<SolicitacaoAcesso[]> => {
-    await garantirAdmin(context);
+    await garantirAdmin(() =>
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    );
     const { data, error } = await context.supabase
       .from("profiles")
       .select("id,email,nome,status_acesso,created_at")
@@ -91,7 +87,9 @@ export const decidirSolicitacaoAcesso = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { userId: string; decisao: "leitura" | "admin" | "recusar" }) => data)
   .handler(async ({ data, context }) => {
-    await garantirAdmin(context);
+    await garantirAdmin(() =>
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    );
 
     const { data: perfil, error: perfilError } = await context.supabase
       .from("profiles")
