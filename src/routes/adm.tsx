@@ -50,7 +50,9 @@ function Adm() {
         <section className="w-full max-w-sm rounded-2xl border border-dhl-red/30 bg-dhl-cream p-6 text-center shadow-lg">
           <LockKeyhole className="mx-auto mb-3 size-8 text-dhl-red" />
           <h1 className="text-lg font-extrabold text-dhl-red uppercase">Acesso restrito</h1>
-          <p className="mt-2 text-sm text-neutral-600">Somente administradores podem abrir o ADM.</p>
+          <p className="mt-2 text-sm text-neutral-600">
+            Somente administradores podem abrir o ADM.
+          </p>
           <Link
             to="/auth"
             className="mt-4 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"

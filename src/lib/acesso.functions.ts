@@ -43,7 +43,8 @@ export const solicitarAcesso = createServerFn({ method: "POST" })
     if (existente) {
       const status = existente.status_acesso;
       if (status === "aprovado") return { ok: false, erro: "Este e-mail já possui acesso." };
-      if (status === "pendente") return { ok: true, mensagem: "Solicitação já está aguardando aprovação." };
+      if (status === "pendente")
+        return { ok: true, mensagem: "Solicitação já está aguardando aprovação." };
       return { ok: false, erro: "Esta solicitação foi recusada. Fale com um administrador." };
     }
 
@@ -167,7 +168,8 @@ export const entrarSemSenha = createServerFn({ method: "POST" })
         password: senha,
         email_confirm: true,
       });
-      if (error || !criado.user) return { ok: false, erro: error?.message ?? "Falha ao criar conta" };
+      if (error || !criado.user)
+        return { ok: false, erro: error?.message ?? "Falha ao criar conta" };
       await supabaseAdmin
         .from("profiles")
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
