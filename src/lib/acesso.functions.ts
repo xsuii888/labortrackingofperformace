@@ -16,12 +16,14 @@ export type SolicitacaoAcesso = {
 
 async function garantirAdmin(
   consultar: () => PromiseLike<{
-    data: boolean | null;
+    data: { role: string }[] | null;
     error: { message: string } | null;
   }>,
 ) {
   const { data, error } = await consultar();
-  if (error || !data) throw new Error("Acesso restrito a administradores.");
+  if (error || !data?.some((papel) => papel.role === "admin")) {
+    throw new Error("Acesso restrito a administradores.");
+  }
 }
 
 /** Registra um pedido pendente usando apenas o e-mail. */
@@ -73,7 +75,11 @@ export const listarSolicitacoesAcesso = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<SolicitacaoAcesso[]> => {
     await garantirAdmin(() =>
-      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin"),
     );
     const { data, error } = await context.supabase
       .from("profiles")
@@ -89,7 +95,11 @@ export const decidirSolicitacaoAcesso = createServerFn({ method: "POST" })
   .inputValidator((data: { userId: string; decisao: "leitura" | "admin" | "recusar" }) => data)
   .handler(async ({ data, context }) => {
     await garantirAdmin(() =>
-      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId)
+        .eq("role", "admin"),
     );
 
     const { data: perfil, error: perfilError } = await context.supabase
