@@ -137,6 +137,33 @@ export type Database = {
         }
         Relationships: []
       }
+      access_requests: {
+        Row: {
+          aprovado_em: string | null
+          created_at: string
+          email: string
+          recusado_em: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          aprovado_em?: string | null
+          created_at?: string
+          email: string
+          recusado_em?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          created_at?: string
+          email?: string
+          recusado_em?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       colaboradores_removidos: {
         Row: {
           cargo: string
