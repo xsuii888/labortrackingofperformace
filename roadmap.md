@@ -16,3 +16,4 @@
 - [x] Validar a gravação da ausência manual com uma sessão ADM válida.
 - [x] Criar solicitação de acesso somente por e-mail.
 - [x] Adicionar aprovações de acesso no ADM e proteger a área por perfil administrador.
+- [ ] Concluir acesso ao site somente por e-mail e restaurar o ADM exclusivamente por PIN.
