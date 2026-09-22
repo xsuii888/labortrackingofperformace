@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { chaveNome } from "@/lib/import-utils";
+import { exigirSessaoAdm } from "@/lib/adm-session.server";
 
 export type ColaboradorAusencia = {
   registro: string;
@@ -33,18 +33,9 @@ const ausenciaSchema = z.object({
 });
 
 export const listarColaboradoresAusencia = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<ColaboradorAusencia[]> => {
-    const { data: papeis } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin");
-    if (!papeis?.length) throw new Error("Acesso restrito aos administradores");
-
-    // As tabelas ABS podem não constar no tipo gerado em ambientes antigos.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const client = context.supabase as any;
+  .handler(async (): Promise<ColaboradorAusencia[]> => {
+    exigirSessaoAdm();
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
     const { data, error } = await client
       .from("abs_head_count")
       .select("registro,nome,cargo,gestor,turno,filial")
@@ -60,18 +51,10 @@ export const listarColaboradoresAusencia = createServerFn({ method: "GET" })
   });
 
 export const salvarAusenciaManual = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ausenciaSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const { data: papeis } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId)
-      .eq("role", "admin");
-    if (!papeis?.length) throw new Error("Acesso restrito aos administradores");
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const client = context.supabase as any;
+  .handler(async ({ data }) => {
+    exigirSessaoAdm();
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
     const { data: colaborador, error: erroColaborador } = await client
       .from("abs_head_count")
       .select("registro,nome,cargo,gestor,turno,filial")

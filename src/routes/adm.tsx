@@ -1,7 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Loader2, LockKeyhole } from "lucide-react";
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, LockKeyhole, LogOut } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Layout } from "@/components/farol/Layout";
+import { Layout, LogoDHL } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { ComparacaoBases } from "@/components/farol/ComparacaoBases";
 import { RelatorioTexto } from "@/components/farol/RelatorioTexto";
@@ -9,23 +15,15 @@ import { BotoesReport } from "@/components/farol/BotoesReport";
 import { TelegramReport } from "@/components/farol/TelegramReport";
 import { AprovacoesAdm } from "@/components/farol/AprovacoesAdm";
 import { BASES } from "@/lib/adm-import";
-import { useSessao } from "@/lib/auth";
+import { entrarAdm, sairAdm, verificarSessaoAdm } from "@/lib/acesso.functions";
 
 export const Route = createFileRoute("/adm")({
   head: () => ({
     meta: [
       { title: "ADM · Importação de Bases | Operação DHL" },
-      {
-        name: "description",
-        content:
-          "Central de importação das bases User Maintenance, Report Summary, ABS Head Count e ABS Ausência, com histórico e validação automática.",
-      },
+      { name: "description", content: "Central administrativa de importações, aprovações e reports da operação DHL." },
       { property: "og:title", content: "ADM · Importação de Bases | Operação DHL" },
-      {
-        property: "og:description",
-        content:
-          "Envio de planilhas Excel e CSV com detecção automática de formato, validação de colunas e histórico de importações.",
-      },
+      { property: "og:description", content: "Central administrativa de bases e reports da operação DHL." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -34,31 +32,46 @@ export const Route = createFileRoute("/adm")({
 });
 
 function Adm() {
-  const { sessao, isLoading } = useSessao();
+  const qc = useQueryClient();
+  const verificar = useServerFn(verificarSessaoAdm);
+  const entrar = useServerFn(entrarAdm);
+  const encerrar = useServerFn(sairAdm);
+  const [pin, setPin] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const sessao = useQuery({ queryKey: ["sessao-adm"], queryFn: () => verificar(), retry: false });
 
-  if (isLoading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow text-dhl-red">
-        <Loader2 className="size-7 animate-spin" />
-      </main>
-    );
+  async function autenticar(evento: React.FormEvent) {
+    evento.preventDefault();
+    setEnviando(true);
+    try {
+      await entrar({ data: { pin } });
+      setPin("");
+      await qc.invalidateQueries({ queryKey: ["sessao-adm"] });
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Não foi possível entrar no ADM.");
+    } finally {
+      setEnviando(false);
+    }
   }
 
-  if (!sessao.userId || !sessao.isAdmin) {
+  if (sessao.isLoading) {
+    return <main className="flex min-h-screen items-center justify-center bg-dhl-yellow text-dhl-red"><Loader2 className="size-7 animate-spin" /></main>;
+  }
+
+  if (!sessao.data?.autorizado) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-dhl-yellow p-4">
         <section className="w-full max-w-sm rounded-2xl border border-dhl-red/30 bg-dhl-cream p-6 text-center shadow-lg">
-          <LockKeyhole className="mx-auto mb-3 size-8 text-dhl-red" />
-          <h1 className="text-lg font-extrabold text-dhl-red uppercase">Acesso restrito</h1>
-          <p className="mt-2 text-sm text-neutral-600">
-            Somente administradores podem abrir o ADM.
-          </p>
-          <Link
-            to="/auth"
-            className="mt-4 inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
-          >
-            Entrar
-          </Link>
+          <LogoDHL className="text-4xl" />
+          <LockKeyhole className="mx-auto my-3 size-8 text-dhl-red" />
+          <h1 className="text-lg font-extrabold text-dhl-red uppercase">Acesso ao ADM</h1>
+          <p className="mt-2 text-sm text-neutral-600">Informe o PIN administrativo.</p>
+          <form onSubmit={autenticar} className="mt-4 space-y-3">
+            <Input aria-label="PIN administrativo" type="password" inputMode="numeric" autoComplete="off" required value={pin} onChange={(e) => setPin(e.target.value)} className="bg-white text-center text-lg" />
+            <Button type="submit" disabled={enviando} className="w-full">
+              {enviando ? <Loader2 className="animate-spin" /> : <LockKeyhole />} Entrar no ADM
+            </Button>
+          </form>
         </section>
       </main>
     );
@@ -74,44 +87,21 @@ function Adm() {
 
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
+      <div className="mb-2 flex justify-end">
+        <Button variant="outline" size="sm" onClick={async () => { await encerrar(); qc.clear(); window.location.reload(); }}><LogOut /> Sair do ADM</Button>
+      </div>
       <Tabs defaultValue="aprovacoes" className="gap-3">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream p-1.5">
-          {abas.map((b) => (
-            <TabsTrigger
-              key={b.id}
-              value={b.id}
-              className="rounded-xl px-3 py-1.5 text-[11px] font-bold text-dhl-red uppercase transition-all data-[state=active]:bg-dhl-red data-[state=active]:text-dhl-cream data-[state=active]:shadow"
-            >
-              {b.titulo}
-            </TabsTrigger>
-          ))}
+          {abas.map((b) => <TabsTrigger key={b.id} value={b.id} className="rounded-xl px-3 py-1.5 text-[11px] font-bold text-dhl-red uppercase transition-all data-[state=active]:bg-dhl-red data-[state=active]:text-dhl-cream data-[state=active]:shadow">{b.titulo}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="aprovacoes" className="mt-0">
-          <AprovacoesAdm />
-        </TabsContent>
-        {BASES.map((b) => (
-          <TabsContent key={b.id} value={b.id} className="mt-0">
-            <PainelBaseAdm base={b.id} />
-          </TabsContent>
-        ))}
-        <TabsContent value="comparacao" className="mt-0">
-          <ComparacaoBases />
-        </TabsContent>
-        <TabsContent value="parcial" className="mt-0">
-          <RelatorioTexto />
-        </TabsContent>
+        <TabsContent value="aprovacoes" className="mt-0"><AprovacoesAdm /></TabsContent>
+        {BASES.map((b) => <TabsContent key={b.id} value={b.id} className="mt-0"><PainelBaseAdm base={b.id} /></TabsContent>)}
+        <TabsContent value="comparacao" className="mt-0"><ComparacaoBases /></TabsContent>
+        <TabsContent value="parcial" className="mt-0"><RelatorioTexto /></TabsContent>
         <TabsContent value="reports" className="mt-0">
           <section className="flex flex-col gap-3 rounded-2xl border border-dhl-red/30 bg-white p-4 shadow-sm">
-            <header>
-              <h3 className="text-sm font-extrabold text-dhl-red uppercase">Reports</h3>
-              <p className="text-xs text-neutral-600">
-                Selecione os turnos e gere o primeiro ou segundo report para envio.
-              </p>
-            </header>
-            <div className="w-full max-w-sm space-y-2">
-              <BotoesReport />
-              <TelegramReport />
-            </div>
+            <header><h3 className="text-sm font-extrabold text-dhl-red uppercase">Reports</h3><p className="text-xs text-neutral-600">Selecione os turnos e gere o primeiro ou segundo report para envio.</p></header>
+            <div className="w-full max-w-sm space-y-2"><BotoesReport /><TelegramReport /></div>
           </section>
         </TabsContent>
       </Tabs>

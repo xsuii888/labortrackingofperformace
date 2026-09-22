@@ -1,200 +1,112 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { deleteCookie, setCookie } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { ADM_COOKIE, criarTokenAdm, exigirSessaoAdm, sessaoAdmValida } from "./adm-session.server";
 
-/** Contas que entram sem senha e nascem administradoras. */
-export const ADMINS_MASTER = ["isaac.silva@dhl.com", "vinicius.alves@dhl.com"];
-
-type Resultado = { ok: boolean; erro?: string; senha?: string };
+const emailSchema = z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(254);
 
 export type SolicitacaoAcesso = {
-  id: string;
   email: string;
-  nome: string;
-  status_acesso: "pendente" | "aprovado" | "recusado";
+  status: "pendente" | "aprovado" | "recusado";
   created_at: string;
 };
 
-async function garantirAdmin(
-  consultar: () => PromiseLike<{
-    data: { role: string }[] | null;
-    error: { message: string } | null;
-  }>,
-) {
-  const { data, error } = await consultar();
-  if (error || !data?.some((papel) => papel.role === "admin")) {
-    throw new Error("Acesso restrito a administradores.");
-  }
+async function clienteAdmin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
-/** Registra um pedido pendente usando apenas o e-mail. */
 export const solicitarAcesso = createServerFn({ method: "POST" })
-  .inputValidator((data: { email: string }) => data)
+  .inputValidator((input: unknown) => z.object({ email: emailSchema }).parse(input))
   .handler(async ({ data }) => {
-    const email = (data.email ?? "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return { ok: false, erro: "Informe um e-mail válido." };
-    }
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: existente } = await supabaseAdmin
-      .from("profiles")
-      .select("status_acesso")
-      .eq("email", email)
+    const admin = await clienteAdmin();
+    const { data: existente, error: buscaErro } = await admin
+      .from("access_requests")
+      .select("status")
+      .eq("email", data.email)
       .maybeSingle();
+    if (buscaErro) throw new Error("Não foi possível consultar o acesso.");
+    if (existente?.status === "aprovado") return { status: "aprovado" as const };
+    if (existente?.status === "pendente") return { status: "pendente" as const };
+    if (existente?.status === "recusado") return { status: "recusado" as const };
 
-    if (existente) {
-      const status = existente.status_acesso;
-      if (status === "aprovado") return { ok: false, erro: "Este e-mail já possui acesso." };
-      if (status === "pendente")
-        return { ok: true, mensagem: "Solicitação já está aguardando aprovação." };
-      return { ok: false, erro: "Esta solicitação foi recusada. Fale com um administrador." };
-    }
-
-    const senhaTemporaria = `Dhl!${crypto.randomUUID()}9a`;
-    const { data: criada, error } = await supabaseAdmin.auth.admin.createUser({
-      email,
-      password: senhaTemporaria,
-      email_confirm: true,
+    const { error } = await admin.from("access_requests").insert({
+      email: data.email,
+      status: "pendente",
     });
-    if (error || !criada.user) {
-      if (error?.message.toLowerCase().includes("already")) {
-        return { ok: true, mensagem: "Solicitação já está aguardando aprovação." };
-      }
-      return { ok: false, erro: "Não foi possível registrar a solicitação." };
-    }
-
-    await supabaseAdmin
-      .from("profiles")
-      .update({ status_acesso: "pendente", senha_definida: false })
-      .eq("id", criada.user.id);
-
-    return { ok: true, mensagem: "Solicitação enviada. Aguarde a aprovação de um administrador." };
+    if (error) throw new Error("Não foi possível registrar a solicitação.");
+    return { status: "pendente" as const };
   });
 
-export const listarSolicitacoesAcesso = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<SolicitacaoAcesso[]> => {
-    await garantirAdmin(() =>
-      context.supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", context.userId)
-        .eq("role", "admin"),
-    );
-    const { data, error } = await context.supabase
-      .from("profiles")
-      .select("id,email,nome,status_acesso,created_at")
-      .eq("status_acesso", "pendente")
+export const validarAcesso = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ email: emailSchema }).parse(input))
+  .handler(async ({ data }) => {
+    const admin = await clienteAdmin();
+    const { data: registro, error } = await admin
+      .from("access_requests")
+      .select("status")
+      .eq("email", data.email)
+      .maybeSingle();
+    if (error) throw new Error("Não foi possível validar o acesso.");
+    return { status: registro?.status ?? ("nao_solicitado" as const) };
+  });
+
+export const verificarSessaoAdm = createServerFn({ method: "GET" }).handler(async () => ({
+  autorizado: sessaoAdmValida(),
+}));
+
+export const entrarAdm = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ pin: z.string().trim().min(1).max(32) }).parse(input))
+  .handler(async ({ data }) => {
+    const pin = process.env["ADM_PIN"];
+    if (!pin || data.pin !== pin) throw new Error("PIN incorreto.");
+    setCookie(ADM_COOKIE, criarTokenAdm(), {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: process.env["NODE_ENV"] === "production",
+      path: "/",
+      maxAge: 8 * 60 * 60,
+    });
+    return { autorizado: true };
+  });
+
+export const sairAdm = createServerFn({ method: "POST" }).handler(async () => {
+  deleteCookie(ADM_COOKIE, { path: "/" });
+  return { ok: true };
+});
+
+export const listarSolicitacoesAcesso = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SolicitacaoAcesso[]> => {
+    exigirSessaoAdm();
+    const admin = await clienteAdmin();
+    const { data, error } = await admin
+      .from("access_requests")
+      .select("email,status,created_at")
+      .eq("status", "pendente")
       .order("created_at", { ascending: true });
     if (error) throw new Error(error.message);
     return (data ?? []) as SolicitacaoAcesso[];
-  });
+  },
+);
 
 export const decidirSolicitacaoAcesso = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data: { userId: string; decisao: "leitura" | "admin" | "recusar" }) => data)
-  .handler(async ({ data, context }) => {
-    await garantirAdmin(() =>
-      context.supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", context.userId)
-        .eq("role", "admin"),
-    );
-
-    const { data: perfil, error: perfilError } = await context.supabase
-      .from("profiles")
-      .select("email")
-      .eq("id", data.userId)
-      .single();
-    if (perfilError || !perfil) throw new Error("Solicitação não encontrada.");
-
-    if (data.decisao === "recusar") {
-      const { error } = await context.supabase
-        .from("profiles")
-        .update({ status_acesso: "recusado" })
-        .eq("id", data.userId);
-      if (error) throw new Error(error.message);
-      await context.supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", data.userId)
-        .eq("role", "admin");
-      return { ok: true, email: perfil.email, aprovado: false };
-    }
-
-    if (data.decisao === "admin") {
-      const { error } = await context.supabase
-        .from("user_roles")
-        .upsert({ user_id: data.userId, role: "admin" }, { onConflict: "user_id,role" });
-      if (error) throw new Error(error.message);
-    } else {
-      const { error } = await context.supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", data.userId)
-        .eq("role", "admin");
-      if (error) throw new Error(error.message);
-    }
-
-    const { error } = await context.supabase
-      .from("profiles")
+  .inputValidator((input: unknown) =>
+    z.object({ email: emailSchema, decisao: z.enum(["aprovar", "recusar"]) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    exigirSessaoAdm();
+    const admin = await clienteAdmin();
+    const aprovado = data.decisao === "aprovar";
+    const agora = new Date().toISOString();
+    const { error } = await admin
+      .from("access_requests")
       .update({
-        status_acesso: "aprovado",
-        senha_definida: false,
-        aprovado_por: context.userId,
-        aprovado_em: new Date().toISOString(),
+        status: aprovado ? "aprovado" : "recusado",
+        aprovado_em: aprovado ? agora : null,
+        recusado_em: aprovado ? null : agora,
       })
-      .eq("id", data.userId);
+      .eq("email", data.email)
+      .eq("status", "pendente");
     if (error) throw new Error(error.message);
-
-    return { ok: true, email: perfil.email, aprovado: true };
-  });
-
-/**
- * Entrada sem senha das duas contas master. Gera uma senha temporária de uso
- * único para a sessão; logo depois o usuário define a senha definitiva.
- */
-export const entrarSemSenha = createServerFn({ method: "POST" })
-  .inputValidator((data: { email: string }) => data)
-  .handler(async ({ data }): Promise<Resultado> => {
-    const email = (data.email ?? "").trim().toLowerCase();
-    if (!ADMINS_MASTER.includes(email))
-      return { ok: false, erro: "Este e-mail precisa de senha para entrar." };
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const senha = `Dhl!${crypto.randomUUID()}`;
-
-    const { data: perfil } = await supabaseAdmin
-      .from("profiles")
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .select("id,senha_definida" as any)
-      .eq("email", email)
-      .maybeSingle();
-
-    if (!perfil) {
-      const { data: criado, error } = await supabaseAdmin.auth.admin.createUser({
-        email,
-        password: senha,
-        email_confirm: true,
-      });
-      if (error || !criado.user)
-        return { ok: false, erro: error?.message ?? "Falha ao criar conta" };
-      await supabaseAdmin
-        .from("profiles")
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .update({ senha_definida: false, status_acesso: "aprovado" } as any)
-        .eq("id", criado.user.id);
-      return { ok: true, senha };
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const p = perfil as any;
-    if (p.senha_definida) return { ok: false, erro: "Esta conta já tem senha. Informe a senha." };
-
-    const { error } = await supabaseAdmin.auth.admin.updateUserById(p.id as string, {
-      password: senha,
-    });
-    if (error) return { ok: false, erro: error.message };
-    return { ok: true, senha };
+    return { ok: true, aprovado };
   });

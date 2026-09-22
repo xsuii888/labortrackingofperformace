@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FiltrosProvider } from "../lib/farol-data";
 import { Toaster } from "../components/ui/sonner";
+import { SiteAccessGate } from "../lib/site-access";
 
 
 function NotFoundComponent() {
@@ -126,7 +127,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <FiltrosProvider>
-        <Outlet />
+        <SiteAccessGate>
+          <Outlet />
+        </SiteAccessGate>
       </FiltrosProvider>
       <Toaster position="top-right" richColors />
     </QueryClientProvider>
