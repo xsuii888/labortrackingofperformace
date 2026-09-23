@@ -1,0 +1,1 @@
+DELETE FROM public.access_requests WHERE email = 'validacao.farol.1790128388@example.com';
