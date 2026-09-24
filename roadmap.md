@@ -17,3 +17,4 @@
 - [x] Criar solicitação de acesso somente por e-mail.
 - [x] Adicionar aprovações de acesso no ADM e proteger a área por perfil administrador.
 - [x] Concluir acesso ao site somente por e-mail e restaurar o ADM exclusivamente por PIN.
+- [ ] Corrigir a data de inclusão para considerar somente a primeira aparição no ABS Head Count e restaurar o histórico ocultado.

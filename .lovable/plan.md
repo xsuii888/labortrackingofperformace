@@ -1,14 +1,22 @@
-# Restaurar dados dos dias anteriores
+# Corrigir a data de inclusão do Head Count
 
 ## Objetivo
-- Corrigir a data de início que ficou aplicada a todo o Head Count e escondeu o histórico anterior a 23/09.
+- Restaurar os dias históricos ocultados.
+- Definir a data de inclusão exclusivamente pela primeira vez em que cada colaborador aparece no ABS Head Count.
 
 ## Alterações
-1. Identificar os colaboradores atuais que já possuem lançamentos anteriores a 23/09 por meio do vínculo Registro → User Maintenance → Report Summary.
-2. Restaurar a participação histórica desses colaboradores sem remover a regra de vigência para novas inclusões.
-3. Ajustar a migração da regra de vigência para que cadastros já existentes sejam tratados como históricos em novas instalações.
+1. Tratar os colaboradores que já existiam antes da regra como histórico legado, sem limitar os dias anteriores.
+2. Criar um registro permanente da primeira aparição de cada matrícula no ABS Head Count.
+3. Nas próximas importações, manter a primeira data já registrada, inclusive se a pessoa sair em uma substituição e reaparecer depois.
+4. Para uma matrícula nunca vista, gravar o dia da primeira importação no Head Count.
+5. Não usar lançamentos, ausências, User Maintenance ou qualquer outra base para definir essa data.
 
 ## Validação
-- Confirmar que dias anteriores a 23/09 voltam a exibir colaboradores e lançamentos.
-- Confirmar que colaboradores realmente novos continuam sem aparecer antes de sua data de inclusão.
-- Verificar a visão diária, semanal e mensal sem alterar os demais filtros ou cálculos.
+- Confirmar que os dias anteriores a 23/09 voltam a mostrar os colaboradores legados.
+- Confirmar que uma matrícula nova não aparece antes do dia de sua primeira inclusão.
+- Confirmar que substituir o Head Count não reinicia datas já registradas.
+- Verificar as visões diária, semanal e mensal sem alterar os demais filtros ou cálculos.
+
+## Detalhes técnicos
+- O histórico permanente será identificado pela matrícula normalizada para evitar diferenças de pontuação ou espaços.
+- A regra existente de corte por data continuará igual; será corrigida apenas a origem da data de inclusão.
