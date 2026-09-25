@@ -1,4 +1,5 @@
 import { Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useDatasDisponiveis, useFiltros, useUltimaAtualizacao } from "@/lib/farol-data";
 
 const PRESETS = [
@@ -14,11 +15,29 @@ function fmtDataHora(iso: string | null | undefined) {
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+export function RelogioAtualizacao() {
+  const { data: ultimaAtualizacao } = useUltimaAtualizacao();
+
+  return (
+    <div className="group relative">
+      <Button
+        type="button"
+        aria-label="Horário da última atualização"
+        className="h-auto w-full rounded-2xl border border-dhl-red/40 bg-dhl-red py-1.5 text-dhl-cream shadow-sm transition-all hover:-translate-y-0.5 hover:bg-dhl-red hover:shadow-md"
+      >
+        <Clock size={15} strokeWidth={2.5} />
+      </Button>
+      <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded-lg border border-dhl-red/30 bg-white px-2.5 py-1.5 text-[10px] font-bold whitespace-nowrap text-dhl-red opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+        Atualizado em {fmtDataHora(ultimaAtualizacao)}
+      </div>
+    </div>
+  );
+}
+
 /** Atalhos de recorte diário: dia mais recente + turnos definidos (seleção múltipla). */
 export function BotoesReport() {
   const { filtros, setFiltros } = useFiltros();
   const { data: datas } = useDatasDisponiveis();
-  const { data: ultimaAtualizacao } = useUltimaAtualizacao();
   const dia = datas?.[0];
 
   const estaAtivo = (turnos: readonly string[]) => turnos.every((t) => filtros.turnos.includes(t));
@@ -60,18 +79,7 @@ export function BotoesReport() {
           );
         })}
       </div>
-      <div className="group relative">
-        <button
-          type="button"
-          aria-label="Horário da última atualização"
-          className="flex w-full items-center justify-center rounded-2xl border border-dhl-red/40 bg-dhl-red py-1.5 text-dhl-cream shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-        >
-          <Clock size={15} strokeWidth={2.5} />
-        </button>
-        <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 rounded-lg border border-dhl-red/30 bg-white px-2.5 py-1.5 text-[10px] font-bold whitespace-nowrap text-dhl-red opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-          Atualizado em {fmtDataHora(ultimaAtualizacao)}
-        </div>
-      </div>
+      <RelogioAtualizacao />
     </div>
   );
 }
