@@ -27,8 +27,6 @@ export type HeadCount = {
   escala: string;
   usuario: string;
   user_norm: string;
-  /** Primeiro dia em que o colaborador integra o Farol; nulo preserva o histórico legado. */
-  data_inicio: string | null;
 };
 
 /** Report Summary — lançamentos do dia. */
@@ -227,9 +225,7 @@ export function buildRows(
     if (a.nome_norm) ausPorNome.set(a.nome_norm, a);
   }
 
-  return hc
-    .filter((h) => !h.data_inicio || data >= h.data_inicio)
-    .map((h) => {
+  return hc.map((h) => {
       const reg = chaveRegistro(h.registro);
       const um = umPorRegistro.get(reg);
       const usuario = usuarioDe.get(reg) ?? "";
@@ -276,7 +272,7 @@ export function buildRows(
         considerado: escalado && !ausente,
         marcas,
       };
-    });
+  });
 }
 
 /** Somente auxiliares logísticos I e II (usado na tabela de colaboradores). */

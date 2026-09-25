@@ -96,7 +96,7 @@ export function useFarolData(datasSel: string[]) {
       const [hcTodos, users] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
-          "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm,data_inicio",
+          "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
         ),
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
       ]);
