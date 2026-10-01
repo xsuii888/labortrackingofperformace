@@ -79,6 +79,13 @@ export function BotoesReport() {
           );
         })}
       </div>
+      <button
+        type="button"
+        onClick={() => setFiltros((p) => ({ ...p, hubLr: !p.hubLr }))}
+        className={classe(filtros.hubLr)}
+      >
+        HUB/LR
+      </button>
       <RelogioAtualizacao />
     </div>
   );

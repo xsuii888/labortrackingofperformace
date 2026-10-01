@@ -127,12 +127,16 @@ export function FiltrosPanel() {
         : resumoDe(filtros.datas);
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
+  // HUB e LR ficam fora do Farol normal e só aparecem no modo HUB/LR.
   const filiais = useMemo(() => {
-    const lista = [...new Set(todas.map((r) => r.filial))].filter(Boolean).sort();
+    const lista = [...new Set(todas.map((r) => r.filial))]
+      .filter(Boolean)
+      .filter((f) => (filtros.hubLr ? ehHubLr(f) : !ehHubLr(f)))
+      .sort();
     return filtros.regioes.length
       ? lista.filter((f) => filtros.regioes.includes(regiaoDaFilial(f)))
       : lista;
-  }, [todas, filtros.regioes]);
+  }, [todas, filtros.regioes, filtros.hubLr]);
 
   const unicos = (get: (r: (typeof todas)[number]) => string) =>
     [...new Set(todas.map(get))].filter(Boolean).sort();
