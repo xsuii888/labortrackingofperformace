@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useDatasDisponiveis, useFiltros, useUltimaAtualizacao } from "@/lib/farol-data";
+import { useFiltros, useUltimaAtualizacao } from "@/lib/farol-data";
 
 const PRESETS = [
   { rotulo: "1 Turno", turnos: ["1º TURNO"] },
@@ -37,17 +37,14 @@ export function RelogioAtualizacao() {
 /** Atalhos de recorte diário: dia mais recente + turnos definidos (seleção múltipla). */
 export function BotoesReport() {
   const { filtros, setFiltros } = useFiltros();
-  const { data: datas } = useDatasDisponiveis();
-  const dia = datas?.[0];
 
   const estaAtivo = (turnos: readonly string[]) => turnos.every((t) => filtros.turnos.includes(t));
 
   // Cada botão liga/desliga seus turnos, permitindo combinar mais de um.
+  // Mantém as datas e a visão atuais; só liga/desliga os turnos.
   const aplicar = (turnos: readonly string[], ativo: boolean) => {
-    if (!dia) return;
     setFiltros((p) => ({
       ...p,
-      datas: p.datas.length === 1 && p.datas[0] === dia ? p.datas : [dia],
       turnos: ativo
         ? p.turnos.filter((t) => !turnos.includes(t))
         : [...new Set([...p.turnos, ...turnos])],
@@ -70,7 +67,6 @@ export function BotoesReport() {
             <button
               key={p.rotulo}
               type="button"
-              disabled={!dia}
               onClick={() => aplicar(p.turnos, ativo)}
               className={classe(ativo)}
             >
