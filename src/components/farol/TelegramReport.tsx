@@ -12,7 +12,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { REGIOES, aplicaFiltros, siglaFilial, type ColabRow } from "@/lib/farol";
+import {
+  FILIAIS_HUB_LR,
+  REGIOES,
+  aplicaFiltros,
+  ehHubLr,
+  siglaFilial,
+  type ColabRow,
+} from "@/lib/farol";
 import { useFarol, useFiltros } from "@/lib/farol-data";
 import { gerarTextoReport } from "@/lib/report-text";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
