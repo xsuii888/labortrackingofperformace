@@ -333,7 +333,7 @@ export function TelegramReport() {
   }, [todas]);
   const filiaisSelecionadas = useMemo(
     () =>
-      Object.entries(REGIOES).flatMap(([regiao, siglas]) =>
+      Object.entries({ ...REGIOES, "HUB/LR": FILIAIS_HUB_LR }).flatMap(([regiao, siglas]) =>
         regioes.includes(regiao)
           ? siglas
               .map((sigla) => filiaisDisponiveis.get(sigla))
@@ -347,7 +347,13 @@ export function TelegramReport() {
     filiaisSelecionadas.forEach((filial) => {
       resultado.set(
         filial,
-        aplicaFiltros(todas, { ...filtros, regioes: [], filiais: [filial], turnos: [] }),
+        aplicaFiltros(todas, {
+          ...filtros,
+          regioes: [],
+          filiais: [filial],
+          turnos: [],
+          hubLr: ehHubLr(filial),
+        }),
       );
     });
     return resultado;
@@ -431,7 +437,7 @@ export function TelegramReport() {
         <fieldset className="rounded-lg border border-dhl-red/30 bg-white p-3">
           <legend className="px-1 text-xs font-extrabold text-dhl-red uppercase">Regiões</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-3">
-            {Object.entries(REGIOES).map(([regiao, siglas]) => {
+            {Object.entries({ ...REGIOES, "HUB/LR": FILIAIS_HUB_LR }).map(([regiao, siglas]) => {
               const quantidade = siglas.filter((sigla) => filiaisDisponiveis.has(sigla)).length;
               return (
                 <label
