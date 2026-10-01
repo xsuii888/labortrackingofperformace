@@ -18,3 +18,4 @@
 - [x] Adicionar aprovações de acesso no ADM e proteger a área por perfil administrador.
 - [x] Concluir acesso ao site somente por e-mail e restaurar o ADM exclusivamente por PIN.
 - [x] Remover a regra de data de admissão e restaurar a contabilização histórica dos colaboradores.
+- [x] Restaurar botões de turno no Farol, isolar HUB/LR atrás de botão próprio e incluí-los no report automático.
