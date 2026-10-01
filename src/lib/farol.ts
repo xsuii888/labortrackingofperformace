@@ -80,6 +80,13 @@ export type ColabRow = HeadCount & {
   marcas: Record<Atividade, { feito: boolean; tempo: number | null }>;
 };
 
+/** Filiais especiais: ficam fora do Farol normal e aparecem só no modo HUB/LR. */
+export const FILIAIS_HUB_LR = ["HUB", "LR"];
+
+export function ehHubLr(filial: string) {
+  return FILIAIS_HUB_LR.includes(siglaFilial(filial));
+}
+
 export type Filtros = {
   datas: string[];
   regioes: string[];
@@ -87,6 +94,8 @@ export type Filtros = {
   turnos: string[];
   gestores: string[];
   status: string[];
+  /** Quando ativo, mostra somente HUB e LR; quando inativo, esconde as duas. */
+  hubLr: boolean;
 };
 
 export const FILTROS_PADRAO = (datas: string[]): Filtros => ({
@@ -96,6 +105,7 @@ export const FILTROS_PADRAO = (datas: string[]): Filtros => ({
   turnos: [],
   gestores: [],
   status: [],
+  hubLr: false,
 });
 
 export function fmtTempo(seg: number | null | undefined) {
@@ -290,6 +300,7 @@ export function aplicaFiltros(rows: ColabRow[], f: Filtros) {
   const ok = (sel: string[], v: string) => !sel.length || sel.includes(v);
   return rows.filter(
     (r) =>
+      (f.hubLr ? ehHubLr(r.filial) : !ehHubLr(r.filial)) &&
       ok(f.regioes, r.regiao) &&
       ok(f.filiais, r.filial) &&
       ok(f.turnos, r.turno) &&
