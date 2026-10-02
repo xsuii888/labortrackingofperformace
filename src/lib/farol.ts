@@ -192,6 +192,7 @@ export function buildRows(
   aus: Ausencia[],
   data: string,
   trabalhaNoDia: (escala: string, data: string) => boolean,
+  primeiros?: { usuario: string; dia: string }[],
 ): ColabRow[] {
   // Registro do ABS Head Count → linha do User Maintenance (coluna B = registro).
   const umPorRegistro = new Map<string, UserMaint>();
@@ -235,7 +236,23 @@ export function buildRows(
     if (a.nome_norm) ausPorNome.set(a.nome_norm, a);
   }
 
-  return hc.map((h) => {
+  // Colaborador só entra a partir do primeiro dia em que teve lançamento.
+  let hcVigente = hc;
+  if (primeiros) {
+    const primeiroPorReg = new Map<string, string>();
+    for (const p of primeiros) {
+      const k = chave(p.usuario);
+      const reg = registroPorUsuario.get(k) ?? porNome.get(k) ?? chaveRegistro(k);
+      const atual = primeiroPorReg.get(reg);
+      if (!atual || p.dia < atual) primeiroPorReg.set(reg, p.dia);
+    }
+    hcVigente = hc.filter((h) => {
+      const ini = primeiroPorReg.get(chaveRegistro(h.registro));
+      return !!ini && ini <= data;
+    });
+  }
+
+  return hcVigente.map((h) => {
     const reg = chaveRegistro(h.registro);
     const um = umPorRegistro.get(reg);
     const usuario = usuarioDe.get(reg) ?? "";

@@ -42,6 +42,22 @@ async function fetchAll<T>(table: string, cols: string, filtro?: { campo: string
   return out;
 }
 
+/** Primeiro dia com lançamento de cada usuário (Report Summary). */
+async function fetchPrimeiros() {
+  const out: { usuario: string; dia: string }[] = [];
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase as any)
+      .rpc("primeiro_lancamento_por_usuario")
+      .range(from, from + size - 1);
+    if (error) throw error;
+    out.push(...((data ?? []) as { usuario: string; dia: string }[]));
+    if (!data || data.length < size) break;
+  }
+  return out;
+}
+
 export function useDatasDisponiveis() {
   return useQuery({
     queryKey: ["datas"],
@@ -93,12 +109,13 @@ export function useFarolData(datasSel: string[]) {
     queryKey: ["farol", chaveDatas],
     queryFn: async () => {
       const dias = chaveDatas.split(",").filter(Boolean);
-      const [hcTodos, users] = await Promise.all([
+      const [hcTodos, users, primeiros] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
         ),
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
+        fetchPrimeiros(),
       ]);
       // Todo o farol (gráficos, ranking, turnos e tabela) considera só AUX LOG I e II.
       const hc = hcTodos.filter((h) => ehAuxiliar(h.cargo));
@@ -115,7 +132,7 @@ export function useFarolData(datasSel: string[]) {
               valor: dia,
             }),
           ]);
-          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia);
+          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros);
         }),
       );
       return porDia.flat();
