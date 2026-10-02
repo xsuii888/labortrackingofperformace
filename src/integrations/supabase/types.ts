@@ -583,7 +583,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      primeiro_lancamento_por_usuario: {
+        Args: never
+        Returns: {
+          dia: string
+          usuario: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "user"
