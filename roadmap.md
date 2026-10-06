@@ -19,3 +19,6 @@
 - [x] Concluir acesso ao site somente por e-mail e restaurar o ADM exclusivamente por PIN.
 - [x] Remover a regra de data de admissão e restaurar a contabilização histórica dos colaboradores.
 - [x] Restaurar botões de turno no Farol, isolar HUB/LR atrás de botão próprio e incluí-los no report automático.
+- [ ] Remover Comparação e Parcial em texto e deixar apenas 1º/2º Report no ADM.
+- [ ] Adicionar resumo regional do dia anterior com data selecionável e captura dos gráficos sem colaboradores.
+- [ ] Validar cálculos e preparação do report na tela.

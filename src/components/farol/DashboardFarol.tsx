@@ -11,6 +11,8 @@ import {
   porFilialNoTurno,
   rankingFiliais,
   turnosDisponiveis,
+  type ColabRow,
+  type Filtros,
 } from "@/lib/farol";
 import { useFarol, useFiltros } from "@/lib/farol-data";
 
@@ -18,6 +20,20 @@ import { useFarol, useFiltros } from "@/lib/farol-data";
 export function DashboardFarol() {
   const { rows, todas, comDados, isLoading } = useFarol();
   const { filtros, toggleFilial, setFiltros } = useFiltros();
+
+  return <DashboardFarolDados rows={rows} todas={todas} comDados={comDados} isLoading={isLoading} filtros={filtros} toggleFilial={toggleFilial} setFiltros={setFiltros} />;
+}
+
+/** Reutiliza os mesmos gráficos e cálculos para a captura do report diário. */
+export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros, toggleFilial, setFiltros }: {
+  rows: ColabRow[];
+  todas: ColabRow[];
+  comDados: Set<string>;
+  isLoading: boolean;
+  filtros: Filtros;
+  toggleFilial: (filial: string) => void;
+  setFiltros: (atualizar: (filtros: Filtros) => Filtros) => void;
+}) {
 
   // Clicar numa filial já selecionada a desmarca; com todas ativas, o clique
   // isola a filial escolhida; com seleção parcial, o clique adiciona.
