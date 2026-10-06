@@ -53,21 +53,32 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
       throw new Error("O envio ao Telegram ainda não está configurado.");
     }
 
-    const form = new FormData();
-    form.set("chat_id", chatId);
-    form.set("caption", data.caption);
-    form.set("photo", imagemDoDataUrl(data.imageDataUrl), "report-farol.jpg");
+    const enviar = (metodo: "sendPhoto" | "sendDocument") => {
+      const form = new FormData();
+      form.set("chat_id", chatId);
+      form.set("caption", data.caption);
+      form.set(
+        metodo === "sendPhoto" ? "photo" : "document",
+        imagemDoDataUrl(data.imageDataUrl),
+        "report-farol.jpg",
+      );
+      return fetch(`https://connector-gateway.lovable.dev/telegram/${metodo}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${lovableApiKey}`,
+          "X-Connection-Api-Key": telegramApiKey,
+        },
+        body: form,
+      });
+    };
 
-    const response = await fetch("https://connector-gateway.lovable.dev/telegram/sendPhoto", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${lovableApiKey}`,
-        "X-Connection-Api-Key": telegramApiKey,
-      },
-      body: form,
-    });
-
-    const responseText = await response.text();
+    let response = await enviar("sendPhoto");
+    let responseText = await response.text();
+    // Imagens muito altas/estreitas são recusadas como foto; envia como arquivo sem perder qualidade.
+    if (!response.ok && /PHOTO_INVALID_DIMENSIONS|IMAGE_PROCESS_FAILED/i.test(responseText)) {
+      response = await enviar("sendDocument");
+      responseText = await response.text();
+    }
     if (!response.ok) {
       console.error(`Telegram sendPhoto failed [${response.status}]: ${responseText}`);
       throw new Error(mensagemErroTelegram(response.status, responseText));
