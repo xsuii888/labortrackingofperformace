@@ -140,25 +140,34 @@ function PrintSlot({
 }
 
 function ReportDaFilial({
+  chave,
   filial,
+  gestor,
   tipo,
   linhas,
+  apenasAutomatico = false,
   onPronto,
 }: {
+  chave: string;
   filial: string;
+  gestor?: string | undefined;
   tipo: TipoReport;
   linhas: ColabRow[];
-  onPronto: (filial: string, report: ReportPronto | null) => void;
+  apenasAutomatico?: boolean;
+  onPronto: (chave: string, report: ReportPronto | null) => void;
 }) {
   const [prints, setPrints] = useState<[Print | null, Print | null]>([null, null]);
   const [slotAtivo, setSlotAtivo] = useState<0 | 1>(1);
   const [preparandoCaptura, setPreparandoCaptura] = useState(true);
   const [imagemFinal, setImagemFinal] = useState<string | null>(null);
   const urlsRef = useRef<string[]>([]);
-  const texto = useMemo(() => gerarTextoReport(filial, tipo, linhas), [filial, linhas, tipo]);
+  const texto = useMemo(() => {
+    const base = gerarTextoReport(filial, tipo, linhas);
+    return gestor ? `GESTOR: ${gestor}\n\n${base}` : base;
+  }, [filial, gestor, linhas, tipo]);
   const captureId = useMemo(
-    () => `base-colaboradores-report-${tipo}-${siglaFilial(filial).toLowerCase()}`,
-    [filial, tipo],
+    () => `base-colaboradores-report-${tipo}-${chave.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    [chave, tipo],
   );
   const linhasCaptura = useMemo(() => {
     const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
@@ -228,6 +237,10 @@ function ReportDaFilial({
   };
 
   useEffect(() => {
+    if (apenasAutomatico) {
+      setImagemFinal(prints[0]?.url ?? null);
+      return;
+    }
     if (!prints[0] || !prints[1]) {
       setImagemFinal(null);
       return;
@@ -244,12 +257,12 @@ function ReportDaFilial({
     return () => {
       cancelado = true;
     };
-  }, [filial, prints]);
+  }, [apenasAutomatico, filial, prints]);
 
   useEffect(() => {
-    onPronto(filial, imagemFinal && texto ? { imageDataUrl: imagemFinal, caption: texto } : null);
-    return () => onPronto(filial, null);
-  }, [filial, imagemFinal, onPronto, texto]);
+    onPronto(chave, imagemFinal && texto ? { imageDataUrl: imagemFinal, caption: texto } : null);
+    return () => onPronto(chave, null);
+  }, [chave, imagemFinal, onPronto, texto]);
 
   useEffect(() => () => urlsRef.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
@@ -260,14 +273,15 @@ function ReportDaFilial({
       </div>
       <h3 className="mb-3 text-sm font-extrabold text-dhl-red uppercase">
         Filial {siglaFilial(filial)}
+        {gestor ? ` - ${gestor}` : ""}
       </h3>
       <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="min-w-0 space-y-2">
           <pre className="max-h-64 overflow-auto rounded-lg border border-dhl-red/20 bg-dhl-cream p-3 text-xs leading-relaxed font-semibold whitespace-pre-wrap text-foreground">
             {texto}
           </pre>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[0, 1].map((index) => (
+          <div className={`grid gap-2 ${apenasAutomatico ? "" : "sm:grid-cols-2"}`}>
+            {(apenasAutomatico ? [0] : [0, 1]).map((index) => (
               <PrintSlot
                 key={index}
                 filial={siglaFilial(filial)}
@@ -358,8 +372,37 @@ export function TelegramReport() {
     });
     return resultado;
   }, [filiaisSelecionadas, filtros, todas]);
-  const completos = filiaisSelecionadas
-    .map((filial) => ({ filial, report: prontos[filial] }))
+  const unidades = useMemo(() => {
+    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
+    return filiaisSelecionadas.flatMap((filial) => {
+      const linhas = linhasPorFilial.get(filial) ?? [];
+      const sigla = siglaFilial(filial);
+      if (sigla !== "HUB")
+        return [
+          {
+            chave: filial,
+            filial,
+            gestor: undefined as string | undefined,
+            linhas,
+            apenasAutomatico: ehHubLr(filial),
+          },
+        ];
+      const gestores = [
+        ...new Set(
+          linhas.filter((l) => turnos.includes(l.turno)).map((l) => l.gestor || "SEM GESTOR"),
+        ),
+      ].sort((a, b) => a.localeCompare(b));
+      return gestores.map((gestor) => ({
+        chave: `${filial}::${gestor}`,
+        filial,
+        gestor,
+        linhas: linhas.filter((l) => (l.gestor || "SEM GESTOR") === gestor),
+        apenasAutomatico: true,
+      }));
+    });
+  }, [filiaisSelecionadas, linhasPorFilial, tipo]);
+  const completos = unidades
+    .map((u) => ({ filial: u.chave, report: prontos[u.chave] }))
     .filter((item): item is { filial: string; report: ReportPronto } => Boolean(item.report));
 
   const atualizarPronto = useCallback((filial: string, report: ReportPronto | null) => {
@@ -468,12 +511,15 @@ export function TelegramReport() {
           </div>
         ) : (
           <div className="space-y-4">
-            {filiaisSelecionadas.map((filial) => (
+            {unidades.map((u) => (
               <ReportDaFilial
-                key={`${tipo}-${filial}`}
-                filial={filial}
+                key={`${tipo}-${u.chave}`}
+                chave={u.chave}
+                filial={u.filial}
+                gestor={u.gestor}
+                apenasAutomatico={u.apenasAutomatico}
                 tipo={tipo}
-                linhas={linhasPorFilial.get(filial) ?? []}
+                linhas={u.linhas}
                 onPronto={atualizarPronto}
               />
             ))}
