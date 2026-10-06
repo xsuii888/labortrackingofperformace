@@ -83,6 +83,7 @@ export function useRecortes() {
   const semanas = useMemo<Semana[]>(() => {
     const mapa = new Map<string, string[]>();
     for (const d of todas) {
+      if (!ehDiaUtil(d)) continue;
       const ini = inicioSemana(d);
       if (!mapa.has(ini)) mapa.set(ini, []);
       mapa.get(ini)!.push(d);
