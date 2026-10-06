@@ -150,7 +150,7 @@ function ReportDaFilial({
 }: {
   chave: string;
   filial: string;
-  gestor?: string;
+  gestor?: string | undefined;
   tipo: TipoReport;
   linhas: ColabRow[];
   apenasAutomatico?: boolean;
