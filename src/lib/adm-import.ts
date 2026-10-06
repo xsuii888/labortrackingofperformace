@@ -320,7 +320,7 @@ async function impAbsHeadCount(
   return { linhas: regs.length, mensagem: `${regs.length} colaboradores importados` };
 }
 
-/** ABS Ausência — B: registro, C: nome, D: cargo, F: gestor, G: motivo, H: turno, I: filial, K: dia. */
+/** ABS Ausência — B: registro, C: nome, D: cargo, F: gestor, G: motivo, H: turno, I: filial, L: dia. */
 async function impAbsAusencia(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
   const regs = linhas
     .map((l) => ({
@@ -332,11 +332,11 @@ async function impAbsAusencia(linhas: LinhaBruta[], o: Opcoes): Promise<Resultad
       motivo: col(l, "G") || "Ausência",
       turno: col(l, "H"),
       filial: col(l, "I").toUpperCase(),
-      dia: paraData(col(l, "K")),
+      dia: paraData(col(l, "L")),
     }))
     .filter((r) => r.dia && (r.registro || r.nome));
   if (!regs.length)
-    throw new Error("Nenhuma ausência válida — confira a coluna K (dia da ausência)");
+    throw new Error("Nenhuma ausência válida — confira a coluna L (dia da ausência)");
 
   const dias = [...new Set(regs.map((r) => r.dia))];
   // Reimportar um dia substitui os dados anteriores daquele mesmo dia.
