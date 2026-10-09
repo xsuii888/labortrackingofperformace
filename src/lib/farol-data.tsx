@@ -176,7 +176,12 @@ export function FiltrosProvider({ children }: { children: ReactNode }) {
       filtros,
       setFiltros,
       toggle,
-      toggleFilial: (f) => toggle("filiais", f),
+      toggleFilial: (f) =>
+        setFiltros((p) => ({
+          ...p,
+          gestores: [],
+          filiais: p.filiais.includes(f) ? p.filiais.filter((x) => x !== f) : [...p.filiais, f],
+        })),
       limpar: () => setFiltros((p) => FILTROS_PADRAO(p.datas)),
     };
   }, [filtros]);
