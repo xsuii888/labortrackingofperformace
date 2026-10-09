@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      abonos: {
+        Row: {
+          atividade: string
+          created_at: string
+          dia: string
+          id: string
+          registro: string
+        }
+        Insert: {
+          atividade: string
+          created_at?: string
+          dia: string
+          id?: string
+          registro: string
+        }
+        Update: {
+          atividade?: string
+          created_at?: string
+          dia?: string
+          id?: string
+          registro?: string
+        }
+        Relationships: []
+      }
       abs_ausencia: {
         Row: {
           cargo: string
