@@ -142,7 +142,26 @@ export function FiltrosPanel() {
     [...new Set(todas.map(get))].filter(Boolean).sort();
 
   const turnos = useMemo(() => unicos((r) => r.turno), [todas]);
-  const gestores = useMemo(() => unicos((r) => r.gestor), [todas]);
+  // Gestores só aparecem com filial selecionada, e apenas da filial/turno escolhidos.
+  const gestores = useMemo(
+    () =>
+      filtros.filiais.length
+        ? [
+            ...new Set(
+              todas
+                .filter(
+                  (r) =>
+                    filtros.filiais.includes(r.filial) &&
+                    (!filtros.turnos.length || filtros.turnos.includes(r.turno)),
+                )
+                .map((r) => r.gestor),
+            ),
+          ]
+            .filter(Boolean)
+            .sort()
+        : [],
+    [todas, filtros.filiais, filtros.turnos],
+  );
   const status = useMemo(() => unicos((r) => r.status), [todas]);
 
   return (
@@ -358,19 +377,21 @@ export function FiltrosPanel() {
           </Bloco>
         )}
 
-        <Bloco titulo="Gestor" resumo={resumoDe(filtros.gestores)}>
-          <div className="flex flex-wrap">
-            {gestores.map((g) => (
-              <Opcao
-                key={g}
-                ativo={filtros.gestores.includes(g)}
-                onClick={() => toggle("gestores", g)}
-              >
-                {g}
-              </Opcao>
-            ))}
-          </div>
-        </Bloco>
+        {!!gestores.length && (
+          <Bloco titulo="Gestor" resumo={resumoDe(filtros.gestores)}>
+            <div className="flex flex-wrap">
+              {gestores.map((g) => (
+                <Opcao
+                  key={g}
+                  ativo={filtros.gestores.includes(g)}
+                  onClick={() => toggle("gestores", g)}
+                >
+                  {g}
+                </Opcao>
+              ))}
+            </div>
+          </Bloco>
+        )}
       </div>
     </div>
   );
