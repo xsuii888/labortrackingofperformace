@@ -131,22 +131,18 @@ export function AbonosAdm() {
                     const k = `${r.registro}|${a}`;
                     return (
                       <td key={a} className="p-1.5 text-center">
-                        {m.feito && !m.abonado ? (
-                          <span className="font-bold text-green-700">OK</span>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={salvando === k}
-                            onClick={() => alternar(r.registro, a, !!m.abonado)}
-                            className={`rounded-lg border border-dhl-red px-2 py-0.5 font-bold ${
-                              m.abonado
-                                ? "bg-dhl-red text-dhl-cream"
-                                : "bg-white text-dhl-red hover:bg-dhl-yellow"
-                            }`}
-                          >
-                            {m.abonado ? "Abonado ✕" : "Abonar"}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          disabled={salvando === k}
+                          onClick={() => alternar(r.registro, a, !!m.abonado)}
+                          className={`rounded-lg border border-dhl-red px-2 py-0.5 font-bold ${
+                            m.abonado
+                              ? "bg-dhl-red text-dhl-cream"
+                              : "bg-white text-dhl-red hover:bg-dhl-yellow"
+                          }`}
+                        >
+                          {m.abonado ? "Abonado ✕" : m.feito ? "OK · Abonar" : "Abonar"}
+                        </button>
                       </td>
                     );
                   })}
