@@ -12,6 +12,7 @@ import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { TelegramReport } from "@/components/farol/TelegramReport";
 import { ReportDiario } from "@/components/farol/ReportDiario";
 import { AprovacoesAdm } from "@/components/farol/AprovacoesAdm";
+import { AbonosAdm } from "@/components/farol/AbonosAdm";
 import { BASES } from "@/lib/adm-import";
 import { entrarAdm, sairAdm, verificarSessaoAdm } from "@/lib/acesso.functions";
 
@@ -79,6 +80,7 @@ function Adm() {
     { id: "aprovacoes", titulo: "Aprovações" },
     ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
     { id: "reports", titulo: "Reports" },
+    { id: "abonos", titulo: "Abonos" },
   ];
 
   return (
@@ -91,6 +93,7 @@ function Adm() {
           {abas.map((b) => <TabsTrigger key={b.id} value={b.id} className="rounded-xl px-3 py-1.5 text-[11px] font-bold text-dhl-red uppercase transition-all data-[state=active]:bg-dhl-red data-[state=active]:text-dhl-cream data-[state=active]:shadow">{b.titulo}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="aprovacoes" className="mt-0"><AprovacoesAdm /></TabsContent>
+        <TabsContent value="abonos" className="mt-0"><AbonosAdm /></TabsContent>
         {BASES.map((b) => <TabsContent key={b.id} value={b.id} className="mt-0"><PainelBaseAdm base={b.id} /></TabsContent>)}
         <TabsContent value="reports" className="mt-0">
           <div className="flex flex-col gap-3 md:flex-row md:items-start">

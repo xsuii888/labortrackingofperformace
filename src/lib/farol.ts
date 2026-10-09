@@ -77,7 +77,7 @@ export type ColabRow = HeadCount & {
   motivo: string | null;
   /** Entra nas métricas: escalado e não ausente. */
   considerado: boolean;
-  marcas: Record<Atividade, { feito: boolean; tempo: number | null }>;
+  marcas: Record<Atividade, { feito: boolean; tempo: number | null; abonado?: boolean }>;
 };
 
 /** Filiais especiais: ficam fora do Farol normal e aparecem só no modo HUB/LR. */
@@ -193,7 +193,11 @@ export function buildRows(
   data: string,
   trabalhaNoDia: (escala: string, data: string) => boolean,
   primeiros?: { usuario: string; dia: string }[],
+  abonos?: { registro: string; atividade: string }[],
 ): ColabRow[] {
+  const abonados = new Set(
+    (abonos ?? []).map((a) => `${chaveRegistro(a.registro)}|${a.atividade}`),
+  );
   // Registro do ABS Head Count → linha do User Maintenance (coluna B = registro).
   const umPorRegistro = new Map<string, UserMaint>();
   const umPorUsuario = new Map<string, UserMaint>();
@@ -283,6 +287,13 @@ export function buildRows(
     // Quem lançou no dia trabalhou, mesmo que a escala cadastrada diga o contrário.
     const temLancamento = ATIVIDADES.some((a) => marcas[a].feito);
     const escalado = trabalhaNoDia(h.escala, data) || temLancamento;
+    // Lançamento abonado conta como realizado.
+    if (abonos) {
+      for (const at of ATIVIDADES) {
+        if (!marcas[at].feito && abonados.has(`${reg}|${at}`))
+          marcas[at] = { feito: true, tempo: null, abonado: true };
+      }
+    }
 
     return {
       ...h,
