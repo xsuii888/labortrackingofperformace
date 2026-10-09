@@ -19,7 +19,10 @@ export function AbonosAdm() {
   const [salvando, setSalvando] = useState("");
   const { data: rows = [], isLoading } = useFarolData(diaAtivo ? [diaAtivo] : []);
 
-  const filiais = useMemo(() => [...new Set(rows.map((r) => r.filial))].filter(Boolean).sort(), [rows]);
+  const filiais = useMemo(
+    () => [...new Set(rows.map((r) => r.filial))].filter(Boolean).sort(),
+    [rows],
+  );
   const turnos = useMemo(
     () =>
       [...new Set(rows.filter((r) => !filial || r.filial === filial).map((r) => r.turno))]
@@ -46,7 +49,10 @@ export function AbonosAdm() {
       ? await t.delete().eq("dia", diaAtivo).eq("registro", registro).eq("atividade", at)
       : await t.insert({ dia: diaAtivo, registro, atividade: at });
     setSalvando("");
-    if (error) return toast.error("Não foi possível salvar o abono.");
+    if (error) {
+      toast.error("Não foi possível salvar o abono.");
+      return;
+    }
     toast.success(abonado ? "Abono removido." : `${at} abonado.`);
     await qc.invalidateQueries({ queryKey: ["farol"] });
   }
@@ -55,7 +61,12 @@ export function AbonosAdm() {
     <section className="rounded-2xl border border-dhl-red/30 bg-dhl-cream p-3">
       <h2 className="mb-2 text-sm font-extrabold text-dhl-red uppercase">Abonar lançamentos</h2>
       <div className="mb-3 flex flex-wrap gap-2">
-        <select aria-label="Dia" className={sel} value={diaAtivo} onChange={(e) => setDia(e.target.value)}>
+        <select
+          aria-label="Dia"
+          className={sel}
+          value={diaAtivo}
+          onChange={(e) => setDia(e.target.value)}
+        >
           {(datas ?? []).map((d) => (
             <option key={d} value={d}>
               {d.split("-").reverse().join("/")}
@@ -78,7 +89,12 @@ export function AbonosAdm() {
             </option>
           ))}
         </select>
-        <select aria-label="Turno" className={sel} value={turno} onChange={(e) => setTurno(e.target.value)}>
+        <select
+          aria-label="Turno"
+          className={sel}
+          value={turno}
+          onChange={(e) => setTurno(e.target.value)}
+        >
           <option value="">Todos os turnos</option>
           {turnos.map((t) => (
             <option key={t} value={t}>
@@ -123,7 +139,9 @@ export function AbonosAdm() {
                             disabled={salvando === k}
                             onClick={() => alternar(r.registro, a, !!m.abonado)}
                             className={`rounded-lg border border-dhl-red px-2 py-0.5 font-bold ${
-                              m.abonado ? "bg-dhl-red text-dhl-cream" : "bg-white text-dhl-red hover:bg-dhl-yellow"
+                              m.abonado
+                                ? "bg-dhl-red text-dhl-cream"
+                                : "bg-white text-dhl-red hover:bg-dhl-yellow"
                             }`}
                           >
                             {m.abonado ? "Abonado ✕" : "Abonar"}
