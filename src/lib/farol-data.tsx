@@ -121,7 +121,7 @@ export function useFarolData(datasSel: string[]) {
       const hc = hcTodos.filter((h) => ehAuxiliar(h.cargo));
       const porDia = await Promise.all(
         dias.map(async (dia) => {
-          const [lanc, aus] = await Promise.all([
+          const [lanc, aus, abonos] = await Promise.all([
             fetchAll<Lancamento>(
               "report_summary",
               "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
@@ -131,8 +131,12 @@ export function useFarolData(datasSel: string[]) {
               campo: "dia",
               valor: dia,
             }),
+            fetchAll<{ registro: string; atividade: string }>("abonos", "registro,atividade", {
+              campo: "dia",
+              valor: dia,
+            }),
           ]);
-          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros);
+          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros, abonos);
         }),
       );
       return porDia.flat();
