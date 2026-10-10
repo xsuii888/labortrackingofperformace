@@ -1,5 +1,5 @@
-/// <reference types="bun" />
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { strict as assert } from "node:assert";
 import type { ColabRow } from "./farol";
 import { colaboradoresIstartPorTurno, excedeTempoIstart } from "./istart";
 
@@ -38,13 +38,13 @@ function linha(
 
 describe("tempo saudável de ISTART", () => {
   test("somente acima de 15 minutos excede o limite", () => {
-    expect(excedeTempoIstart(899)).toBe(false);
-    expect(excedeTempoIstart(900)).toBe(false);
-    expect(excedeTempoIstart(901)).toBe(true);
-    expect(excedeTempoIstart(null)).toBe(false);
+    assert.equal(excedeTempoIstart(899), false);
+    assert.equal(excedeTempoIstart(900), false);
+    assert.equal(excedeTempoIstart(901), true);
+    assert.equal(excedeTempoIstart(null), false);
   });
   test("identifica pessoas acima do limite separadamente por turno", () => {
-    expect(
+    assert.deepEqual(
       colaboradoresIstartPorTurno([
         linha("Ana", "1º TURNO", 901),
         linha("Bia", "1º TURNO", 1200),
@@ -53,7 +53,7 @@ describe("tempo saudável de ISTART", () => {
         linha("Eva", "1º TURNO", 1200, false),
         linha("Ana", "1º TURNO", 950),
       ]),
-    ).toEqual([
+    , [
       { turno: "1º TURNO", nomes: ["Ana", "Bia"] },
       { turno: "2º TURNO", nomes: ["Caio"] },
     ]);

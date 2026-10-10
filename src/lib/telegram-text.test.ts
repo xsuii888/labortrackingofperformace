@@ -1,5 +1,5 @@
-/// <reference types="bun" />
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { strict as assert } from "node:assert";
 import { dividirTextoTelegram } from "./telegram-text";
 
 test("preserva todos os nomes em textos longos dentro do limite do Telegram", () => {
@@ -7,7 +7,7 @@ test("preserva todos os nomes em textos longos dentro do limite do Telegram", ()
     "",
   );
   const partes = dividirTextoTelegram(texto);
-  expect(partes.length).toBeGreaterThan(1);
-  expect(partes.every((parte) => parte.length <= 4096)).toBe(true);
-  expect(partes.join("")).toBe(texto);
+  assert.ok(partes.length > 1);
+  assert.ok(partes.every((parte) => parte.length <= 4096));
+  assert.equal(partes.join(""), texto);
 });
