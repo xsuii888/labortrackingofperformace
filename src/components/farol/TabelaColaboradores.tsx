@@ -160,7 +160,7 @@ function TabelaBase({
                   </td>,
                   <td
                     key={`${a}-t`}
-                    className={`border-r border-b border-dhl-red/25 px-1 py-0 text-center whitespace-nowrap ${a === "ISTART" && excedeTempoIstart(r.marcas[a].tempo) ? "text-dhl-red" : ""}`}
+                    className={`border-r border-b border-dhl-red/25 px-1 py-0 text-center whitespace-nowrap ${a === "ISTART" && excedeTempoIstart(r.marcas[a].tempo) ? "bg-dhl-yellow font-black text-neutral-900" : ""}`}
                     title={
                       a === "ISTART" && excedeTempoIstart(r.marcas[a].tempo)
                         ? "Excedeu o tempo saudável de ISTART (15 minutos)"
