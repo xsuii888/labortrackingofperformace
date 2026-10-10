@@ -1,4 +1,5 @@
 import { ATIVIDADES, calcAderencia, filiaisComDados, rankingFiliais, siglaFilial, type ColabRow } from "@/lib/farol";
+import { avisoTempoIstart } from "@/lib/istart";
 
 export function diaAnterior(agora = new Date()) {
   const dia = new Date(agora);
@@ -40,6 +41,9 @@ export function gerarTextoReportDiario(dia: string, regiao: string, linhas: Cola
     `Segue a visão de aderência nos lançamentos referente ao dia ${dataTexto} na regional ${regiao}.`,
     `Melhor Filial do dia: ${resultado.melhorFilial ? `${siglaFilial(resultado.melhorFilial)}👑` : "Sem dados"}`,
     `RESULTADO GERAL : ${pct(resultado.geral)}\n${atividades(resultado.aderencia, resultado.temBase)}`,
-    ...resultado.turnos.map((turno, index) => `RESULTADO GERAL : ${pct(turno.geral)}\nParcial ${nomes[index]} Turno:\n${atividades(turno.aderencia, turno.temBase)}`),
+    ...resultado.turnos.map((turno, index) => {
+      const aviso = avisoTempoIstart(linhas.filter((linha) => linha.turno === turno.turno));
+      return `RESULTADO GERAL : ${pct(turno.geral)}\nParcial ${nomes[index]} Turno:\n${atividades(turno.aderencia, turno.temBase)}${aviso ? `\n\n${aviso}` : ""}`;
+    }),
   ].join("\n\n");
 }

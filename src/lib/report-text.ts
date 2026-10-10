@@ -1,4 +1,5 @@
 import { ATIVIDADES, calcAderencia, siglaFilial, type ColabRow } from "@/lib/farol";
+import { avisoTempoIstart } from "@/lib/istart";
 
 const NOME_TURNO: Record<string, string> = {
   "1º TURNO": "Primeiro Turno",
@@ -45,6 +46,7 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     "",
     "Detalhes:",
     detalhes,
+    ...[avisoTempoIstart(base)].filter(Boolean),
     "",
     "Observação: Sem observações.",
   ].join("\n");
