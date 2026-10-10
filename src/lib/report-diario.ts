@@ -1,4 +1,12 @@
-import { ATIVIDADES, calcAderencia, filiaisComDados, rankingFiliais, siglaFilial, type ColabRow } from "@/lib/farol";
+import {
+  ATIVIDADES,
+  calcAderencia,
+  filiaisComDados,
+  rankingFiliais,
+  siglaFilial,
+  type ColabRow,
+} from "@/lib/farol";
+import { avisoTempoIstart } from "@/lib/istart";
 
 export function diaAnterior(agora = new Date()) {
   const dia = new Date(agora);
@@ -11,7 +19,9 @@ export function apurarReportDiario(linhas: ColabRow[]) {
   const comDados = filiaisComDados(linhas);
   const escopo = linhas.filter((linha) => comDados.has(linha.filial));
   const ranking = rankingFiliais(escopo, comDados);
-  const geral = ranking.length ? ranking.reduce((soma, item) => soma + item.pct, 0) / ranking.length : null;
+  const geral = ranking.length
+    ? ranking.reduce((soma, item) => soma + item.pct, 0) / ranking.length
+    : null;
   const aderencia = calcAderencia(escopo);
   const temBase = escopo.some((linha) => linha.considerado);
   const turnos = ["1º TURNO", "2º TURNO", "3º TURNO"].map((turno) => {
@@ -19,7 +29,9 @@ export function apurarReportDiario(linhas: ColabRow[]) {
     const porFilial = rankingFiliais(base, comDados);
     return {
       turno,
-      geral: porFilial.length ? porFilial.reduce((soma, item) => soma + item.pct, 0) / porFilial.length : null,
+      geral: porFilial.length
+        ? porFilial.reduce((soma, item) => soma + item.pct, 0) / porFilial.length
+        : null,
       aderencia: calcAderencia(base),
       temBase: base.some((linha) => linha.considerado),
     };
@@ -32,14 +44,21 @@ export function gerarTextoReportDiario(dia: string, regiao: string, linhas: Cola
   const data = new Date(`${dia}T12:00:00`);
   const mes = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(data);
   const dataTexto = `${String(data.getDate()).padStart(2, "0")} de ${mes.charAt(0).toUpperCase()}${mes.slice(1)}`;
-  const pct = (valor: number | null) => valor === null ? "Sem dados" : `${Math.round(valor * 100)}%`;
-  const atividades = (base: typeof resultado.aderencia, temBase: boolean) => ATIVIDADES.map((atividade) => `${atividade}: ${temBase ? pct(base[atividade].pct) : "Sem dados"}`).join("\n");
+  const pct = (valor: number | null) =>
+    valor === null ? "Sem dados" : `${Math.round(valor * 100)}%`;
+  const atividades = (base: typeof resultado.aderencia, temBase: boolean) =>
+    ATIVIDADES.map(
+      (atividade) => `${atividade}: ${temBase ? pct(base[atividade].pct) : "Sem dados"}`,
+    ).join("\n");
   const nomes = ["Primeiro", "Segundo", "Terceiro"];
   return [
     "Bom dia time, tudo certo?",
     `Segue a visão de aderência nos lançamentos referente ao dia ${dataTexto} na regional ${regiao}.`,
     `Melhor Filial do dia: ${resultado.melhorFilial ? `${siglaFilial(resultado.melhorFilial)}👑` : "Sem dados"}`,
     `RESULTADO GERAL : ${pct(resultado.geral)}\n${atividades(resultado.aderencia, resultado.temBase)}`,
-    ...resultado.turnos.map((turno, index) => `RESULTADO GERAL : ${pct(turno.geral)}\nParcial ${nomes[index]} Turno:\n${atividades(turno.aderencia, turno.temBase)}`),
+    ...resultado.turnos.map((turno, index) => {
+      const aviso = avisoTempoIstart(linhas.filter((linha) => linha.turno === turno.turno));
+      return `RESULTADO GERAL : ${pct(turno.geral)}\nParcial ${nomes[index]} Turno:\n${atividades(turno.aderencia, turno.temBase)}${aviso ? `\n\n${aviso}` : ""}`;
+    }),
   ].join("\n\n");
 }

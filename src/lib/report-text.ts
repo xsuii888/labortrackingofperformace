@@ -1,4 +1,5 @@
 import { ATIVIDADES, calcAderencia, siglaFilial, type ColabRow } from "@/lib/farol";
+import { avisoTempoIstart } from "@/lib/istart";
 
 const NOME_TURNO: Record<string, string> = {
   "1º TURNO": "Primeiro Turno",
@@ -31,7 +32,9 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
   }
 
   const aderencia = calcAderencia(base);
-  const linhasAderencia = ATIVIDADES.map((atividade) => `${atividade}: ${pct(aderencia[atividade].pct)}`);
+  const linhasAderencia = ATIVIDADES.map(
+    (atividade) => `${atividade}: ${pct(aderencia[atividade].pct)}`,
+  );
   const pendentes = aderencia.ISTART.pendente;
   const detalhes = pendentes
     ? `${pendentes} colaboradores estão pendentes de iniciar os lançamentos.`
@@ -45,18 +48,21 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     "",
     "Detalhes:",
     detalhes,
+    ...[avisoTempoIstart(base)].filter(Boolean),
     "",
     "Observação: Sem observações.",
   ].join("\n");
 }
 
-export function gerarTextoReport(
-  filial: string,
-  tipo: "primeiro" | "segundo",
-  linhas: ColabRow[],
-) {
+export function gerarTextoReport(filial: string, tipo: "primeiro" | "segundo", linhas: ColabRow[]) {
   const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
   return turnos
-    .map((turno) => gerarBlocoReport(filial, turno, linhas.filter((r) => r.turno === turno)))
+    .map((turno) =>
+      gerarBlocoReport(
+        filial,
+        turno,
+        linhas.filter((r) => r.turno === turno),
+      ),
+    )
     .join("\n\n\n");
 }

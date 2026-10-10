@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Destacar ISTART acima de 15 minutos e incluir colaboradores nos reports por turno; validar limite e fluxo.
 
 - [x] Adicionar seleção de regiões aos reports.
 - [x] Criar dois espaços de print para cada filial disponível.
@@ -21,4 +22,4 @@
 - [x] Restaurar botões de turno no Farol, isolar HUB/LR atrás de botão próprio e incluí-los no report automático.
 - [x] Remover Comparação e Parcial em texto e deixar apenas 1º/2º Report no ADM.
 - [x] Adicionar resumo regional do dia anterior com data selecionável e captura dos gráficos sem colaboradores.
-- [ ] Validar cálculos e preparação do report na tela.
+- [x] Validar cálculos e preparação do report na tela.

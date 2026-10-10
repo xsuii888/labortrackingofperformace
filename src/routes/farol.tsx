@@ -21,6 +21,8 @@ export const Route = createFileRoute("/farol")({
         content:
           "Painel diário de aderência com ranking de filiais e detalhamento completo por colaborador.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Farol,
