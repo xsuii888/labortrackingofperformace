@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { dividirTextoTelegram } from "./telegram-text";
 
 const MAX_IMAGE_BYTES = 9 * 1024 * 1024;
 const TELEGRAM_CAPTION_LIMIT = 1024;
 
 const inputSchema = z.object({
   imageDataUrl: z.string().startsWith("data:image/jpeg;base64,"),
-  caption: z.string().min(1).max(TELEGRAM_CAPTION_LIMIT),
+  caption: z.string().min(1),
 });
 
 function imagemDoDataUrl(dataUrl: string) {
@@ -56,7 +57,7 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
     const enviar = (metodo: "sendPhoto" | "sendDocument") => {
       const form = new FormData();
       form.set("chat_id", chatId);
-      form.set("caption", data.caption);
+      form.set("caption", data.caption.length <= TELEGRAM_CAPTION_LIMIT ? data.caption : "Report Farol — detalhes nas mensagens abaixo.");
       form.set(
         metodo === "sendPhoto" ? "photo" : "document",
         imagemDoDataUrl(data.imageDataUrl),
@@ -95,5 +96,25 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
       throw new Error("O Telegram não confirmou o envio do report.");
     }
 
+    if (data.caption.length > TELEGRAM_CAPTION_LIMIT) {
+      for (const texto of dividirTextoTelegram(data.caption)) {
+        const mensagem = await fetch("https://connector-gateway.lovable.dev/telegram/sendMessage", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${lovableApiKey}`,
+            "X-Connection-Api-Key": telegramApiKey,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ chat_id: chatId, text: texto }),
+        });
+        const respostaTexto = await mensagem.text();
+        if (!mensagem.ok) {
+          console.error(`Telegram sendMessage failed [${mensagem.status}]: ${respostaTexto}`);
+          throw new Error("A imagem foi enviada, mas o texto completo não pôde ser enviado. " + mensagemErroTelegram(mensagem.status, respostaTexto));
+        }
+        const resposta = JSON.parse(respostaTexto) as { ok?: boolean };
+        if (!resposta.ok) throw new Error("A imagem foi enviada, mas o Telegram não confirmou o texto completo.");
+      }
+    }
     return { ok: true };
   });

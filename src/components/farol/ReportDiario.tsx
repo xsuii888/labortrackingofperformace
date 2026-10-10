@@ -49,7 +49,7 @@ export function ReportDiario() {
     if (!imagem || !texto) return;
     setEnviando(true);
     try {
-      await enviar({ data: { imageDataUrl: imagem, caption: texto.slice(0, 1024) } });
+      await enviar({ data: { imageDataUrl: imagem, caption: texto } });
       toast.success("Report do dia enviado ao Telegram.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível enviar.");

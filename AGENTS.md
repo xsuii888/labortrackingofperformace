@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep ISTART duration warnings and per-shift report identification in a shared browser-safe helper so table highlights and report details use the same rule without changing adherence calculations.
+- Send report text exceeding Telegram's caption limit as lossless message chunks alongside the single image so collaborator names are never truncated.
