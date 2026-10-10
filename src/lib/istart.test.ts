@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 import type { ColabRow } from "./farol";
 import { colaboradoresIstartPorTurno, excedeTempoIstart } from "./istart";
