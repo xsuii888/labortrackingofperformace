@@ -39,7 +39,8 @@ function mensagemErroTelegram(status: number, responseText: string) {
   if (detalhe.includes("not enough rights") || detalhe.includes("forbidden")) {
     return "O bot não tem permissão para enviar mensagens nesse grupo.";
   }
-  if (status === 429) return "O Telegram recebeu muitos envios. Aguarde um pouco e tente novamente.";
+  if (status === 429)
+    return "O Telegram recebeu muitos envios. Aguarde um pouco e tente novamente.";
   return `Não foi possível enviar o report ao Telegram (erro ${status}).`;
 }
 
@@ -47,9 +48,9 @@ function mensagemErroTelegram(status: number, responseText: string) {
 export const enviarReportTelegram = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }) => {
-    const lovableApiKey = process.env['LOVABLE_API_KEY'];
-    const telegramApiKey = process.env['TELEGRAM_API_KEY'];
-    const chatId = process.env['TELEGRAM_CHAT_ID'];
+    const lovableApiKey = process.env["LOVABLE_API_KEY"];
+    const telegramApiKey = process.env["TELEGRAM_API_KEY"];
+    const chatId = process.env["TELEGRAM_CHAT_ID"];
     if (!lovableApiKey || !telegramApiKey || !chatId) {
       throw new Error("O envio ao Telegram ainda não está configurado.");
     }
@@ -57,7 +58,12 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
     const enviar = (metodo: "sendPhoto" | "sendDocument") => {
       const form = new FormData();
       form.set("chat_id", chatId);
-      form.set("caption", data.caption.length <= TELEGRAM_CAPTION_LIMIT ? data.caption : "Report Farol — detalhes nas mensagens abaixo.");
+      form.set(
+        "caption",
+        data.caption.length <= TELEGRAM_CAPTION_LIMIT
+          ? data.caption
+          : "Report Farol — detalhes nas mensagens abaixo.",
+      );
       form.set(
         metodo === "sendPhoto" ? "photo" : "document",
         imagemDoDataUrl(data.imageDataUrl),
@@ -110,10 +116,14 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
         const respostaTexto = await mensagem.text();
         if (!mensagem.ok) {
           console.error(`Telegram sendMessage failed [${mensagem.status}]: ${respostaTexto}`);
-          throw new Error("A imagem foi enviada, mas o texto completo não pôde ser enviado. " + mensagemErroTelegram(mensagem.status, respostaTexto));
+          throw new Error(
+            "A imagem foi enviada, mas o texto completo não pôde ser enviado. " +
+              mensagemErroTelegram(mensagem.status, respostaTexto),
+          );
         }
         const resposta = JSON.parse(respostaTexto) as { ok?: boolean };
-        if (!resposta.ok) throw new Error("A imagem foi enviada, mas o Telegram não confirmou o texto completo.");
+        if (!resposta.ok)
+          throw new Error("A imagem foi enviada, mas o Telegram não confirmou o texto completo.");
       }
     }
     return { ok: true };
