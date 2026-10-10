@@ -13,18 +13,22 @@ export function colaboradoresIstartPorTurno(linhas: ColabRow[]) {
     pessoas.set(linha.registro || linha.usuario || linha.nome, linha.nome);
     turnos.set(linha.turno, pessoas);
   }
-  return [...turnos].sort(([a], [b]) => a.localeCompare(b)).map(([turno, pessoas]) => ({
-    turno,
-    nomes: [...pessoas.values()],
-  }));
+  return [...turnos]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([turno, pessoas]) => ({
+      turno,
+      nomes: [...pessoas.values()],
+    }));
 }
 
 export function avisoTempoIstart(linhas: ColabRow[]) {
-  return colaboradoresIstartPorTurno(linhas).map(({ nomes }) => {
-    if (nomes.length === 1) {
-      return `Colaborador(a) ${nomes[0]} excedeu o tempo saudável de ISTART.`;
-    }
-    const lista = `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`;
-    return `Colaboradores ${lista} excederam o tempo saudável de ISTART.`;
-  }).join("\n");
+  return colaboradoresIstartPorTurno(linhas)
+    .map(({ nomes }) => {
+      if (nomes.length === 1) {
+        return `Colaborador(a) ${nomes[0]} excedeu o tempo saudável de ISTART.`;
+      }
+      const lista = `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`;
+      return `Colaboradores ${lista} excederam o tempo saudável de ISTART.`;
+    })
+    .join("\n");
 }
