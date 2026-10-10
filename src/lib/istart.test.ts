@@ -53,9 +53,10 @@ describe("tempo saudável de ISTART", () => {
         linha("Eva", "1º TURNO", 1200, false),
         linha("Ana", "1º TURNO", 950),
       ]),
-    [
-      { turno: "1º TURNO", nomes: ["Ana", "Bia"] },
-      { turno: "2º TURNO", nomes: ["Caio"] },
-    ]);
+      [
+        { turno: "1º TURNO", nomes: ["Ana", "Bia"] },
+        { turno: "2º TURNO", nomes: ["Caio"] },
+      ],
+    );
   });
 });
