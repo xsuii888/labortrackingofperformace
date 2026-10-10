@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Destacar ISTART acima de 15 minutos e incluir colaboradores nos reports por turno; validar limite e fluxo.
 
 - [x] Adicionar seleção de regiões aos reports.
 - [x] Criar dois espaços de print para cada filial disponível.
