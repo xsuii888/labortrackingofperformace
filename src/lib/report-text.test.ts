@@ -51,9 +51,7 @@ test("linha em branco entre Detalhes e colaboradores excedentes", () => {
   const texto = gerarBlocoReport("Porto Alegre", "1º TURNO", linhas);
   const linhasTexto = texto.split("\n");
   const idxDetalhes = linhasTexto.findIndex((l) => l.length > 0 && /^\d+ col/.test(l));
-  const idxAviso = linhasTexto.findIndex((l) =>
-    l.includes("excederam o tempo saudável de ISTART"),
-  );
+  const idxAviso = linhasTexto.findIndex((l) => l.includes("excederam o tempo saudável de ISTART"));
   assert.ok(idxDetalhes >= 0, "linha de detalhes presente");
   assert.ok(idxAviso > idxDetalhes, "aviso presente após os detalhes");
   assert.equal(linhasTexto[idxAviso - 1], "", "existe linha em branco entre eles");
