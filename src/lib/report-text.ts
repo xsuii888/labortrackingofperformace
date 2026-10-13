@@ -39,6 +39,7 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
   const detalhes = pendentes
     ? `${pendentes} colaboradores estão pendentes de iniciar os lançamentos.`
     : "Todos os colaboradores iniciaram os lançamentos.";
+  const aviso = avisoTempoIstart(base);
 
   return [
     titulo,
@@ -48,7 +49,8 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     "",
     "Detalhes:",
     detalhes,
-    ...[avisoTempoIstart(base)].filter(Boolean),
+    // Linha em branco separa os detalhes dos colaboradores excedentes.
+    ...(aviso ? ["", aviso] : []),
     "",
     "Observação: Sem observações.",
   ].join("\n");
