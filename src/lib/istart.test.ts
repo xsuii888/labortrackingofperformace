@@ -1,13 +1,19 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import type { ColabRow } from "./farol";
-import { colaboradoresIstartPorTurno, excedeTempoIstart } from "./istart";
+import {
+  colaboradoresIstartPorTurno,
+  destaqueTempo,
+  excedeTempoIstart,
+  excedeTempoLunch,
+} from "./istart";
 
 function linha(
   registro: string,
   turno: string,
   tempo: number | null,
   considerado = true,
+  lunch: number | null = null,
 ): ColabRow {
   return {
     registro,
@@ -30,7 +36,7 @@ function linha(
     marcas: {
       ISTART: { feito: tempo != null, tempo },
       PAUSA: { feito: false, tempo: null },
-      LUNCH: { feito: false, tempo: null },
+      LUNCH: { feito: lunch != null, tempo: lunch },
       IEND: { feito: false, tempo: null },
     },
   };
