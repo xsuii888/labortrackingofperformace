@@ -10,7 +10,7 @@ import {
 } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
-import { excedeTempoIstart } from "@/lib/istart";
+import { destaqueTempo, motivoDestaque } from "@/lib/istart";
 
 type Col = { key: string; label: string; w: string; get: (r: ColabRow) => string };
 
@@ -160,12 +160,8 @@ function TabelaBase({
                   </td>,
                   <td
                     key={`${a}-t`}
-                    className={`border-r border-b border-dhl-red/25 px-1 py-0 text-center whitespace-nowrap ${a === "ISTART" && excedeTempoIstart(r.marcas[a].tempo) ? "bg-dhl-yellow font-black text-neutral-900" : ""}`}
-                    title={
-                      a === "ISTART" && excedeTempoIstart(r.marcas[a].tempo)
-                        ? "Excedeu o tempo saudável de ISTART (15 minutos)"
-                        : undefined
-                    }
+                    className={`border-r border-b border-dhl-red/25 px-1 py-0 text-center whitespace-nowrap ${destaqueTempo(a, r.marcas[a].tempo) ? "bg-dhl-yellow font-black text-neutral-900" : ""}`}
+                    title={destaqueTempo(a, r.marcas[a].tempo) ? motivoDestaque(a) : undefined}
                   >
                     {fmtTempo(r.marcas[a].tempo)}
                   </td>,

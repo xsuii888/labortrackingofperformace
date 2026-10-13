@@ -1,13 +1,19 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import type { ColabRow } from "./farol";
-import { colaboradoresIstartPorTurno, excedeTempoIstart } from "./istart";
+import {
+  colaboradoresIstartPorTurno,
+  destaqueTempo,
+  excedeTempoIstart,
+  excedeTempoLunch,
+} from "./istart";
 
 function linha(
   registro: string,
   turno: string,
   tempo: number | null,
   considerado = true,
+  lunch: number | null = null,
 ): ColabRow {
   return {
     registro,
@@ -30,7 +36,7 @@ function linha(
     marcas: {
       ISTART: { feito: tempo != null, tempo },
       PAUSA: { feito: false, tempo: null },
-      LUNCH: { feito: false, tempo: null },
+      LUNCH: { feito: lunch != null, tempo: lunch },
       IEND: { feito: false, tempo: null },
     },
   };
@@ -58,5 +64,21 @@ describe("tempo saudável de ISTART", () => {
         { turno: "2º TURNO", nomes: ["Caio"] },
       ],
     );
+  });
+});
+
+describe("tempo saudável de LUNCH", () => {
+  test("somente acima de 1 hora e 20 minutos excede o limite", () => {
+    assert.equal(excedeTempoLunch(4799), false);
+    assert.equal(excedeTempoLunch(4800), false);
+    assert.equal(excedeTempoLunch(4801), true);
+    assert.equal(excedeTempoLunch(null), false);
+  });
+  test("destaca apenas ISTART e LUNCH em amarelo", () => {
+    assert.equal(destaqueTempo("ISTART", 901), true);
+    assert.equal(destaqueTempo("LUNCH", 4801), true);
+    assert.equal(destaqueTempo("LUNCH", 4800), false);
+    assert.equal(destaqueTempo("PAUSA", 99999), false);
+    assert.equal(destaqueTempo("IEND", 99999), false);
   });
 });

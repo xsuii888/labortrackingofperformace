@@ -1,5 +1,7 @@
 # Roadmap
 - [x] Destacar ISTART acima de 15 minutos e incluir colaboradores nos reports por turno; validar limite e fluxo.
+- [x] Destacar LUNCH acima de 1 hora e 20 minutos em amarelo na base de colaboradores; validar limite e tela.
+
 
 - [x] Adicionar seleção de regiões aos reports.
 - [x] Criar dois espaços de print para cada filial disponível.
