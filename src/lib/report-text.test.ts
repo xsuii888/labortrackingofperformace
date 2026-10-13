@@ -53,7 +53,7 @@ test("linha em branco entre Detalhes e colaboradores excedentes", () => {
   const idxDetalhes = linhasTexto.indexOf(
     "Todos os colaboradores iniciaram os lançamentos.",
   );
-  const idxAviso = linhasTexto.findIndex((l) => l.includes("excederam o tempo saudável de ISTART"));
+  const idxAviso = linhasTexto.findIndex((l) => /excedeu?m? o tempo saudável de ISTART/.test(l));
   assert.ok(idxDetalhes >= 0, "linha de detalhes presente");
   assert.ok(idxAviso > idxDetalhes, "aviso presente após os detalhes");
   assert.equal(linhasTexto[idxAviso - 1], "", "existe linha em branco entre eles");
