@@ -161,9 +161,7 @@ function TabelaBase({
                   <td
                     key={`${a}-t`}
                     className={`border-r border-b border-dhl-red/25 px-1 py-0 text-center whitespace-nowrap ${destaqueTempo(a, r.marcas[a].tempo) ? "bg-dhl-yellow font-black text-neutral-900" : ""}`}
-                    title={
-                      destaqueTempo(a, r.marcas[a].tempo) ? motivoDestaque(a) : undefined
-                    }
+                    title={destaqueTempo(a, r.marcas[a].tempo) ? motivoDestaque(a) : undefined}
                   >
                     {fmtTempo(r.marcas[a].tempo)}
                   </td>,
