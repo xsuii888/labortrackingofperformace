@@ -15,6 +15,8 @@ import {
   type Filtros,
 } from "@/lib/farol";
 import { useFarol, useFiltros } from "@/lib/farol-data";
+import { indicadoresLancamentos } from "@/lib/indicadores-lancamentos";
+import { IndicadoresRosca } from "@/components/farol/IndicadoresRosca";
 
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
@@ -51,6 +53,7 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
   const escopo = useMemo(() => rows.filter((r) => comDados.has(r.filial)), [rows, comDados]);
 
   const ader = useMemo(() => calcAderencia(escopo), [escopo]);
+  const indicadores = useMemo(() => indicadoresLancamentos(escopo), [escopo]);
 
   // Resultado geral = média da aderência das filiais (não soma de lançamentos).
   const geral = useMemo(() => {
@@ -87,7 +90,10 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
       {/* Coluna esquerda: resultado geral + ranking por filial */}
       <div className="flex min-h-0 min-w-0 flex-col gap-2">
         <Painel titulo="Resultado Geral" className="h-[240px] shrink-0">
-          <Donut realizado={geral} legenda />
+          <div className="grid h-full grid-cols-[96px_minmax(0,1fr)] items-center gap-3">
+            <Donut realizado={geral} tamanho="sm" />
+            <IndicadoresRosca dados={indicadores.geral} />
+          </div>
         </Painel>
         <Painel
           titulo="Resultado Geral por Operação"
@@ -101,7 +107,7 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
       {/* Coluna direita */}
       <div className="flex min-w-0 flex-col gap-2">
         <Painel titulo="Resultado Geral por Lançamento" bodyClassName="p-2">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-4">
             {ATIVIDADES.map((a) => (
               <div
                 key={a}
@@ -110,8 +116,9 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
                 <div className="bg-dhl-red py-1 text-center text-[10px] font-bold text-dhl-cream uppercase">
                   {a}
                 </div>
-                <div className="flex flex-1 items-center justify-center p-2">
+                <div className="grid flex-1 grid-cols-[96px_minmax(0,1fr)] items-center gap-2 p-2">
                   <Donut realizado={ader[a].pct} tamanho="sm" />
+                  <IndicadoresRosca dados={indicadores.atividades[a]} />
                 </div>
               </div>
             ))}

@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Incluir esperados, saudáveis, fora do tempo e pendentes ao lado das cinco roscas, preservando aderência; testar limites e conferir a tela.
 - [x] Destacar ISTART acima de 15 minutos e incluir colaboradores nos reports por turno; validar limite e fluxo.
 - [x] Destacar LUNCH acima de 1 hora e 20 minutos em amarelo na base de colaboradores; validar limite e tela.
 
