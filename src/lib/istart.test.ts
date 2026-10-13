@@ -66,3 +66,19 @@ describe("tempo saudável de ISTART", () => {
     );
   });
 });
+
+describe("tempo saudável de LUNCH", () => {
+  test("somente acima de 1 hora e 20 minutos excede o limite", () => {
+    assert.equal(excedeTempoLunch(4799), false);
+    assert.equal(excedeTempoLunch(4800), false);
+    assert.equal(excedeTempoLunch(4801), true);
+    assert.equal(excedeTempoLunch(null), false);
+  });
+  test("destaca apenas ISTART e LUNCH em amarelo", () => {
+    assert.equal(destaqueTempo("ISTART", 901), true);
+    assert.equal(destaqueTempo("LUNCH", 4801), true);
+    assert.equal(destaqueTempo("LUNCH", 4800), false);
+    assert.equal(destaqueTempo("PAUSA", 99999), false);
+    assert.equal(destaqueTempo("IEND", 99999), false);
+  });
+});
