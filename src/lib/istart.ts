@@ -1,7 +1,38 @@
-import type { ColabRow } from "./farol";
+import type { Atividade, ColabRow } from "./farol";
+
+/** ISTART saudável: até 15 minutos. */
+export const LIMITE_ISTART_SEG = 15 * 60;
+/** LUNCH saudável: até 1 hora e 20 minutos. */
+export const LIMITE_LUNCH_SEG = 80 * 60;
+
+const ROTULOS: Partial<Record<Atividade, { limite: number; texto: string }>> = {
+  ISTART: { limite: LIMITE_ISTART_SEG, texto: "15 minutos" },
+  LUNCH: { limite: LIMITE_LUNCH_SEG, texto: "1 hora e 20 minutos" },
+};
+
+/** Tempo estritamente acima do limite saudável da atividade. */
+function excedeLimite(atividade: Atividade, tempo: number | null | undefined) {
+  const regra = ROTULOS[atividade];
+  return !!regra && tempo != null && tempo > regra.limite;
+}
 
 export function excedeTempoIstart(tempo: number | null | undefined) {
-  return tempo != null && tempo > 15 * 60;
+  return excedeLimite("ISTART", tempo);
+}
+
+export function excedeTempoLunch(tempo: number | null | undefined) {
+  return excedeLimite("LUNCH", tempo);
+}
+
+/** Regra única de destaque em amarelo na base de colaboradores. */
+export function destaqueTempo(atividade: Atividade, tempo: number | null | undefined) {
+  return excedeLimite(atividade, tempo);
+}
+
+/** Texto explicativo do destaque (tooltip). */
+export function motivoDestaque(atividade: Atividade) {
+  const regra = ROTULOS[atividade];
+  return regra ? `Excedeu o tempo saudável de ${atividade} (${regra.texto})` : undefined;
 }
 
 /** Uma pessoa por turno, respeitando o escopo e a base considerada do report. */
