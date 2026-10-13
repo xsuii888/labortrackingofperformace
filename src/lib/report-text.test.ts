@@ -50,9 +50,7 @@ test("linha em branco entre Detalhes e colaboradores excedentes", () => {
   ];
   const texto = gerarBlocoReport("Porto Alegre", "1º TURNO", linhas);
   const linhasTexto = texto.split("\n");
-  const idxDetalhes = linhasTexto.indexOf(
-    "Todos os colaboradores iniciaram os lançamentos.",
-  );
+  const idxDetalhes = linhasTexto.indexOf("Todos os colaboradores iniciaram os lançamentos.");
   const idxAviso = linhasTexto.findIndex((l) => /excedeu?m? o tempo saudável de ISTART/.test(l));
   assert.ok(idxDetalhes >= 0, "linha de detalhes presente");
   assert.ok(idxAviso > idxDetalhes, "aviso presente após os detalhes");
