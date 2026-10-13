@@ -4,6 +4,8 @@ import type { Atividade, ColabRow } from "./farol";
 export const LIMITE_ISTART_SEG = 15 * 60;
 /** LUNCH saudável: até 1 hora e 20 minutos. */
 export const LIMITE_LUNCH_SEG = 80 * 60;
+/** PAUSA saudável nos indicadores dos gráficos: até 15 minutos. */
+export const LIMITE_PAUSA_SEG = 15 * 60;
 
 const ROTULOS: Partial<Record<Atividade, { limite: number; texto: string }>> = {
   ISTART: { limite: LIMITE_ISTART_SEG, texto: "15 minutos" },
@@ -14,6 +16,12 @@ const ROTULOS: Partial<Record<Atividade, { limite: number; texto: string }>> = {
 function excedeLimite(atividade: Atividade, tempo: number | null | undefined) {
   const regra = ROTULOS[atividade];
   return !!regra && tempo != null && tempo > regra.limite;
+}
+
+/** Classificação dos gráficos; IEND permanece sem limite. */
+export function excedeTempoSaudavel(atividade: Atividade, tempo: number | null | undefined) {
+  if (atividade === "PAUSA") return tempo != null && tempo > LIMITE_PAUSA_SEG;
+  return excedeLimite(atividade, tempo);
 }
 
 export function excedeTempoIstart(tempo: number | null | undefined) {
