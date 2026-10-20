@@ -146,6 +146,7 @@ function ReportDaFilial({
   tipo,
   linhas,
   apenasAutomatico = false,
+  turnosFixos,
   onPronto,
 }: {
   chave: string;
@@ -154,6 +155,7 @@ function ReportDaFilial({
   tipo: TipoReport;
   linhas: ColabRow[];
   apenasAutomatico?: boolean;
+  turnosFixos?: string[] | undefined;
   onPronto: (chave: string, report: ReportPronto | null) => void;
 }) {
   const [prints, setPrints] = useState<[Print | null, Print | null]>([null, null]);
@@ -162,17 +164,17 @@ function ReportDaFilial({
   const [imagemFinal, setImagemFinal] = useState<string | null>(null);
   const urlsRef = useRef<string[]>([]);
   const texto = useMemo(() => {
-    const base = gerarTextoReport(filial, tipo, linhas);
+    const base = gerarTextoReport(filial, tipo, linhas, turnosFixos);
     return gestor ? `GESTOR: ${gestor}\n\n${base}` : base;
-  }, [filial, gestor, linhas, tipo]);
+  }, [filial, gestor, linhas, tipo, turnosFixos]);
   const captureId = useMemo(
     () => `base-colaboradores-report-${tipo}-${chave.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     [chave, tipo],
   );
   const linhasCaptura = useMemo(() => {
-    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
+    const turnos = turnosFixos ?? (tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"]);
     return turnos.flatMap((turno) => linhas.filter((linha) => linha.turno === turno));
-  }, [linhas, tipo]);
+  }, [linhas, tipo, turnosFixos]);
 
   const receberPrint = useCallback(
     (file: File) => {
@@ -373,7 +375,8 @@ export function TelegramReport() {
     return resultado;
   }, [filiaisSelecionadas, filtros, todas]);
   const unidades = useMemo(() => {
-    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
+    // HUB: cada report mostra só o turno do próprio report (1º ou 2º).
+    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["2º TURNO"];
     return filiaisSelecionadas.flatMap((filial) => {
       const linhas = linhasPorFilial.get(filial) ?? [];
       const sigla = siglaFilial(filial);
@@ -385,6 +388,7 @@ export function TelegramReport() {
             gestor: undefined as string | undefined,
             linhas,
             apenasAutomatico: ehHubLr(filial),
+            turnosFixos: undefined as string[] | undefined,
           },
         ];
       const gestores = [
@@ -396,8 +400,11 @@ export function TelegramReport() {
         chave: `${filial}::${gestor}`,
         filial,
         gestor,
-        linhas: linhas.filter((l) => (l.gestor || "SEM GESTOR") === gestor),
+        linhas: linhas.filter(
+          (l) => turnos.includes(l.turno) && (l.gestor || "SEM GESTOR") === gestor,
+        ),
         apenasAutomatico: true,
+        turnosFixos: turnos,
       }));
     });
   }, [filiaisSelecionadas, linhasPorFilial, tipo]);
@@ -518,6 +525,7 @@ export function TelegramReport() {
                 filial={u.filial}
                 gestor={u.gestor}
                 apenasAutomatico={u.apenasAutomatico}
+                turnosFixos={u.turnosFixos}
                 tipo={tipo}
                 linhas={u.linhas}
                 onPronto={atualizarPronto}
