@@ -440,6 +440,24 @@ export type Database = {
         }
         Relationships: []
       }
+      job_type: {
+        Row: {
+          created_at: string
+          job: string
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          job: string
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          job?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
       lms_entries: {
         Row: {
           atividade: string

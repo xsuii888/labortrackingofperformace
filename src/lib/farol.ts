@@ -78,6 +78,8 @@ export type ColabRow = HeadCount & {
   /** Entra nas métricas: escalado e não ausente. */
   considerado: boolean;
   marcas: Record<Atividade, { feito: boolean; tempo: number | null; abonado?: boolean }>;
+  /** Jobs lançados no dia com o tempo da coluna M (segundos). */
+  jobs?: { job: string; seg: number }[];
 };
 
 /** Filiais especiais: ficam fora do Farol normal e aparecem só no modo HUB/LR. */
@@ -309,6 +311,11 @@ export function buildRows(
       motivo: falta?.motivo ?? null,
       considerado: escalado && !ausente,
       marcas,
+      // Tempo de cada job (coluna M) para horas diretas/indiretas; não afeta a aderência.
+      jobs: unicas.map((x) => ({
+        job: (x.lancamento ?? "").trim().toUpperCase(),
+        seg: x.tempo_sem_lunch_seg ?? 0,
+      })),
     };
   });
 }
