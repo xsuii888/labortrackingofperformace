@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toJpeg } from "html-to-image";
+import { capturarReport } from "@/lib/report-capture";
 import { ImagePlus, Send } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -74,14 +74,7 @@ function ReportDaFilial({
       );
       const elemento = document.getElementById(captureId);
       if (!elemento || cancelado) return;
-      const pixelRatio = Math.min(1.5, Math.max(0.75, 24000 / Math.max(elemento.scrollHeight, 1)));
-      const url = await toJpeg(elemento, {
-        cacheBust: true,
-        quality: 0.94,
-        pixelRatio,
-        width: elemento.scrollWidth,
-        height: elemento.scrollHeight,
-      });
+      const url = await capturarReport(elemento);
       if (!cancelado) setImagemFinal(url);
     };
     capturar()
