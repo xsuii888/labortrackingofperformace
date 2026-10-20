@@ -32,11 +32,11 @@ const COLS: Col[] = [
   { key: "filial", label: "Filial", w: "3.5%", get: (r) => siglaFilial(r.filial) },
   { key: "registro", label: "Registro", w: "5.5%", get: (r) => r.registro },
   { key: "usuario", label: "User LMS", w: "5.5%", get: (r) => r.usuario },
-  { key: "nome", label: "Nome", w: "11.5%", get: (r) => r.nome },
+  { key: "nome", label: "Nome", w: "12.5%", get: (r) => r.nome },
   { key: "gestor", label: "Gestor", w: "8.5%", get: (r) => r.gestor },
   { key: "cargo", label: "Cargo", w: "5%", get: (r) => r.cargo },
   { key: "turno", label: "Turno", w: "5%", get: (r) => r.turno },
-  { key: "escala", label: "Escala", w: "5.5%", get: (r) => rotuloEscala(r.escala) },
+  { key: "escala", label: "Escala", w: "4.5%", get: (r) => rotuloEscala(r.escala) },
 ];
 
 type TabelaBaseProps = {
@@ -157,7 +157,9 @@ function TabelaBase({
                   <td key={a} className="border-r border-b border-dhl-red/25 px-1 py-0 text-center">
                     <span
                       className={`inline-flex size-5 items-center justify-center rounded text-[11px] font-black leading-none text-white shadow-sm ring-1 ring-black/10 ${
-                        !r.considerado || r.marcas[a].abonado
+                        r.considerado && r.marcas[a].abonado
+                          ? "bg-dhl-blue-soft text-neutral-800"
+                          : !r.considerado
                           ? "bg-neutral-400"
                           : r.marcas[a].feito
                             ? "bg-dhl-green"
