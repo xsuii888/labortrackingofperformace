@@ -71,3 +71,20 @@ export function avisoTempoIstart(linhas: ColabRow[]) {
     })
     .join("\n");
 }
+
+export type StatusTempo = "saudavel" | "fora" | "muito";
+
+const LIMITES_STATUS: Partial<Record<Atividade, number>> = {
+  ISTART: LIMITE_ISTART_SEG,
+  PAUSA: LIMITE_PAUSA_SEG,
+  LUNCH: LIMITE_LUNCH_SEG,
+};
+
+/** Status da coluna fina da base: verde até o limite, amarelo acima, vermelho acima do dobro. */
+export function statusTempo(atividade: Atividade, tempo: number | null | undefined): StatusTempo | null {
+  const limite = LIMITES_STATUS[atividade];
+  if (!limite || tempo == null) return null;
+  if (tempo > limite * 2) return "muito";
+  if (tempo > limite) return "fora";
+  return "saudavel";
+}
