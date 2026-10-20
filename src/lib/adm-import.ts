@@ -26,7 +26,8 @@ export type BaseAdm =
   | "abs_head_count"
   | "abs_ausencia"
   | "cultura_pd"
-  | "cultura_pc";
+  | "cultura_pc"
+  | "job_type";
 
 export type DefinicaoBase = {
   id: BaseAdm;
@@ -125,6 +126,16 @@ export const BASES: DefinicaoBase[] = [
       { letra: "F", rotulo: "Completed By / Gestor" },
     ],
     obrigatorias: ["A"],
+  },
+  {
+    id: "job_type",
+    titulo: "Job Type",
+    descricao: "Classificação dos jobs em horas diretas ou indiretas.",
+    colunas: [
+      { letra: "A", rotulo: "Job" },
+      { letra: "B", rotulo: "Tipo (DIRETO / INDIRETO)" },
+    ],
+    obrigatorias: ["A", "B"],
   },
 ];
 
@@ -446,6 +457,23 @@ async function impCultura(
   };
 }
 
+/** Job Type — A: job, B: DIRETO ou INDIRETO. */
+async function impJobType(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
+  const porJob = new Map<string, { job: string; tipo: string }>();
+  for (const l of linhas) {
+    const job = col(l, "A").trim().toUpperCase();
+    const t = limpaTexto(col(l, "B")).toUpperCase();
+    const tipo = t.startsWith("IN") ? "INDIRETO" : t.startsWith("DI") ? "DIRETO" : "";
+    if (job && tipo) porJob.set(job, { job, tipo });
+  }
+  const regs = [...porJob.values()];
+  if (!regs.length)
+    throw new Error("Nenhum job válido — coluna A (job) e B (DIRETO ou INDIRETO)");
+  if (o.substituir) await client.from("job_type").delete().neq("job", "");
+  await gravar("job_type", regs, "job", o.onProgresso);
+  return { linhas: regs.length, mensagem: `${regs.length} jobs importados para Job Type` };
+}
+
 export async function importarBase(
   base: BaseAdm,
   cabecalho: string[],
@@ -458,6 +486,7 @@ export async function importarBase(
   valida(linhas, def);
 
   if (base === "user_maintenance") return impUserMaintenance(linhas, opcoes);
+  if (base === "job_type") return impJobType(linhas, opcoes);
   if (base === "report_summary") return impReportSummary(linhas, opcoes);
   if (base === "abs_head_count") return impAbsHeadCount(cabecalho, linhas, opcoes);
   if (base === "cultura_pd" || base === "cultura_pc")
