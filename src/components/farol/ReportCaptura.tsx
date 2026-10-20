@@ -15,11 +15,12 @@ import { indicadoresLancamentos } from "@/lib/indicadores-lancamentos";
 
 /** Uma única superfície de captura, sem menus, filtros ou cortes na tabela. */
 export function ReportCaptura({ rows, id }: { rows: ColabRow[]; id: string }) {
-  const { aderencia, indicadores, geral } = useMemo(() => {
+  const { escopo, aderencia, indicadores, geral } = useMemo(() => {
     const comDados = filiaisComDados(rows);
     const escopo = rows.filter((r) => comDados.has(r.filial));
     const ranking = rankingFiliais(escopo, comDados);
     return {
+      escopo,
       aderencia: calcAderencia(escopo),
       indicadores: indicadoresLancamentos(escopo),
       geral: ranking.length
