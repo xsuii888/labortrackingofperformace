@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Donut } from "@/components/farol/Donut";
+import { HorasJob } from "@/components/farol/HorasJob";
 import { IndicadoresRosca } from "@/components/farol/IndicadoresRosca";
 import { TabelaColaboradoresCaptura } from "@/components/farol/TabelaColaboradores";
 import {
@@ -14,11 +15,12 @@ import { indicadoresLancamentos } from "@/lib/indicadores-lancamentos";
 
 /** Uma única superfície de captura, sem menus, filtros ou cortes na tabela. */
 export function ReportCaptura({ rows, id }: { rows: ColabRow[]; id: string }) {
-  const { aderencia, indicadores, geral } = useMemo(() => {
+  const { escopo, aderencia, indicadores, geral } = useMemo(() => {
     const comDados = filiaisComDados(rows);
     const escopo = rows.filter((r) => comDados.has(r.filial));
     const ranking = rankingFiliais(escopo, comDados);
     return {
+      escopo,
       aderencia: calcAderencia(escopo),
       indicadores: indicadoresLancamentos(escopo),
       geral: ranking.length
@@ -65,24 +67,25 @@ export function ReportCaptura({ rows, id }: { rows: ColabRow[]; id: string }) {
           </div>
         </section>
       </div>
-      <section className="mx-auto w-4/5 overflow-hidden rounded-lg border border-dhl-red/40 bg-dhl-cream">
+      <section className="overflow-hidden rounded-lg border border-dhl-red/40 bg-dhl-cream">
         <h2 className="bg-dhl-red px-2 py-2 text-center text-xs font-bold text-dhl-cream uppercase">
           Tempo Médio em Lançamentos
         </h2>
-        <div className="grid grid-cols-4 gap-2 p-2">
+        <div className="grid grid-cols-5 gap-2 p-2">
           {ATIVIDADES.map((atividade) => (
             <div
               key={atividade}
-              className="overflow-hidden rounded-lg border border-dhl-red/30 bg-background"
+              className="flex flex-col overflow-hidden rounded-lg border border-dhl-red/30 bg-background"
             >
               <h3 className="bg-dhl-red py-1.5 text-center text-xs font-bold text-dhl-cream">
                 {atividade}
               </h3>
-              <p className="py-3 text-center text-base font-extrabold text-dhl-red">
+              <p className="flex flex-1 items-center justify-center py-3 text-center text-lg font-extrabold text-dhl-red">
                 {fmtTempo(aderencia[atividade].tempo)}
               </p>
             </div>
           ))}
+          <HorasJob rows={escopo} />
         </div>
       </section>
       <TabelaColaboradoresCaptura rows={rows} id={`${id}-colaboradores`} />
