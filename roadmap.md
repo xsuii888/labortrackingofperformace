@@ -1,6 +1,6 @@
 # Roadmap
 - [x] Trocar os prints dos reports por uma única captura com gráficos, tempos médios e colaboradores; conferir com dados reais, HUB por turno e prévia no celular (sem envio ao Telegram).
-- [ ] Incluir esperados, saudáveis, fora do tempo e pendentes ao lado das cinco roscas, preservando aderência; testar limites e conferir a tela.
+- [x] Incluir esperados, saudáveis, fora do tempo e pendentes ao lado das cinco roscas, preservando aderência; limites e contagens testados e foto conferida com dados reais.
 - [x] Destacar ISTART acima de 15 minutos e incluir colaboradores nos reports por turno; validar limite e fluxo.
 - [x] Destacar LUNCH acima de 1 hora e 20 minutos em amarelo na base de colaboradores; validar limite e tela.
 
