@@ -155,7 +155,7 @@ function ReportDaFilial({
   tipo: TipoReport;
   linhas: ColabRow[];
   apenasAutomatico?: boolean;
-  turnosFixos?: string[];
+  turnosFixos?: string[] | undefined;
   onPronto: (chave: string, report: ReportPronto | null) => void;
 }) {
   const [prints, setPrints] = useState<[Print | null, Print | null]>([null, null]);
