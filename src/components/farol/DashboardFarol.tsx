@@ -17,6 +17,7 @@ import {
 import { useFarol, useFiltros } from "@/lib/farol-data";
 import { indicadoresLancamentos } from "@/lib/indicadores-lancamentos";
 import { IndicadoresRosca } from "@/components/farol/IndicadoresRosca";
+import { HorasJob } from "@/components/farol/HorasJob";
 
 /** Painéis de aderência do Farol, no mesmo arranjo do BI original. */
 export function DashboardFarol() {
@@ -142,6 +143,8 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
             ))}
           </div>
         </Painel>
+
+        <HorasJob rows={escopo} />
 
         {turnos.map((t) => (
           <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[200px]" bodyClassName="overflow-x-auto p-2">
