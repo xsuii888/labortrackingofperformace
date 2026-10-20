@@ -6,9 +6,15 @@ import type { ColabRow } from "./farol";
 
 describe("horas diretas e indiretas", () => {
   test("soma coluna M por tipo, inclusive LUNCH", () => {
-    const linha = { jobs: [{ job: "PICK", seg: 3600 }, { job: "LUNCH", seg: 1800 }, { job: "X", seg: 60 }] } as ColabRow;
+    const linha = { jobs: [{ job: "PICK", seg: 3600 }, { job: "LUNCH", seg: 1800 }] } as ColabRow;
     const tipos = new Map([["PICK", "DIRETO"], ["LUNCH", "INDIRETO"]] as const);
-    assert.deepEqual(horasPorTipo([linha], new Map(tipos)), { diretas: 3600, indiretas: 1800, semTipo: 60 });
+    assert.deepEqual(horasPorTipo([linha], new Map(tipos)), { diretas: 3600, indiretas: 1800, semTipo: 0 });
+  });
+
+  test("job sem meta no Job Type nao e contabilizado", () => {
+    const linha = { jobs: [{ job: "PICK", seg: 3600 }, { job: "X", seg: 600 }] } as ColabRow;
+    const tipos = new Map([["PICK", "DIRETO"]] as const);
+    assert.deepEqual(horasPorTipo([linha], new Map(tipos)), { diretas: 3600, indiretas: 0, semTipo: 0 });
   });
 });
 
