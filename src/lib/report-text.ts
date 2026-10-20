@@ -56,8 +56,13 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
   ].join("\n");
 }
 
-export function gerarTextoReport(filial: string, tipo: "primeiro" | "segundo", linhas: ColabRow[]) {
-  const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"];
+export function gerarTextoReport(
+  filial: string,
+  tipo: "primeiro" | "segundo",
+  linhas: ColabRow[],
+  turnosFixos?: string[],
+) {
+  const turnos = turnosFixos ?? (tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"]);
   return turnos
     .map((turno) =>
       gerarBlocoReport(
