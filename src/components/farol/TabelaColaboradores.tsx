@@ -156,14 +156,14 @@ function TabelaBase({
                 {ATIVIDADES.map((a) => [
                   <td key={a} className="border-r border-b border-dhl-red/25 px-1 py-0 text-center">
                     <span
-                      className={`inline-flex size-5 items-center justify-center rounded text-[11px] font-black leading-none text-white shadow-sm ring-1 ring-black/10 ${
+                      className={`inline-flex size-5 items-center justify-center rounded text-[11px] font-black leading-none shadow-sm ring-1 ring-black/10 ${
                         r.considerado && r.marcas[a].abonado
                           ? "bg-dhl-blue-soft text-neutral-800"
                           : !r.considerado
-                          ? "bg-neutral-400"
+                          ? "bg-neutral-400 text-white"
                           : r.marcas[a].feito
-                            ? "bg-dhl-green"
-                            : "bg-dhl-red"
+                            ? "bg-dhl-green text-white"
+                            : "bg-dhl-red text-white"
                       }`}
                       title={
                         !r.considerado
