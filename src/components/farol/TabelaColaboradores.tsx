@@ -179,7 +179,12 @@ function TabelaBase({
                   ...(COM_STATUS.has(a)
                     ? [
                         <td key={`${a}-s`} className="truncate border-r border-b border-dhl-red/25 px-0.5 py-0 whitespace-nowrap">
-                          {r.considerado && !r.marcas[a].abonado && <CelulaStatus atividade={a} tempo={r.marcas[a].tempo} />}
+                          {r.considerado && !r.marcas[a].abonado && (r.marcas[a].feito ? <CelulaStatus atividade={a} tempo={r.marcas[a].tempo} /> : (
+                            <span className="inline-flex items-center gap-0.5 text-[8px] leading-none">
+                              <span className="inline-block size-2 shrink-0 rounded-full bg-dhl-red-dark" />
+                              Pendente
+                            </span>
+                          ))}
                         </td>,
                       ]
                     : []),
