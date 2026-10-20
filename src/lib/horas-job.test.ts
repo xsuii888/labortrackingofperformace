@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { horasPorTipo } from "./horas-job";
 import { statusTempo } from "./istart";
 import type { ColabRow } from "./farol";
