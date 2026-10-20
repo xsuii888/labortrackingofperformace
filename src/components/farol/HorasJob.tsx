@@ -54,9 +54,6 @@ export function HorasJob({ rows }: { rows: ColabRow[] }) {
           <li className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-dhl-yellow" /> Indiretas: {fmtHoras(h.indiretas)} ({total ? Math.round((1 - pctDir) * 100) : 0}%)
           </li>
-          {h.semTipo > 0 && (
-            <li className="text-[10px] text-neutral-600">Sem classificação no Job Type: {fmtHoras(h.semTipo)}</li>
-          )}
         </ul>
       </div>
     </div>
