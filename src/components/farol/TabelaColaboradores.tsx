@@ -10,16 +10,30 @@ import {
 } from "@/lib/farol";
 import { rotuloEscala } from "@/lib/escala";
 import { useFarol } from "@/lib/farol-data";
-import { destaqueTempo, motivoDestaque } from "@/lib/istart";
+import { destaqueTempo, motivoDestaque, statusTempo } from "@/lib/istart";
+
+const COM_STATUS = new Set(["ISTART", "PAUSA", "LUNCH"]);
+
+function CelulaStatus({ atividade, tempo }: { atividade: (typeof ATIVIDADES)[number]; tempo: number | null }) {
+  const st = statusTempo(atividade, tempo);
+  if (!st) return null;
+  const cor = st === "saudavel" ? "bg-dhl-green" : st === "fora" ? "bg-dhl-yellow" : "bg-dhl-red";
+  return (
+    <span className="inline-flex items-center gap-0.5 text-[8px] leading-none">
+      <span className={`inline-block size-2 shrink-0 rounded-full ${cor}`} />
+      {st === "saudavel" ? "Saudável" : "Fora"}
+    </span>
+  );
+}
 
 type Col = { key: string; label: string; w: string; get: (r: ColabRow) => string };
 
 const COLS: Col[] = [
   { key: "filial", label: "Filial", w: "3.5%", get: (r) => siglaFilial(r.filial) },
   { key: "registro", label: "Registro", w: "5.5%", get: (r) => r.registro },
-  { key: "usuario", label: "User LMS", w: "6.5%", get: (r) => r.usuario },
-  { key: "nome", label: "Nome", w: "15%", get: (r) => r.nome },
-  { key: "gestor", label: "Gestor", w: "11%", get: (r) => r.gestor },
+  { key: "usuario", label: "User LMS", w: "5.5%", get: (r) => r.usuario },
+  { key: "nome", label: "Nome", w: "11.5%", get: (r) => r.nome },
+  { key: "gestor", label: "Gestor", w: "8.5%", get: (r) => r.gestor },
   { key: "cargo", label: "Cargo", w: "5%", get: (r) => r.cargo },
   { key: "turno", label: "Turno", w: "5%", get: (r) => r.turno },
   { key: "escala", label: "Escala", w: "5.5%", get: (r) => rotuloEscala(r.escala) },
@@ -76,6 +90,7 @@ function TabelaBase({
             ))}
             {ATIVIDADES.map((a) => [
               <col key={a} style={{ width: "2.6%" }} />,
+              ...(COM_STATUS.has(a) ? [<col key={`${a}-s`} style={{ width: "3.5%" }} />] : []),
               <col key={`${a}-t`} style={{ width: "5.6%" }} />,
             ])}
             <col style={{ width: "6%" }} />
@@ -101,6 +116,9 @@ function TabelaBase({
                 >
                   {a}
                 </th>,
+                ...(COM_STATUS.has(a)
+                  ? [<th key={`${a}-s`} className="border-r border-dhl-cream/60 px-0.5 py-1 text-center text-[8px] font-bold uppercase">Status</th>]
+                  : []),
                 <th
                   key={`${a}-t`}
                   onClick={() => onSort?.(`time:${a}`)}
@@ -158,6 +176,13 @@ function TabelaBase({
                       {!r.considerado ? "–" : r.marcas[a].feito ? "1" : "0"}
                     </span>
                   </td>,
+                  ...(COM_STATUS.has(a)
+                    ? [
+                        <td key={`${a}-s`} className="truncate border-r border-b border-dhl-red/25 px-0.5 py-0 whitespace-nowrap">
+                          {r.considerado && !r.marcas[a].abonado && <CelulaStatus atividade={a} tempo={r.marcas[a].tempo} />}
+                        </td>,
+                      ]
+                    : []),
                   <td
                     key={`${a}-t`}
                     className={`border-r border-b border-dhl-red/25 px-1 py-0 text-center whitespace-nowrap ${destaqueTempo(a, r.marcas[a].tempo) ? "bg-dhl-yellow font-black text-neutral-900" : ""}`}
@@ -173,7 +198,7 @@ function TabelaBase({
             ))}
             {!rows.length && !isLoading && (
               <tr>
-                <td colSpan={18} className="p-4 text-center font-bold text-dhl-red">
+                <td colSpan={21} className="p-4 text-center font-bold text-dhl-red">
                   Nenhum colaborador para os filtros selecionados
                 </td>
               </tr>
