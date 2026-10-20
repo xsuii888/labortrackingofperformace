@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Painel } from "@/components/farol/Layout";
 import { fmtHoras, horasPorTipo, type TipoJob } from "@/lib/horas-job";
 import type { ColabRow } from "@/lib/farol";
 
@@ -26,8 +25,11 @@ export function HorasJob({ rows }: { rows: ColabRow[] }) {
   const c = 2 * Math.PI * r;
 
   return (
-    <Painel titulo="Horas Diretas x Indiretas" bodyClassName="p-2">
-      <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-dhl-red/30 bg-white">
+      <div className="bg-dhl-red py-1 text-center text-[10px] font-bold text-dhl-cream uppercase">
+        Horas Diretas x Indiretas
+      </div>
+      <div className="grid flex-1 grid-cols-[96px_minmax(0,1fr)] items-center gap-2 p-2">
         <div className="relative">
           <svg viewBox="0 0 120 120" className="h-24 w-24 -rotate-90">
             <circle cx="60" cy="60" r={r} fill="none" strokeWidth="16" className="stroke-dhl-yellow" />
@@ -57,6 +59,6 @@ export function HorasJob({ rows }: { rows: ColabRow[] }) {
           )}
         </ul>
       </div>
-    </Painel>
+    </div>
   );
 }

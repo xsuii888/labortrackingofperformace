@@ -108,7 +108,7 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
       {/* Coluna direita */}
       <div className="flex min-w-0 flex-col gap-2">
         <Painel titulo="Resultado Geral por Lançamento" bodyClassName="p-2">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
             {ATIVIDADES.map((a) => (
               <div
                 key={a}
@@ -123,6 +123,7 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
                 </div>
               </div>
             ))}
+            <HorasJob rows={escopo} />
           </div>
         </Painel>
 
@@ -144,7 +145,6 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
           </div>
         </Painel>
 
-        <HorasJob rows={escopo} />
 
         {turnos.map((t) => (
           <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[200px]" bodyClassName="overflow-x-auto p-2">
