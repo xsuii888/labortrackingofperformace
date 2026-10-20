@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Donut } from "@/components/farol/Donut";
+import { HorasJob } from "@/components/farol/HorasJob";
 import { IndicadoresRosca } from "@/components/farol/IndicadoresRosca";
 import { TabelaColaboradoresCaptura } from "@/components/farol/TabelaColaboradores";
 import {
