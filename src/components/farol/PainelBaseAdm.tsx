@@ -46,7 +46,8 @@ export function PainelBaseAdm({ base }: { base: BaseAdm }) {
     base === "user_maintenance" ||
     base === "abs_head_count" ||
     base === "cultura_pd" ||
-    base === "cultura_pc";
+    base === "cultura_pc" ||
+    base === "job_type";
 
   const historico = useQuery({ queryKey: ["importacoes-adm"], queryFn: ultimasImportacoes });
   const ultima = useMemo<Importacao | undefined>(
