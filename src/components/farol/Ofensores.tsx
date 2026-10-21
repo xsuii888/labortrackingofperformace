@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useFarolData, useFiltros } from "@/lib/farol-data";
 import { ATIVIDADES, ehHubLr, fmtPct, siglaFilial } from "@/lib/farol";
-import { rankingOfensores } from "@/lib/ofensores";
+import { rankingFiliaisOfensoras, rankingOfensores } from "@/lib/ofensores";
 import { inicioSemana, useRecortes } from "./PeriodoTabs";
 
 export function Ofensores() {
@@ -40,6 +40,8 @@ function RankingOfensores() {
   const filiais = useMemo(() => [...new Set(base.map((r) => r.filial))].sort(), [base]);
   const turnos = useMemo(() => [...new Set(base.filter((r) => !filial || r.filial === filial).map((r) => r.turno))].filter(Boolean).sort(), [base, filial]);
   const ranking = useMemo(() => rankingOfensores(base.filter((r) => (!filial || r.filial === filial) && (!turno || r.turno === turno))), [base, filial, turno]);
+  const [visao, setVisao] = useState<"filial" | "colaborador">("filial");
+  const filiaisRank = useMemo(() => rankingFiliaisOfensoras(base.filter((r) => (!filial || r.filial === filial) && (!turno || r.turno === turno))), [base, filial, turno]);
   const pendentes = ranking.reduce((s, r) => s + r.pendentes, 0);
   const seletor = "h-9 w-full min-w-0 rounded-md border border-dhl-red/30 bg-background px-2 text-xs text-foreground focus-visible:outline-dhl-red";
 
@@ -67,11 +69,15 @@ function RankingOfensores() {
       </div>
       <div className="flex flex-wrap justify-between gap-2 border-y border-dhl-red/20 py-2 text-xs font-bold text-dhl-red" aria-live="polite">
         <span>{ranking.length} colaboradores com pendências</span>
+        <Button size="sm" variant="outline" className="h-7 border-dhl-red/40 text-dhl-red" onClick={() => setVisao(visao === "filial" ? "colaborador" : "filial")}>
+          {visao === "filial" ? "Ver por colaborador" : "Ver por filial"}
+        </Button>
         <span>{pendentes} lançamentos pendentes</span>
       </div>
       <div className="min-h-0 overflow-auto">
         {query.isError ? <p role="alert" className="py-6 text-center text-sm text-dhl-red">Não foi possível carregar os ofensores. <Button variant="outline" size="sm" onClick={() => query.refetch()}>Tentar novamente</Button></p> :
           query.isPending && semana ? <p role="status" className="py-6 text-center text-sm text-muted-foreground">Carregando ofensores…</p> :
+          visao === "filial" ? <TabelaFiliais dados={filiaisRank} /> :
           <table className="w-full min-w-[850px] border-collapse text-xs">
             <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
               <tr>
@@ -115,5 +121,28 @@ function FocoMelhoria({ porAtividade, dias }: { porAtividade: Record<(typeof ATI
         Faltou {max} de {dias} {dias === 1 ? "dia" : "dias"} — reforçar {piores.length > 1 ? "esses lançamentos" : "esse lançamento"}
       </p>
     </div>
+  );
+}
+
+function TabelaFiliais({ dados }: { dados: ReturnType<typeof rankingFiliaisOfensoras> }) {
+  const pct = (v: number) => `${(v * 100).toFixed(1).replace(".", ",")}%`;
+  return (
+    <table className="w-full min-w-[850px] border-collapse text-xs">
+      <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
+        <tr>{["#", "Filial", "Colab. com pendência", ...ATIVIDADES, "Pendentes", "% pendente", "Lançamento mais precário"].map((t) => <th key={t} className="px-2 py-2 text-left font-bold">{t}</th>)}</tr>
+      </thead>
+      <tbody>
+        {dados.map((f, i) => <tr key={f.filial} className="border-b border-dhl-red/15 even:bg-dhl-cream/40">
+          <td className="px-2 py-2 font-bold text-dhl-red">{i + 1}</td>
+          <td className="px-2 py-2 font-bold">{siglaFilial(f.filial)}</td>
+          <td className="px-2 py-2 text-center">{f.colaboradores}</td>
+          {ATIVIDADES.map((a) => <td key={a} className={`px-2 py-2 text-center ${f.piores.includes(a) ? "font-bold text-dhl-red-dark" : "text-muted-foreground"}`}>{f.porAtividade[a]} <span className="text-[10px]">({pct(f.dias ? f.porAtividade[a] / f.dias : 0)})</span></td>)}
+          <td className="px-2 py-2 text-center font-bold text-dhl-red-dark">{f.pendentes}</td>
+          <td className="px-2 py-2 text-center font-bold">{pct(f.esperados ? f.pendentes / f.esperados : 0)}</td>
+          <td className="px-2 py-2">{f.piores.length ? <span className="inline-block rounded bg-dhl-red px-1.5 py-0.5 text-[11px] font-bold text-dhl-cream">{f.piores.join(" + ")}</span> : <span className="text-muted-foreground">Sem pendências</span>}</td>
+        </tr>)}
+        {!dados.length && <tr><td colSpan={11} className="py-8 text-center text-muted-foreground">Sem dados para os filtros selecionados.</td></tr>}
+      </tbody>
+    </table>
   );
 }
