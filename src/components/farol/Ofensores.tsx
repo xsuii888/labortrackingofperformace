@@ -1,0 +1,99 @@
+import { useMemo, useState } from "react";
+import { TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useFarolData, useFiltros } from "@/lib/farol-data";
+import { ATIVIDADES, ehHubLr, fmtPct, siglaFilial } from "@/lib/farol";
+import { rankingOfensores } from "@/lib/ofensores";
+import { inicioSemana, useRecortes } from "./PeriodoTabs";
+
+export function Ofensores() {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <Dialog open={aberto} onOpenChange={setAberto}>
+      <DialogTrigger asChild>
+        <Button className="w-full border border-dhl-red/40 bg-dhl-red text-dhl-cream hover:bg-dhl-red-dark">
+          <TriangleAlert /> Ofensores
+        </Button>
+      </DialogTrigger>
+      <DialogContent aria-describedby={undefined} className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-6xl flex-col overflow-hidden border-dhl-red/40 p-4 sm:p-6">
+        <DialogHeader><DialogTitle className="text-dhl-red">Ofensores</DialogTitle></DialogHeader>
+        {aberto && <RankingOfensores />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function dataCurta(iso: string) {
+  return iso.split("-").reverse().join("/");
+}
+
+function RankingOfensores() {
+  const { filtros } = useFiltros();
+  const { semanas } = useRecortes();
+  const [semanaSel, setSemana] = useState(() => filtros.datas[0] ? inicioSemana(filtros.datas[0]) : "");
+  const [filial, setFilial] = useState(filtros.filiais.length === 1 ? filtros.filiais[0] ?? "" : "");
+  const [turno, setTurno] = useState(filtros.turnos.length === 1 ? filtros.turnos[0] ?? "" : "");
+  const semana = semanas.find((s) => s.ini === semanaSel) ?? semanas[0];
+  const query = useFarolData(semana?.datas ?? []);
+  const base = useMemo(() => (query.data ?? []).filter((r) => ehHubLr(r.filial) === filtros.hubLr), [query.data, filtros.hubLr]);
+  const filiais = useMemo(() => [...new Set(base.map((r) => r.filial))].sort(), [base]);
+  const turnos = useMemo(() => [...new Set(base.filter((r) => !filial || r.filial === filial).map((r) => r.turno))].filter(Boolean).sort(), [base, filial]);
+  const ranking = useMemo(() => rankingOfensores(base.filter((r) => (!filial || r.filial === filial) && (!turno || r.turno === turno))), [base, filial, turno]);
+  const pendentes = ranking.reduce((s, r) => s + r.pendentes, 0);
+  const seletor = "h-9 w-full min-w-0 rounded-md border border-dhl-red/30 bg-background px-2 text-xs text-foreground focus-visible:outline-dhl-red";
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-dhl-red">Filial
+          <select aria-label="Filial dos ofensores" className={seletor} value={filial} onChange={(e) => { setFilial(e.target.value); setTurno(""); }}>
+            <option value="">Todas as filiais</option>
+            {filiais.map((f) => <option key={f} value={f}>{siglaFilial(f)}</option>)}
+          </select>
+        </label>
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-dhl-red">Semana
+          <select aria-label="Semana dos ofensores" className={seletor} value={semana?.ini ?? ""} onChange={(e) => setSemana(e.target.value)}>
+            {!semanas.length && <option value="">Sem semanas disponíveis</option>}
+            {semanas.map((s) => <option key={s.ini} value={s.ini}>Semana {s.numero} · {dataCurta(s.ini)} – {dataCurta(s.datas.at(-1) ?? s.ini)}</option>)}
+          </select>
+        </label>
+        <label className="flex min-w-0 flex-col gap-1 text-xs font-bold text-dhl-red">Turno
+          <select aria-label="Turno dos ofensores" className={seletor} value={turno} onChange={(e) => setTurno(e.target.value)}>
+            <option value="">Todos os turnos</option>
+            {turnos.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="flex flex-wrap justify-between gap-2 border-y border-dhl-red/20 py-2 text-xs font-bold text-dhl-red" aria-live="polite">
+        <span>{ranking.length} colaboradores com pendências</span>
+        <span>{pendentes} lançamentos pendentes</span>
+      </div>
+      <div className="min-h-0 overflow-auto">
+        {query.isError ? <p role="alert" className="py-6 text-center text-sm text-dhl-red">Não foi possível carregar os ofensores. <Button variant="outline" size="sm" onClick={() => query.refetch()}>Tentar novamente</Button></p> :
+          query.isPending && semana ? <p role="status" className="py-6 text-center text-sm text-muted-foreground">Carregando ofensores…</p> :
+          <table className="w-full min-w-[850px] border-collapse text-xs">
+            <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
+              <tr>
+                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "% pendente"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-bold">{titulo}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.map((r, i) => <tr key={JSON.stringify([r.filial, r.registro, r.turno])} className="border-b border-dhl-red/15 even:bg-dhl-cream/40">
+                <td className="px-2 py-2 font-bold text-dhl-red">{i + 1}</td>
+                <td className="max-w-[240px] px-2 py-2 font-bold" title={r.gestor}>{r.nome}</td>
+                <td className="px-2 py-2">{r.registro}</td>
+                <td className="px-2 py-2">{siglaFilial(r.filial)}</td>
+                <td className="px-2 py-2 whitespace-nowrap">{r.turno}</td>
+                <td className="px-2 py-2 text-center">{r.dias}</td>
+                {ATIVIDADES.map((a) => <td key={a} className={`px-2 py-2 text-center ${r.porAtividade[a] ? "font-bold text-dhl-red-dark" : "text-muted-foreground"}`}>{r.porAtividade[a]}</td>)}
+                <td className="px-2 py-2 text-center font-bold text-dhl-red-dark">{r.pendentes}</td>
+                <td className="px-2 py-2 text-center font-bold">{fmtPct(r.pendentes / r.esperados)}</td>
+              </tr>)}
+              {!ranking.length && <tr><td colSpan={12} className="py-8 text-center text-muted-foreground">Nenhum colaborador com pendências para os filtros selecionados.</td></tr>}
+            </tbody>
+          </table>}
+      </div>
+    </>
+  );
+}

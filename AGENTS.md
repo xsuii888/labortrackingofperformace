@@ -14,3 +14,4 @@
 - Compute chart health counts in a browser-safe helper using considered rows and the shared duration rules; render them through a shared indicator list in the dashboard so daily report captures stay consistent without modifying adherence.
 - Compose branch report images in a browser-safe capture component reusing Farol calculations, health indicators, donuts and the full capture table; keep regional daily captures separate to preserve their scope.
 - Compute direct/indirect hours in a browser-safe helper from each row's job times (Report Summary column M, LUNCH included) classified by the job_type base, without touching adherence.
+- Keep the offender ranking in a browser-safe helper over existing considered Farol rows; its dialog owns independent week, branch and shift filters so opening or filtering it never changes the dashboard.

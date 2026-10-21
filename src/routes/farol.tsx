@@ -5,6 +5,7 @@ import { TabelaColaboradores } from "@/components/farol/TabelaColaboradores";
 import { TabelaColaboradoresPeriodo } from "@/components/farol/TabelaColaboradoresPeriodo";
 import { PeriodoNav, PeriodoProvider, usePeriodo } from "@/components/farol/PeriodoTabs";
 import { BotoesReport } from "@/components/farol/BotoesReport";
+import { Ofensores } from "@/components/farol/Ofensores";
 
 export const Route = createFileRoute("/farol")({
   head: () => ({
@@ -36,6 +37,7 @@ function Farol() {
           <div className="mb-2 flex w-full shrink-0 flex-col gap-2 lg:mb-0 lg:w-[170px]">
             <PeriodoNav />
             <BotoesReport />
+            <Ofensores />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <DashboardFarol />
