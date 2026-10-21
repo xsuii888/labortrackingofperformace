@@ -75,7 +75,7 @@ function RankingOfensores() {
           <table className="w-full min-w-[850px] border-collapse text-xs">
             <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
               <tr>
-                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-bold">{titulo}</th>)}
+                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana", "Onde atuar"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-bold">{titulo}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -96,11 +96,24 @@ function RankingOfensores() {
                     <span className="w-12 text-right font-bold text-dhl-red-dark">{(r.impacto * 100).toFixed(1).replace(".", ",")}%</span>
                   </div>
                 </td>
+                <td className="px-2 py-2"><FocoMelhoria porAtividade={r.porAtividade} dias={r.dias} /></td>
               </tr>)}
-              {!ranking.length && <tr><td colSpan={12} className="py-8 text-center text-muted-foreground">Nenhum colaborador com pendências para os filtros selecionados.</td></tr>}
+              {!ranking.length && <tr><td colSpan={13} className="py-8 text-center text-muted-foreground">Nenhum colaborador com pendências para os filtros selecionados.</td></tr>}
             </tbody>
           </table>}
       </div>
     </>
+  );
+}
+function FocoMelhoria({ porAtividade, dias }: { porAtividade: Record<(typeof ATIVIDADES)[number], number>; dias: number }) {
+  const max = Math.max(...ATIVIDADES.map((a) => porAtividade[a]));
+  const piores = ATIVIDADES.filter((a) => porAtividade[a] === max && max > 0);
+  return (
+    <div className="min-w-[170px]">
+      <span className="inline-block rounded bg-dhl-red px-1.5 py-0.5 text-[11px] font-bold text-dhl-cream">{piores.join(" + ")}</span>
+      <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
+        Faltou {max} de {dias} {dias === 1 ? "dia" : "dias"} — reforçar {piores.length > 1 ? "esses lançamentos" : "esse lançamento"}
+      </p>
+    </div>
   );
 }
