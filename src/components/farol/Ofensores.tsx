@@ -75,7 +75,7 @@ function RankingOfensores() {
           <table className="w-full min-w-[850px] border-collapse text-xs">
             <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
               <tr>
-                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "% pendente"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-bold">{titulo}</th>)}
+                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-bold">{titulo}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -88,7 +88,14 @@ function RankingOfensores() {
                 <td className="px-2 py-2 text-center">{r.dias}</td>
                 {ATIVIDADES.map((a) => <td key={a} className={`px-2 py-2 text-center ${r.porAtividade[a] ? "font-bold text-dhl-red-dark" : "text-muted-foreground"}`}>{r.porAtividade[a]}</td>)}
                 <td className="px-2 py-2 text-center font-bold text-dhl-red-dark">{r.pendentes}</td>
-                <td className="px-2 py-2 text-center font-bold">{fmtPct(r.pendentes / r.esperados)}</td>
+                <td className="px-2 py-2">
+                  <div className="flex items-center gap-2" title={`${r.pendentes} de ${ranking.length ? Math.round(r.pendentes / (r.impacto || 1)) : 0} lançamentos esperados na semana`}>
+                    <div className="h-2.5 w-24 overflow-hidden rounded-full bg-dhl-cream" role="progressbar" aria-valuenow={Math.round(r.impacto * 1000) / 10} aria-valuemin={0} aria-valuemax={100} aria-label={`Impacto de ${r.nome}`}>
+                      <div className="h-full rounded-full bg-dhl-red" style={{ width: `${Math.max(4, (r.impacto / (ranking[0]?.impacto || 1)) * 100)}%` }} />
+                    </div>
+                    <span className="w-12 text-right font-bold text-dhl-red-dark">{(r.impacto * 100).toFixed(1).replace(".", ",")}%</span>
+                  </div>
+                </td>
               </tr>)}
               {!ranking.length && <tr><td colSpan={12} className="py-8 text-center text-muted-foreground">Nenhum colaborador com pendências para os filtros selecionados.</td></tr>}
             </tbody>

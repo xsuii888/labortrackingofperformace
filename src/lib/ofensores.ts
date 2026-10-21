@@ -36,7 +36,9 @@ export function rankingOfensores(rows: ColabRow[]) {
     }
     mapa.set(key, atual);
   }
+  const totalEsperados = [...mapa.values()].reduce((s, r) => s + r.esperados, 0);
   return [...mapa.values()].filter((r) => r.pendentes > 0)
+    .map((r) => ({ ...r, impacto: totalEsperados ? r.pendentes / totalEsperados : 0 }))
     .sort((a, b) => b.pendentes - a.pendentes ||
       b.pendentes / b.esperados - a.pendentes / a.esperados ||
       a.nome.localeCompare(b.nome, "pt-BR") || a.registro.localeCompare(b.registro));
