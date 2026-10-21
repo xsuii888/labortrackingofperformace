@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Adicionar Ofensores no Farol com filtros independentes de filial, semana e turno e ranking de pendências dos quatro lançamentos; testar cálculos e conferir com dados reais.
 - [x] Trocar os prints dos reports por uma única captura com gráficos, tempos médios e colaboradores; conferir com dados reais, HUB por turno e prévia no celular (sem envio ao Telegram).
 - [x] Incluir esperados, saudáveis, fora do tempo e pendentes ao lado das cinco roscas, preservando aderência; limites e contagens testados e foto conferida com dados reais.
 - [x] Destacar ISTART acima de 15 minutos e incluir colaboradores nos reports por turno; validar limite e fluxo.
