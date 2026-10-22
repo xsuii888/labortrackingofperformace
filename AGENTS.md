@@ -15,3 +15,4 @@
 - Compose branch report images in a browser-safe capture component reusing Farol calculations, health indicators, donuts and the full capture table; keep regional daily captures separate to preserve their scope.
 - Compute direct/indirect hours in a browser-safe helper from each row's job times (Report Summary column M, LUNCH included) classified by the job_type base, without touching adherence.
 - Keep the offender ranking in a browser-safe helper over existing considered Farol rows; its dialog owns independent week, branch and shift filters so opening or filtering it never changes the dashboard.
+- Keep the engaged collaborator ranking in a browser-safe helper reusing Farol adherence; its dialog owns day/week/month, branch and shift filters, with existing weekday period slices, so the dashboard remains unchanged.
