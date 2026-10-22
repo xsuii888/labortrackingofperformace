@@ -43,14 +43,7 @@ export function ReportDiario() {
       await new Promise((r) => setTimeout(r, 400));
       const el = document.getElementById(captureId);
       if (!el || cancelado) return;
-      const url = await toJpeg(el, {
-        cacheBust: true,
-        quality: 0.94,
-        pixelRatio: 1.5,
-        backgroundColor: "#ffffff",
-        width: el.scrollWidth,
-        height: el.scrollHeight,
-      });
+      const url = await capturarReport(el);
       if (!cancelado) setImagem(url);
     })().catch(() => !cancelado && toast.error("Não foi possível capturar os gráficos."));
     return () => {
