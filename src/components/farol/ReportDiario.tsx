@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { toJpeg } from "html-to-image";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -9,6 +8,7 @@ import { DashboardFarolDados } from "@/components/farol/DashboardFarol";
 import { FILTROS_PADRAO, REGIOES, aplicaFiltros, filiaisComDados, type Filtros } from "@/lib/farol";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 import { diaAnterior, gerarTextoReportDiario } from "@/lib/report-diario";
+import { capturarReport } from "@/lib/report-capture";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
 
 /** Resumo regional de um dia: texto calculado + imagem dos gráficos (sem colaboradores). */
