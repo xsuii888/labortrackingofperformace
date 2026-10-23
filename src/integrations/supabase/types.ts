@@ -620,6 +620,24 @@ export type Database = {
         }
         Relationships: []
       }
+      usuario_historico: {
+        Row: {
+          created_at: string
+          registro: string
+          usuario: string
+        }
+        Insert: {
+          created_at?: string
+          registro: string
+          usuario: string
+        }
+        Update: {
+          created_at?: string
+          registro?: string
+          usuario?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

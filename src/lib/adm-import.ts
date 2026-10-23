@@ -193,6 +193,11 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
     if (error) throw new Error(error.message);
   }
   await gravar("user_maintenance", regs, "usuario", o.onProgresso);
+  // Histórico permanente usuário → registro: troca de usuário não apaga o passado.
+  const hist = (regs as { usuario: string; registro: string }[])
+    .filter((r) => r.registro)
+    .map((r) => ({ usuario: r.usuario, registro: r.registro }));
+  if (hist.length) await gravar("usuario_historico", hist, "usuario");
   return {
     linhas: regs.length,
     mensagem: `${regs.length} usuários ${o.substituir ? "substituídos" : "importados"}`,

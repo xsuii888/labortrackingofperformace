@@ -196,6 +196,7 @@ export function buildRows(
   trabalhaNoDia: (escala: string, data: string) => boolean,
   primeiros?: { usuario: string; dia: string }[],
   abonos?: { registro: string; atividade: string }[],
+  historico?: { usuario: string; registro: string }[],
 ): ColabRow[] {
   const abonados = new Set(
     (abonos ?? []).map((a) => `${chaveRegistro(a.registro)}|${a.atividade}`),
@@ -223,6 +224,13 @@ export function buildRows(
   // Usuário (coluna B do Report Summary) → registro do colaborador.
   const registroPorUsuario = new Map<string, string>();
   for (const [reg, us] of usuarioDe) if (us) registroPorUsuario.set(us, reg);
+  // Usuários antigos continuam ligados ao mesmo registro para preservar o histórico.
+  const regsHc = new Set(usuarioDe.keys());
+  for (const h of historico ?? []) {
+    const us = chave(h.usuario);
+    const reg = chaveRegistro(h.registro);
+    if (us && regsHc.has(reg) && !registroPorUsuario.has(us)) registroPorUsuario.set(us, reg);
+  }
   const porNome = new Map<string, string>();
   for (const h of hc) if (h.nome_norm) porNome.set(chave(h.nome_norm), chaveRegistro(h.registro));
 
