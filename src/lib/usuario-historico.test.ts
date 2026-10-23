@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { buildRows } from "./farol";
 const hc = [{ registro: "R1", nome: "ANA", nome_norm: "ANA", gestor: "G", filial: "POA", cargo: "AUX LOG I", turno: "1", escala: "", usuario: "NOVO", user_norm: "NOVO" }] as never;
 const users = [{ usuario: "NOVO", user_norm: "NOVO", registro: "R1", gestor: "G", status: "Ativo" }] as never;
