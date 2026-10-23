@@ -197,7 +197,7 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
   const hist = (regs as { usuario: string; registro: string }[])
     .filter((r) => r.registro)
     .map((r) => ({ usuario: r.usuario, registro: r.registro }));
-  if (hist.length) await gravar("usuario_historico" as never, hist, "usuario");
+  if (hist.length) await gravar("usuario_historico", hist, "usuario");
   return {
     linhas: regs.length,
     mensagem: `${regs.length} usuários ${o.substituir ? "substituídos" : "importados"}`,
