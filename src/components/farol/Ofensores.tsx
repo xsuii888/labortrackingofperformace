@@ -16,9 +16,11 @@ export function Ofensores() {
           <TriangleAlert /> Ofensores
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-6xl flex-col overflow-hidden border-dhl-red/40 p-4 sm:p-6">
-        <DialogHeader><DialogTitle className="text-dhl-red">Ofensores</DialogTitle></DialogHeader>
+      <DialogContent aria-describedby={undefined} className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-6xl flex-col gap-3 overflow-hidden border-2 border-dhl-red bg-dhl-cream p-0">
+        <DialogHeader className="border-b-4 border-dhl-red bg-dhl-yellow px-5 py-3"><DialogTitle className="flex items-center gap-2 text-xl font-black uppercase italic tracking-tight text-dhl-red"><TriangleAlert className="size-6" /> Ofensores<span className="ml-2 text-xs font-bold not-italic normal-case text-dhl-red-dark">Pendências da semana nos 4 lançamentos</span></DialogTitle></DialogHeader>
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 pb-4 sm:px-5">
         {aberto && <RankingOfensores />}
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -67,26 +69,26 @@ function RankingOfensores() {
           </select>
         </label>
       </div>
-      <div className="flex flex-wrap justify-between gap-2 border-y border-dhl-red/20 py-2 text-xs font-bold text-dhl-red" aria-live="polite">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border-l-4 border-dhl-red bg-background px-3 py-2 text-xs font-bold text-dhl-red shadow-sm" aria-live="polite">
         <span>{ranking.length} colaboradores com pendências</span>
         <Button size="sm" variant="outline" className="h-7 border-dhl-red/40 text-dhl-red" onClick={() => setVisao(visao === "filial" ? "colaborador" : "filial")}>
           {visao === "filial" ? "Ver por colaborador" : "Ver por filial"}
         </Button>
         <span>{pendentes} lançamentos pendentes</span>
       </div>
-      <div className="min-h-0 overflow-auto">
+      <div className="min-h-0 overflow-auto rounded-md border border-dhl-red/30 bg-background shadow-sm">
         {query.isError ? <p role="alert" className="py-6 text-center text-sm text-dhl-red">Não foi possível carregar os ofensores. <Button variant="outline" size="sm" onClick={() => query.refetch()}>Tentar novamente</Button></p> :
           query.isPending && semana ? <p role="status" className="py-6 text-center text-sm text-muted-foreground">Carregando ofensores…</p> :
           visao === "filial" ? <TabelaFiliais dados={filiaisRank} /> :
           <table className="w-full min-w-[850px] border-collapse text-xs">
             <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
               <tr>
-                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana", "Onde atuar"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-bold">{titulo}</th>)}
+                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana", "Onde atuar"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-black uppercase tracking-wide">{titulo}</th>)}
               </tr>
             </thead>
             <tbody>
-              {ranking.map((r, i) => <tr key={JSON.stringify([r.filial, r.registro, r.turno])} className="border-b border-dhl-red/15 even:bg-dhl-cream/40">
-                <td className="px-2 py-2 font-bold text-dhl-red">{i + 1}</td>
+              {ranking.map((r, i) => <tr key={JSON.stringify([r.filial, r.registro, r.turno])} className="border-b border-dhl-red/15 even:bg-dhl-cream/60 hover:bg-dhl-yellow/30">
+                <td className="px-2 py-2"><span className={`inline-flex size-6 items-center justify-center rounded-full text-[11px] font-black ${i < 3 ? "bg-dhl-red text-dhl-cream" : "bg-dhl-yellow text-dhl-red"}`}>{i + 1}</span></td>
                 <td className="max-w-[240px] px-2 py-2 font-bold" title={r.gestor}>{r.nome}</td>
                 <td className="px-2 py-2">{r.registro}</td>
                 <td className="px-2 py-2">{siglaFilial(r.filial)}</td>
@@ -129,11 +131,11 @@ function TabelaFiliais({ dados }: { dados: ReturnType<typeof rankingFiliaisOfens
   return (
     <table className="w-full min-w-[850px] border-collapse text-xs">
       <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
-        <tr>{["#", "Filial", "Colab. com pendência", ...ATIVIDADES, "Pendentes", "% pendente", "Lançamento mais precário"].map((t) => <th key={t} className="px-2 py-2 text-left font-bold">{t}</th>)}</tr>
+        <tr>{["#", "Filial", "Colab. com pendência", ...ATIVIDADES, "Pendentes", "% pendente", "Lançamento mais precário"].map((t) => <th key={t} className="px-2 py-2 text-left font-black uppercase tracking-wide">{t}</th>)}</tr>
       </thead>
       <tbody>
-        {dados.map((f, i) => <tr key={f.filial} className="border-b border-dhl-red/15 even:bg-dhl-cream/40">
-          <td className="px-2 py-2 font-bold text-dhl-red">{i + 1}</td>
+        {dados.map((f, i) => <tr key={f.filial} className="border-b border-dhl-red/15 even:bg-dhl-cream/60 hover:bg-dhl-yellow/30">
+          <td className="px-2 py-2"><span className={`inline-flex size-6 items-center justify-center rounded-full text-[11px] font-black ${i < 3 ? "bg-dhl-red text-dhl-cream" : "bg-dhl-yellow text-dhl-red"}`}>{i + 1}</span></td>
           <td className="px-2 py-2 font-bold">{siglaFilial(f.filial)}</td>
           <td className="px-2 py-2 text-center">{f.colaboradores}</td>
           {ATIVIDADES.map((a) => <td key={a} className={`px-2 py-2 text-center ${f.piores.includes(a) ? "font-bold text-dhl-red-dark" : "text-muted-foreground"}`}>{f.porAtividade[a]} <span className="text-[10px]">({pct(f.dias ? f.porAtividade[a] / f.dias : 0)})</span></td>)}
