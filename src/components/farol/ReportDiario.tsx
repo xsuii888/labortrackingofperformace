@@ -5,9 +5,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Painel } from "@/components/farol/Layout";
 import { DashboardFarolDados } from "@/components/farol/DashboardFarol";
-import { FILTROS_PADRAO, REGIOES, aplicaFiltros, filiaisComDados, type Filtros } from "@/lib/farol";
+import { REGIOES, aplicaFiltros, filiaisComDados } from "@/lib/farol";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
-import { diaAnterior, gerarTextoReportDiario } from "@/lib/report-diario";
+import { diaAnterior, filtrosReportDiario, gerarTextoReportDiario } from "@/lib/report-diario";
 import { capturarReport } from "@/lib/report-capture";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
 
@@ -21,8 +21,8 @@ export function ReportDiario() {
   const [enviando, setEnviando] = useState(false);
   const query = useFarolData(dia ? [dia] : []);
 
-  const filtros = useMemo<Filtros>(
-    () => ({ ...FILTROS_PADRAO([dia]), regioes: [regiao] }),
+  const filtros = useMemo(
+    () => filtrosReportDiario(dia, regiao),
     [dia, regiao],
   );
   const todas = useMemo(() => query.data ?? [], [query.data]);
@@ -65,7 +65,7 @@ export function ReportDiario() {
   }
 
   return (
-    <Painel titulo="Report do dia (regional)" bodyClassName="flex flex-col gap-2 p-3">
+    <Painel titulo="Report do dia (regional / HUB/LR)" bodyClassName="flex flex-col gap-2 p-3">
       <label className="text-xs font-bold text-dhl-red uppercase">
         Dia
         <select
@@ -85,7 +85,7 @@ export function ReportDiario() {
         </select>
       </label>
       <div className="flex flex-wrap gap-2">
-        {Object.keys(REGIOES).map((r) => (
+        {[...Object.keys(REGIOES), "HUB/LR"].map((r) => (
           <label key={r} className="flex items-center gap-1 text-xs font-bold">
             <input
               type="radio"
@@ -100,7 +100,7 @@ export function ReportDiario() {
       {query.isLoading ? (
         <Loader2 className="mx-auto size-5 animate-spin text-dhl-red" />
       ) : !rows.length ? (
-        <p className="text-xs text-neutral-600">Sem dados para esse dia e regional.</p>
+        <p className="text-xs text-neutral-600">Sem dados para esse dia e seleção.</p>
       ) : (
         <>
           <pre className="max-h-64 overflow-auto rounded-md bg-white p-2 text-[11px] whitespace-pre-wrap">
