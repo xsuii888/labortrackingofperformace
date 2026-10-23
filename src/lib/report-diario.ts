@@ -1,11 +1,21 @@
 import {
   ATIVIDADES,
+  FILTROS_PADRAO,
   calcAderencia,
   filiaisComDados,
   rankingFiliais,
   siglaFilial,
   type ColabRow,
 } from "@/lib/farol";
+
+/** Escopo independente do painel: HUB/LR não é uma região das filiais normais. */
+export function filtrosReportDiario(dia: string, regiao: string) {
+  return {
+    ...FILTROS_PADRAO([dia]),
+    regioes: regiao === "HUB/LR" ? [] : [regiao],
+    hubLr: regiao === "HUB/LR",
+  };
+}
 
 export function diaAnterior(agora = new Date()) {
   const dia = new Date(agora);
@@ -52,7 +62,7 @@ export function gerarTextoReportDiario(dia: string, regiao: string, linhas: Cola
   const nomes = ["Primeiro", "Segundo", "Terceiro"];
   return [
     "Bom dia time, tudo certo?",
-    `Segue a visão de aderência nos lançamentos referente ao dia ${dataTexto} na regional ${regiao}.`,
+    `Segue a visão de aderência nos lançamentos referente ao dia ${dataTexto} ${regiao === "HUB/LR" ? "no HUB/LR" : `na regional ${regiao}`}.`,
     `Melhor Filial do dia: ${resultado.melhorFilial ? `${siglaFilial(resultado.melhorFilial)}👑` : "Sem dados"}`,
     `RESULTADO GERAL : ${pct(resultado.geral)}\n${atividades(resultado.aderencia, resultado.temBase)}`,
     ...resultado.turnos.map(
