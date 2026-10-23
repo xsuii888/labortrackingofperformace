@@ -15,6 +15,13 @@
       "when": 1792507791637,
       "tag": "0001_job_type",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792756630215,
+      "tag": "0002_usuario_historico",
+      "breakpoints": true
     }
   ]
 }
