@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Donut } from "@/components/farol/Donut";
+import { FaixaHalloween } from "@/components/farol/EnfeitesReport";
 import { HorasJob } from "@/components/farol/HorasJob";
 import { IndicadoresRosca } from "@/components/farol/IndicadoresRosca";
 import { TabelaColaboradoresCaptura } from "@/components/farol/TabelaColaboradores";
@@ -35,6 +36,7 @@ export function ReportCaptura({ rows, id }: { rows: ColabRow[]; id: string }) {
       data-capture-report="true"
       className="flex w-[1600px] flex-col gap-2 bg-dhl-yellow p-2 text-foreground"
     >
+      <FaixaHalloween lado="topo" />
       <div className="grid grid-cols-[280px_minmax(0,1fr)] gap-2">
         <section className="overflow-hidden rounded-lg border border-dhl-red/40 bg-dhl-cream">
           <h2 className="bg-dhl-red px-2 py-2 text-center text-xs font-bold text-dhl-cream uppercase">
@@ -89,6 +91,7 @@ export function ReportCaptura({ rows, id }: { rows: ColabRow[]; id: string }) {
         </div>
       </section>
       <TabelaColaboradoresCaptura rows={rows} id={`${id}-colaboradores`} />
+      <FaixaHalloween lado="base" />
     </div>
   );
 }
