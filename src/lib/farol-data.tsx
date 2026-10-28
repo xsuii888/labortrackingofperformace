@@ -10,6 +10,7 @@ import {
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { trabalhaNoDia } from "./escala";
+import type { UsuarioVigencia } from "./usuario-vigencia";
 import {
   FILTROS_PADRAO,
   aplicaFiltros,
@@ -109,7 +110,7 @@ export function useFarolData(datasSel: string[]) {
     queryKey: ["farol", chaveDatas],
     queryFn: async () => {
       const dias = chaveDatas.split(",").filter(Boolean);
-      const [hcTodos, users, primeiros, historico] = await Promise.all([
+      const [hcTodos, users, primeiros, historico, vigencias] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm",
@@ -117,6 +118,7 @@ export function useFarolData(datasSel: string[]) {
         fetchAll<UserMaint>("user_maintenance", "usuario,user_norm,registro,gestor,status"),
         fetchPrimeiros(),
         fetchAll<{ usuario: string; registro: string }>("usuario_historico", "usuario,registro"),
+        fetchAll<UsuarioVigencia>("usuario_vigencia", "registro,usuario,inicio"),
       ]);
       // Todo o farol (gráficos, ranking, turnos e tabela) considera só AUX LOG I e II.
       const hc = hcTodos.filter((h) => ehAuxiliar(h.cargo));
@@ -137,7 +139,7 @@ export function useFarolData(datasSel: string[]) {
               valor: dia,
             }),
           ]);
-          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros, abonos, historico);
+          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros, abonos, historico, vigencias);
         }),
       );
       return porDia.flat();
