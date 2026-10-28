@@ -320,7 +320,7 @@ export function EnfeitesHub() {
       aria-hidden
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden text-halloween-night"
     >
-      <div className="absolute top-0 left-0 w-[6%] opacity-60">
+      <div className="absolute top-0 left-0 w-[4.5%] opacity-50">
         <Teia size={160} className="h-auto w-full" />
       </div>
       <div className="farol-flutuar absolute top-[5%] right-[26%] w-[2.2%] opacity-80">
@@ -329,7 +329,7 @@ export function EnfeitesHub() {
       <div className="farol-flutuar absolute top-[11%] right-[21%] w-[1.6%] opacity-60 [animation-delay:-1.4s]">
         <Morcego size={64} className="h-auto w-full" />
       </div>
-      <AranhaPendente className="absolute top-0 left-[38%] w-[1.6%] opacity-70" fio={40} size={40} />
+      <AranhaPendente className="absolute top-0 left-[52%] w-[1.6%] opacity-70" fio={40} size={40} />
       <div className="absolute top-[14%] left-[12%] w-[2.4%] opacity-80">
         <Abobora size={48} talhao className="h-auto w-full text-halloween-pumpkin" />
       </div>
