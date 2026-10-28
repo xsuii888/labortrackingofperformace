@@ -67,6 +67,9 @@
   --color-dhl-blue: var(--dhl-blue);
   --color-dhl-blue-soft: var(--dhl-blue-soft);
   --color-dhl-gray: var(--dhl-gray);
+  --color-halloween-night: var(--halloween-night);
+  --color-halloween-pumpkin: var(--halloween-pumpkin);
+  --color-halloween-glow: var(--halloween-glow);
   --font-sans: "Segoe UI", "Inter", system-ui, sans-serif;
 }
 
@@ -81,6 +84,9 @@
   --dhl-blue: oklch(0.52 0.17 258);
   --dhl-blue-soft: oklch(0.88 0.06 250);
   --dhl-gray: oklch(0.78 0.005 250);
+  --halloween-night: oklch(0.22 0.03 60);
+  --halloween-pumpkin: oklch(0.7 0.19 55);
+  --halloween-glow: oklch(0.95 0.09 90);
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
