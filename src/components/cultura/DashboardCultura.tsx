@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LogoDHL } from "@/components/farol/Layout";
+import { DecoracoesHalloween, EnfeitesCabecalho } from "@/components/farol/DecoracoesHalloween";
 import { useCultura, useTurnoPorGestor } from "@/lib/cultura-data";
 import {
   FILTROS_VAZIOS,

@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MapaBrasil } from "@/components/hub/MapaBrasil";
+import { EnfeitesHub } from "@/components/farol/DecoracoesHalloween";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
