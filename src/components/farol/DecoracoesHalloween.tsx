@@ -330,8 +330,8 @@ export function EnfeitesHub() {
         <Morcego size={64} className="h-auto w-full" />
       </div>
       <AranhaPendente
-        className="absolute top-[44.5%] left-[62%] w-[1.6%] opacity-70"
-        fio={18}
+        className="absolute top-[93%] left-[60%] w-[1.6%] opacity-75"
+        fio={16}
         size={26}
       />
       <div className="absolute top-[14%] left-[12%] w-[2.4%] opacity-80">
