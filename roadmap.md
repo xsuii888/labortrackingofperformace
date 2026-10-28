@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Preservar usuários por matrícula e data de troca, mantendo dias anteriores e validando diário, semanal e mensal.
+- [x] Preservar usuários por matrícula e data de troca; 16 testes passaram e troca temporária validou gravação e leitura histórica no Farol, sem erros na tela.
 - [x] Adicionar Engajados abaixo de Ofensores com ranking de aderência, dia/semana/mês e filtros independentes de filial e turno; testes passaram e ranking conferido com dados reais.
 - [x] Adicionar Ofensores no Farol com filtros independentes de filial, semana e turno e ranking de pendências dos quatro lançamentos; testar cálculos e conferir com dados reais.
 - [x] Trocar os prints dos reports por uma única captura com gráficos, tempos médios e colaboradores; conferir com dados reais, HUB por turno e prévia no celular (sem envio ao Telegram).
