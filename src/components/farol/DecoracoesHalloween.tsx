@@ -25,12 +25,17 @@ function Teia({ size = 160, className = "", style }: EnfeiteProps) {
 
   const fios = [0.3, 0.52, 0.74, 0.96].map((f) => {
     const r = f * size;
-    const pts = passos.map((p) => ponta(p, r));
-    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) {
-      const meio = angulo(i - 0.5);
-      const cr = r * 0.84;
-      d += ` Q ${(cr * Math.cos(meio)).toFixed(1)} ${(cr * Math.sin(meio)).toFixed(1)} ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
+    let d = "";
+    for (let i = 0; i < passos.length; i++) {
+      const x = r * Math.cos(angulo(i));
+      const y = r * Math.sin(angulo(i));
+      if (i === 0) {
+        d = `M ${x.toFixed(1)} ${y.toFixed(1)}`;
+      } else {
+        const meio = angulo(i - 0.5);
+        const cr = r * 0.84;
+        d += ` Q ${(cr * Math.cos(meio)).toFixed(1)} ${(cr * Math.sin(meio)).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
     }
     return d;
   });
