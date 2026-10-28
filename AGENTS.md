@@ -18,3 +18,4 @@
 - Keep the offender ranking in a browser-safe helper over existing considered Farol rows; its dialog owns independent week, branch and shift filters so opening or filtering it never changes the dashboard.
 - Keep the engaged collaborator ranking in a browser-safe helper reusing Farol adherence; its dialog owns day/week/month, branch and shift filters, with existing weekday period slices, so the dashboard remains unchanged.
 - Persist LMS assignments by registration and São Paulo change date through database triggers independent of replace imports; resolve each Farol day with the browser-safe temporal helper, retaining all aliases only for the first-launch cutoff.
+- Keep decorative overlays in a fixed, pointer-events-none layer at z-0 behind the content (content wrappers stay relative z-10), and never render them inside report capture nodes so captures stay clean.

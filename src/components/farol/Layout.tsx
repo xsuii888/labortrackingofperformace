@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { FiltrosPanel } from "./FiltrosPanel";
 import { FundoPalavras } from "./FundoPalavras";
+import { DecoracoesHalloween, EnfeitesCabecalho } from "./DecoracoesHalloween";
 
 /** Marca textual da DHL — apenas escrita, em vermelho. */
 export function LogoDHL({ className = "" }: { className?: string }) {
@@ -52,6 +53,7 @@ export function Layout({
   return (
     <div className="relative min-h-screen w-full bg-dhl-yellow">
     <FundoPalavras />
+    <DecoracoesHalloween />
     <div className="relative z-10 mx-auto w-full max-w-[1600px] p-2 text-[clamp(13px,0.85vw+9px,16px)] text-foreground 2xl:p-3">
       <header className="mb-2 flex items-stretch gap-2">
         <Link
@@ -60,10 +62,11 @@ export function Layout({
         >
           <LogoDHL className="text-2xl" />
         </Link>
-        <div className="flex flex-1 items-center justify-center rounded-2xl bg-dhl-red px-3 py-2 shadow-sm">
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl bg-dhl-red px-3 py-2 shadow-sm">
           <h1 className="text-center text-base font-extrabold tracking-wide text-dhl-cream uppercase sm:text-xl">
             {titulo}
           </h1>
+          <EnfeitesCabecalho />
         </div>
         <Link
           to="/"

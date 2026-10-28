@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout, LogoDHL } from "@/components/farol/Layout";
+import { DecoracoesHalloween } from "@/components/farol/DecoracoesHalloween";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { TelegramReport } from "@/components/farol/TelegramReport";
 import { ReportDiario } from "@/components/farol/ReportDiario";
@@ -59,8 +60,9 @@ function Adm() {
 
   if (!sessao.data?.autorizado) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-dhl-yellow p-4">
-        <section className="w-full max-w-sm rounded-2xl border border-dhl-red/30 bg-dhl-cream p-6 text-center shadow-lg">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-dhl-yellow p-4">
+        <DecoracoesHalloween />
+        <section className="relative z-10 w-full max-w-sm rounded-2xl border border-dhl-red/30 bg-dhl-cream p-6 text-center shadow-lg">
           <LogoDHL className="text-4xl" />
           <LockKeyhole className="mx-auto my-3 size-8 text-dhl-red" />
           <h1 className="text-lg font-extrabold text-dhl-red uppercase">Acesso ao ADM</h1>

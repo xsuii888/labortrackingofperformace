@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LogoDHL } from "@/components/farol/Layout";
+import { DecoracoesHalloween, EnfeitesCabecalho } from "@/components/farol/DecoracoesHalloween";
 import { useCultura, useTurnoPorGestor } from "@/lib/cultura-data";
 import {
   FILTROS_VAZIOS,
@@ -315,9 +316,11 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
 
 
   return (
-    <div className="min-h-screen w-full bg-white">
+    <div className="relative min-h-screen w-full bg-white">
+      <DecoracoesHalloween />
       {/* Faixa superior amarela */}
-      <header className="flex items-center justify-between bg-dhl-yellow px-4 py-3">
+      <header className="relative flex items-center justify-between overflow-hidden bg-dhl-yellow px-4 py-3">
+        <EnfeitesCabecalho escuro />
         <Link
           to="/"
           className="flex items-center gap-1 rounded-xl bg-white/70 px-3 py-2 text-dhl-red transition-colors hover:bg-white"
@@ -336,7 +339,7 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-[120px_1fr]">
+      <div className="relative z-10 grid grid-cols-1 gap-3 p-3 lg:grid-cols-[120px_1fr]">
         {/* Barra lateral de filtros */}
         <aside className="rounded-2xl bg-dhl-yellow p-2">
           <Accordion type="multiple" className="w-full">
