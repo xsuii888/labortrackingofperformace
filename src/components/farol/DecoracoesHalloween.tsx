@@ -293,6 +293,7 @@ export function EnfeitesCabecalho({ escuro = false }: { escuro?: boolean }) {
         talhao
         className="farol-brilho absolute top-[10px] left-[17%] text-halloween-pumpkin"
       />
+      {!escuro && <Lua size={26} className="absolute top-[7px] left-[24%] opacity-90" />}
 
       <Teia size={34} className="absolute -top-px -right-px -scale-x-100 opacity-80" />
       <Abobora
@@ -303,6 +304,7 @@ export function EnfeitesCabecalho({ escuro = false }: { escuro?: boolean }) {
         <Morcego size={26} />
       </div>
       <AranhaPendente className="absolute top-0 right-[24%] opacity-80" fio={22} size={14} />
+      {!escuro && <Lua size={24} className="absolute top-[8px] right-[30%] opacity-90" />}
     </div>
   );
 }
@@ -321,16 +323,13 @@ export function EnfeitesHub() {
       <div className="absolute top-0 left-0 w-[6%] opacity-60">
         <Teia size={160} className="h-auto w-full" />
       </div>
-      <div className="absolute top-[2%] right-[7%] w-[2.6%] opacity-70">
-        <Lua size={100} className="h-auto w-full" />
-      </div>
       <div className="farol-flutuar absolute top-[5%] right-[26%] w-[2.2%] opacity-80">
         <Morcego size={64} className="h-auto w-full" />
       </div>
       <div className="farol-flutuar absolute top-[11%] right-[21%] w-[1.6%] opacity-60 [animation-delay:-1.4s]">
         <Morcego size={64} className="h-auto w-full" />
       </div>
-      <AranhaPendente className="absolute top-0 left-[38%] w-[1.6%] opacity-70" fio={0} size={40} />
+      <AranhaPendente className="absolute top-0 left-[38%] w-[1.6%] opacity-70" fio={40} size={40} />
       <div className="absolute top-[14%] left-[12%] w-[2.4%] opacity-80">
         <Abobora size={48} talhao className="h-auto w-full text-halloween-pumpkin" />
       </div>
