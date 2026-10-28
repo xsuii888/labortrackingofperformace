@@ -1,3 +1,5 @@
+import { usuarioNaData, type UsuarioVigencia } from "./usuario-vigencia";
+
 export const ATIVIDADES = ["ISTART", "PAUSA", "LUNCH", "IEND"] as const;
 export type Atividade = (typeof ATIVIDADES)[number];
 
@@ -197,6 +199,7 @@ export function buildRows(
   primeiros?: { usuario: string; dia: string }[],
   abonos?: { registro: string; atividade: string }[],
   historico?: { usuario: string; registro: string }[],
+  vigencias: UsuarioVigencia[] = [],
 ): ColabRow[] {
   const abonados = new Set(
     (abonos ?? []).map((a) => `${chaveRegistro(a.registro)}|${a.atividade}`),
@@ -217,7 +220,7 @@ export function buildRows(
   for (const h of hc) {
     const reg = chaveRegistro(h.registro);
     const um = umPorRegistro.get(reg);
-    const us = chave(um?.usuario || h.usuario || h.user_norm);
+    const us = usuarioNaData(reg, data, vigencias) ?? chave(um?.usuario || h.usuario || h.user_norm);
     if (reg) usuarioDe.set(reg, us);
   }
 
@@ -231,6 +234,11 @@ export function buildRows(
     const reg = chaveRegistro(h.registro);
     if (us && regsHc.has(reg) && !registroPorUsuario.has(us)) registroPorUsuario.set(us, reg);
   }
+  for (const v of vigencias) {
+    const reg = chaveRegistro(v.registro);
+    const us = chave(v.usuario);
+    if (us && regsHc.has(reg)) registroPorUsuario.set(us, reg);
+  }
   const porNome = new Map<string, string>();
   for (const h of hc) if (h.nome_norm) porNome.set(chave(h.nome_norm), chaveRegistro(h.registro));
 
@@ -238,6 +246,9 @@ export function buildRows(
   for (const l of lanc) {
     const k = chave(l.usuario || l.user_norm);
     const reg = registroPorUsuario.get(k) ?? porNome.get(k) ?? chaveRegistro(k);
+    // Dated assignments never merge old and new accounts across the change day.
+    const vigente = usuarioNaData(reg, data, vigencias);
+    if (vigente && k !== vigente) continue;
     const arr = lancPorColab.get(reg);
     if (arr) arr.push(l);
     else lancPorColab.set(reg, [l]);
