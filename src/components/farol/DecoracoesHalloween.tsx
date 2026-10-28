@@ -329,7 +329,11 @@ export function EnfeitesHub() {
       <div className="farol-flutuar absolute top-[11%] right-[21%] w-[1.6%] opacity-60 [animation-delay:-1.4s]">
         <Morcego size={64} className="h-auto w-full" />
       </div>
-      <AranhaPendente className="absolute top-0 left-[52%] w-[1.6%] opacity-70" fio={40} size={40} />
+      <AranhaPendente
+        className="absolute top-[44.5%] left-[62%] w-[1.6%] opacity-70"
+        fio={18}
+        size={26}
+      />
       <div className="absolute top-[14%] left-[12%] w-[2.4%] opacity-80">
         <Abobora size={48} talhao className="h-auto w-full text-halloween-pumpkin" />
       </div>
