@@ -638,6 +638,27 @@ export type Database = {
         }
         Relationships: []
       }
+      usuario_vigencia: {
+        Row: {
+          id: string
+          inicio: string
+          registro: string
+          usuario: string
+        }
+        Insert: {
+          id?: string
+          inicio?: string
+          registro: string
+          usuario: string
+        }
+        Update: {
+          id?: string
+          inicio?: string
+          registro?: string
+          usuario?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
