@@ -182,6 +182,7 @@ function Hub() {
           );
         })}
 
+        <EnfeitesHub />
       </div>
 
       <Dialog open={mapaAberto} onOpenChange={setMapaAberto}>
