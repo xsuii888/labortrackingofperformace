@@ -29,7 +29,7 @@ function NovoTopico({ parentId, onDone }: { parentId: string | null; onDone?: ()
     setSalvando(true);
     const { error } = await supabase.from("topicos").insert({ parent_id: parentId, titulo: titulo.trim(), resposta: resposta.trim() });
     setSalvando(false);
-    if (error) return toast.error("Não foi possível salvar.");
+    if (error) { toast.error("Não foi possível salvar."); return; }
     setTitulo(""); setResposta("");
     await qc.invalidateQueries({ queryKey: ["topicos"] });
     toast.success(parentId ? "Subtópico criado." : "Tópico criado.");
@@ -51,7 +51,7 @@ function ItemTopico({ t, todos, nivel }: { t: Topico; todos: Topico[]; nivel: nu
   async function excluir() {
     if (!confirm(`Excluir "${t.titulo}" e seus subtópicos?`)) return;
     const { error } = await supabase.from("topicos").delete().eq("id", t.id);
-    if (error) return toast.error("Não foi possível excluir.");
+    if (error) { toast.error("Não foi possível excluir."); return; }
     await qc.invalidateQueries({ queryKey: ["topicos"] });
   }
   return (
