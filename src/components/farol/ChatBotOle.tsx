@@ -20,7 +20,7 @@ export function ChatBotOle() {
   function iniciar() {
     setIniciado(true);
     setAtual(null);
-    setMsgs([{ de: "bot", texto: "Olá! Seja bem-vindo(a)! 👋\nEu sou o O.L.E, o assistente para dúvidas do time LMS.\nSelecione o tópico da sua dúvida abaixo:" }]);
+    setMsgs([{ de: "bot", texto: "Olá! Seja bem-vindo(a)! 👋\nEu sou o L.E.E, o assistente para dúvidas do time LMS.\nSelecione o tópico da sua dúvida abaixo:" }]);
   }
 
   function escolher(t: Topico) {
@@ -38,23 +38,23 @@ export function ChatBotOle() {
     <>
       <button
         type="button"
-        aria-label="Abrir assistente O.L.E"
+        aria-label="Abrir assistente L.E.E"
         onClick={() => setAberto((v) => !v)}
         className="fixed bottom-4 left-4 z-50 flex size-14 items-center justify-center rounded-full border-2 border-dhl-yellow bg-dhl-red text-dhl-cream shadow-lg transition-transform hover:scale-105"
       >
-        {aberto ? <X className="size-6" /> : <Bot className="size-7" />}
+        {aberto ? <X key="x" className="size-6 animate-in spin-in-90 duration-200" /> : <Bot key="b" className="size-7 animate-in zoom-in-75 duration-200" />}
       </button>
       {aberto && (
-        <div className="fixed bottom-20 left-4 z-50 flex h-[480px] max-h-[70vh] w-[340px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border-2 border-dhl-red bg-dhl-cream shadow-2xl">
+        <div className="fixed bottom-20 left-4 z-50 flex origin-bottom-left animate-in fade-in zoom-in-95 slide-in-from-bottom-4 duration-200 ease-out h-[480px] max-h-[70vh] w-[340px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border-2 border-dhl-red bg-dhl-cream shadow-2xl">
           <div className="flex items-center justify-between bg-dhl-red px-3 py-2 text-dhl-cream">
-            <div className="flex items-center gap-2 font-extrabold"><Bot className="size-5" /> O.L.E · Assistente LMS</div>
+            <div className="flex items-center gap-2 font-extrabold"><Bot className="size-5" /> L.E.E · Assistente LMS</div>
             {iniciado && <button aria-label="Recomeçar" onClick={iniciar}><RotateCcw className="size-4" /></button>}
           </div>
           <div className="flex-1 space-y-2 overflow-y-auto p-3 text-sm">
             {!iniciado ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                 <Bot className="size-12 text-dhl-red" />
-                <p className="text-neutral-700">Tire suas dúvidas com o O.L.E.</p>
+                <p className="text-neutral-700">Tire suas dúvidas com o L.E.E.</p>
                 <Button onClick={iniciar}>Iniciar</Button>
               </div>
             ) : (
