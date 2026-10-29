@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FiltrosProvider } from "../lib/farol-data";
 import { Toaster } from "../components/ui/sonner";
+import { ChatBotOle } from "../components/farol/ChatBotOle";
 import { SiteAccessGate } from "../lib/site-access";
 
 
@@ -130,6 +131,7 @@ function RootComponent() {
       <FiltrosProvider>
         <SiteAccessGate>
           <Outlet />
+          <ChatBotOle />
         </SiteAccessGate>
       </FiltrosProvider>
       <Toaster position="top-right" richColors />
