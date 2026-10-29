@@ -14,7 +14,7 @@ export const topicosQuery = {
   queryFn: async (): Promise<Topico[]> => {
     const { data, error } = await supabase.from("topicos").select("*").order("ordem").order("created_at");
     if (error) throw error;
-    return (data ?? []) as Topico[];
+    return ((data ?? []) as Topico[]).sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR", { sensitivity: "base" }));
   },
 };
 
@@ -84,7 +84,7 @@ export function TopicosAdm() {
         <NovoTopico parentId={null} />
       </section>
       <section className="space-y-2 rounded-2xl border border-dhl-red/30 bg-dhl-cream p-4">
-        <h2 className="font-extrabold text-dhl-red uppercase">Tópicos do O.L.E</h2>
+        <h2 className="font-extrabold text-dhl-red uppercase">Tópicos do L.E.E</h2>
         {isLoading ? <p className="text-sm">Carregando…</p> : raiz.length === 0 ? <p className="text-sm text-neutral-600">Nenhum tópico criado.</p> : raiz.map((t) => <ItemTopico key={t.id} t={t} todos={data} nivel={0} />)}
       </section>
     </div>
