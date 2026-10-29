@@ -560,6 +560,41 @@ export type Database = {
         }
         Relationships: []
       }
+      topicos: {
+        Row: {
+          created_at: string
+          id: string
+          ordem: number
+          parent_id: string | null
+          resposta: string
+          titulo: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ordem?: number
+          parent_id?: string | null
+          resposta?: string
+          titulo: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ordem?: number
+          parent_id?: string | null
+          resposta?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topicos_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "topicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_maintenance: {
         Row: {
           created_at: string
