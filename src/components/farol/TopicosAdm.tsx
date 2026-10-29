@@ -14,7 +14,7 @@ export const topicosQuery = {
   queryFn: async (): Promise<Topico[]> => {
     const { data, error } = await supabase.from("topicos").select("*").order("ordem").order("created_at");
     if (error) throw error;
-    return (data ?? []) as Topico[];
+    return ((data ?? []) as Topico[]).sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR", { sensitivity: "base" }));
   },
 };
 
