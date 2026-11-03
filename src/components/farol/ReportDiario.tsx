@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Painel } from "@/components/farol/Layout";
 import { DashboardFarolDados } from "@/components/farol/DashboardFarol";
-import { FaixaHalloween } from "@/components/farol/EnfeitesReport";
 import { REGIOES, aplicaFiltros, filiaisComDados } from "@/lib/farol";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 import { diaAnterior, filtrosReportDiario, gerarTextoReportDiario } from "@/lib/report-diario";
@@ -124,7 +123,6 @@ export function ReportDiario() {
       {rows.length > 0 && (
         <div aria-hidden className="pointer-events-none fixed top-0 -left-[10000px]">
           <div id={captureId} className="flex w-[1200px] flex-col gap-2 bg-dhl-yellow p-3">
-            <FaixaHalloween lado="topo" />
             <DashboardFarolDados
               rows={rows}
               todas={todas}
@@ -134,7 +132,6 @@ export function ReportDiario() {
               toggleFilial={() => {}}
               setFiltros={() => {}}
             />
-            <FaixaHalloween lado="base" />
           </div>
         </div>
       )}

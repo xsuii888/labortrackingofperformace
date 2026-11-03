@@ -34,7 +34,6 @@ import {
 } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LogoDHL } from "@/components/farol/Layout";
-import { DecoracoesHalloween, EnfeitesCabecalho } from "@/components/farol/DecoracoesHalloween";
 import { useCultura, useTurnoPorGestor } from "@/lib/cultura-data";
 import {
   FILTROS_VAZIOS,
@@ -317,10 +316,8 @@ export function DashboardCultura({ base }: { base: "PD" | "PC" }) {
 
   return (
     <div className="relative min-h-screen w-full bg-white">
-      <DecoracoesHalloween />
       {/* Faixa superior amarela */}
       <header className="relative flex items-center justify-between overflow-hidden bg-dhl-yellow px-4 py-3">
-        <EnfeitesCabecalho escuro />
         <Link
           to="/"
           className="flex items-center gap-1 rounded-xl bg-white/70 px-3 py-2 text-dhl-red transition-colors hover:bg-white"
