@@ -18,6 +18,9 @@ import { ChatBotOle } from "../components/farol/ChatBotOle";
 import { SiteAccessGate } from "../lib/site-access";
 
 
+// Coloque true para mostrar o assistente L.E.E. novamente.
+const CHATBOT_ATIVO = false;
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -131,7 +134,7 @@ function RootComponent() {
       <FiltrosProvider>
         <SiteAccessGate>
           <Outlet />
-          <ChatBotOle />
+          {CHATBOT_ATIVO && <ChatBotOle />}
         </SiteAccessGate>
       </FiltrosProvider>
       <Toaster position="top-right" richColors />
