@@ -36,6 +36,13 @@
       "when": 1793288946973,
       "tag": "0004_create_topicos",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793809657547,
+      "tag": "0005_primeiro_lancamento_ignora_datas_invalidas",
+      "breakpoints": true
     }
   ]
 }
