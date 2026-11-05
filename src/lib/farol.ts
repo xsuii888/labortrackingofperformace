@@ -141,7 +141,7 @@ export function siglaFilial(v: string) {
 }
 
 /** Lançamentos que contam como PAUSA além do próprio "PAUSA". */
-export const ALIAS_PAUSA = ["NOTK", "NO TK", "MPAUSA", "M PAUSA"];
+export const ALIAS_PAUSA = ["MPAUSA", "M PAUSA"];
 
 /** Classifica o texto da coluna C do Report Summary em uma das 4 atividades. */
 export function chaveAtividade(v: string): Atividade | null {
@@ -296,7 +296,7 @@ export function buildRows(
     });
     for (const at of ATIVIDADES) {
       // ISTART/IEND/PAUSA usam a coluna M (TOTAL); LUNCH usa a coluna N (UNPDBRK).
-      // PAUSA soma PAUSA + MPAUSA + NOTK.
+      // PAUSA soma PAUSA + MPAUSA (NOTK não conta).
       const doAtivo = unicas.filter((x) => chaveAtividade(x.lancamento) === at);
       const soma = doAtivo.reduce(
         (s, x) => s + ((at === "LUNCH" ? x.tempo_com_lunch_seg : x.tempo_sem_lunch_seg) ?? 0),
