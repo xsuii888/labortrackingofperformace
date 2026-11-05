@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { listarRemovidos, restaurarColaborador } from "@/lib/acesso";
 import { chaveNome as normalizaChave } from "@/lib/import-utils";
+import { headCountDesligado } from "@/lib/head-count-status";
 
-type Colab = { registro: string; nome: string; filial: string; cargo: string };
+type Colab = { registro: string; nome: string; filial: string; cargo: string; status?: string };
 
 async function listarHeadCount(): Promise<Colab[]> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -15,7 +16,7 @@ async function listarHeadCount(): Promise<Colab[]> {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await client
       .from("abs_head_count")
-      .select("registro,nome,filial,cargo")
+      .select("registro,nome,filial,cargo,status")
       .range(from, from + 999);
     if (error) throw new Error(error.message);
     out.push(...((data ?? []) as Colab[]));
@@ -28,7 +29,7 @@ async function desligar(itens: Colab[]) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = supabase as any;
   const { error } = await client.from("colaboradores_removidos").upsert(
-    itens.map((i) => ({ ...i, motivo: "Desligado" })),
+    itens.map(({ registro, nome, filial, cargo }) => ({ registro, nome, filial, cargo, motivo: "Desligado" })),
     { onConflict: "registro" },
   );
   if (error) throw new Error(error.message);
@@ -42,9 +43,22 @@ export function PainelDesligados() {
   const { data: base = [] } = useQuery({ queryKey: ["hc-desligados"], queryFn: listarHeadCount });
   const { data: removidos = [] } = useQuery({ queryKey: ["removidos"], queryFn: listarRemovidos });
 
+  const inativos = useMemo(
+    () => new Set(base.filter((c) => headCountDesligado(c.status)).map((c) => normalizaChave(c.registro))),
+    [base],
+  );
+  const desligados = useMemo(() => {
+    const registros = new Set(removidos.map((r) => normalizaChave(r.registro)));
+    return [
+      ...removidos,
+      ...base.filter((c) => inativos.has(normalizaChave(c.registro)) && !registros.has(normalizaChave(c.registro)))
+        .map((c) => ({ ...c, id: `hc-${c.registro}` })),
+    ];
+  }, [base, removidos, inativos]);
+
   const foraDaBase = useMemo(
-    () => new Set(removidos.map((r) => normalizaChave(r.registro))),
-    [removidos],
+    () => new Set(desligados.map((r) => normalizaChave(r.registro))),
+    [desligados],
   );
 
   const resultados = useMemo(() => {
@@ -142,15 +156,15 @@ export function PainelDesligados() {
 
       <section className="rounded-2xl border border-dhl-red/30 bg-dhl-cream p-3">
         <h3 className="mb-2 text-[12px] font-extrabold uppercase text-dhl-red">
-          Base de desligados ({removidos.length})
+          Base de desligados ({desligados.length})
         </h3>
         <div className="max-h-[420px] overflow-auto rounded-xl border border-dhl-red/20 bg-white">
-          {removidos.length === 0 && (
+          {desligados.length === 0 && (
             <p className="p-3 text-[11px] font-semibold text-neutral-500">
               Nenhum colaborador desligado.
             </p>
           )}
-          {removidos.map((r) => (
+          {desligados.map((r) => (
             <div
               key={r.id}
               className="flex items-center gap-2 border-b border-dhl-red/10 px-2 py-1 text-[11px] font-bold text-neutral-800 last:border-0"
@@ -160,8 +174,9 @@ export function PainelDesligados() {
               <span className="w-16 shrink-0 truncate text-neutral-500">{r.filial}</span>
               <button
                 type="button"
+                disabled={inativos.has(normalizaChave(r.registro))}
                 onClick={() => mRestaurar.mutate(r.registro)}
-                title="Reativar na base"
+                title={inativos.has(normalizaChave(r.registro)) ? "Reative o status no Head Count para voltar ao Farol" : "Reativar na base"}
                 className="flex items-center gap-1 rounded-lg border border-dhl-red px-2 py-0.5 text-[10px] font-bold uppercase text-dhl-red transition-all hover:bg-dhl-yellow"
               >
                 <RotateCcw className="size-3" /> Reativar
