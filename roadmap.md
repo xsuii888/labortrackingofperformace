@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Tratar Inativo no Head Count como desligado nas visões e na base de desligados; 19 testes passaram e os 15 inativos atuais não aparecem na tabela diária. Conferência visual semanal/mensal interrompida por tempo limite.
 - [x] Preservar usuários por matrícula e data de troca; 16 testes passaram e troca temporária validou gravação e leitura histórica no Farol, sem erros na tela.
 - [x] Adicionar Engajados abaixo de Ofensores com ranking de aderência, dia/semana/mês e filtros independentes de filial e turno; testes passaram e ranking conferido com dados reais.
 - [x] Adicionar Ofensores no Farol com filtros independentes de filial, semana e turno e ranking de pendências dos quatro lançamentos; testar cálculos e conferir com dados reais.

@@ -1,4 +1,5 @@
 import { usuarioNaData, type UsuarioVigencia } from "./usuario-vigencia";
+import { headCountDesligado } from "./head-count-status";
 
 export const ATIVIDADES = ["ISTART", "PAUSA", "LUNCH", "IEND"] as const;
 export type Atividade = (typeof ATIVIDADES)[number];
@@ -29,6 +30,8 @@ export type HeadCount = {
   escala: string;
   usuario: string;
   user_norm: string;
+  /** Status cadastral do ABS Head Count, independente do User Maintenance. */
+  status?: string;
 };
 
 /** Report Summary — lançamentos do dia. */
@@ -262,7 +265,7 @@ export function buildRows(
   }
 
   // Colaborador só entra a partir do primeiro dia em que teve lançamento.
-  let hcVigente = hc;
+  let hcVigente = hc.filter((h) => !headCountDesligado(h.status));
   if (primeiros) {
     const primeiroPorReg = new Map<string, string>();
     for (const p of primeiros) {
@@ -271,7 +274,7 @@ export function buildRows(
       const atual = primeiroPorReg.get(reg);
       if (!atual || p.dia < atual) primeiroPorReg.set(reg, p.dia);
     }
-    hcVigente = hc.filter((h) => {
+    hcVigente = hcVigente.filter((h) => {
       const ini = primeiroPorReg.get(chaveRegistro(h.registro));
       return !!ini && ini <= data;
     });
