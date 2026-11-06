@@ -65,7 +65,7 @@ export function ExternosAdm() {
     setSalvando(true);
     const { error } = await supabase.from("externos").insert(c);
     setSalvando(false);
-    if (error) return toast.error("Não foi possível adicionar.");
+    if (error) { toast.error("Não foi possível adicionar."); return; }
     toast.success(`${c.nome} adicionado aos externos.`);
     setRegistro("");
     await atualizar();
@@ -73,7 +73,7 @@ export function ExternosAdm() {
 
   async function remover(id: string) {
     const { error } = await supabase.from("externos").delete().eq("id", id);
-    if (error) return toast.error("Não foi possível remover.");
+    if (error) { toast.error("Não foi possível remover."); return; }
     toast.success("Removido dos externos.");
     await atualizar();
   }
