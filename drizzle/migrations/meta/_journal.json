@@ -43,6 +43,13 @@
       "when": 1793809657547,
       "tag": "0005_primeiro_lancamento_ignora_datas_invalidas",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793980266663,
+      "tag": "0006_create_externos",
+      "breakpoints": true
     }
   ]
 }

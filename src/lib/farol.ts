@@ -203,7 +203,9 @@ export function buildRows(
   abonos?: { registro: string; atividade: string }[],
   historico?: { usuario: string; registro: string }[],
   vigencias: UsuarioVigencia[] = [],
+  externos?: string[],
 ): ColabRow[] {
+  const externosSet = new Set((externos ?? []).map((r) => chaveRegistro(r)));
   const abonados = new Set(
     (abonos ?? []).map((a) => `${chaveRegistro(a.registro)}|${a.atividade}`),
   );
@@ -318,6 +320,13 @@ export function buildRows(
           marcas[at] = { feito: true, tempo: null, abonado: true };
       }
     }
+    // Externos: PAUSA abonada somente quando há CLMANU nos lançamentos do dia.
+    if (
+      externosSet.has(reg) &&
+      !marcas.PAUSA.feito &&
+      unicas.some((x) => (x.lancamento ?? "").replace(/\s+/g, "").toUpperCase() === "CLMANU")
+    )
+      marcas.PAUSA = { feito: true, tempo: null, abonado: true };
 
     return {
       ...h,
