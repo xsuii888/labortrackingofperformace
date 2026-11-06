@@ -43,22 +43,6 @@ async function fetchAll<T>(table: string, cols: string, filtro?: { campo: string
   return out;
 }
 
-/** Usuários que já lançaram CLMANU em qualquer dia (Report Summary). */
-async function fetchClmanu() {
-  const out = new Set<string>();
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
-      .from("report_summary")
-      .select("usuario")
-      .ilike("lancamento", "%CLMANU%")
-      .range(from, from + 999);
-    if (error) throw error;
-    for (const r of data ?? []) out.add(r.usuario);
-    if (!data || data.length < 1000) break;
-  }
-  return [...out];
-}
-
 /** Primeiro dia com lançamento de cada usuário (Report Summary). */
 async function fetchPrimeiros() {
   const out: { usuario: string; dia: string }[] = [];
@@ -126,7 +110,7 @@ export function useFarolData(datasSel: string[]) {
     queryKey: ["farol", chaveDatas],
     queryFn: async () => {
       const dias = chaveDatas.split(",").filter(Boolean);
-      const [hcTodos, users, primeiros, historico, vigencias, externos, clmanu] = await Promise.all([
+      const [hcTodos, users, primeiros, historico, vigencias, externos] = await Promise.all([
         fetchAll<HeadCount>(
           "abs_head_count",
           "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm,status",
@@ -136,7 +120,6 @@ export function useFarolData(datasSel: string[]) {
         fetchAll<{ usuario: string; registro: string }>("usuario_historico", "usuario,registro"),
         fetchAll<UsuarioVigencia>("usuario_vigencia", "registro,usuario,inicio"),
         fetchAll<{ registro: string }>("externos", "registro"),
-        fetchClmanu(),
       ]);
       // Todo o farol (gráficos, ranking, turnos e tabela) considera só AUX LOG I e II.
       const hc = hcTodos.filter((h) => ehAuxiliar(h.cargo));
@@ -157,7 +140,7 @@ export function useFarolData(datasSel: string[]) {
               valor: dia,
             }),
           ]);
-          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros, abonos, historico, vigencias, externos.map((e) => e.registro), clmanu);
+          return buildRows(hc, users, lanc, aus, dia, trabalhaNoDia, primeiros, abonos, historico, vigencias, externos.map((e) => e.registro));
         }),
       );
       return porDia.flat();
