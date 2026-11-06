@@ -204,7 +204,6 @@ export function buildRows(
   historico?: { usuario: string; registro: string }[],
   vigencias: UsuarioVigencia[] = [],
   externos?: string[],
-  clmanuUsuarios: string[] = [],
 ): ColabRow[] {
   const externosSet = new Set((externos ?? []).map((r) => chaveRegistro(r)));
   const abonados = new Set(
@@ -283,12 +282,6 @@ export function buildRows(
     });
   }
 
-  const regsComClmanu = new Set<string>();
-  for (const u of clmanuUsuarios) {
-    const r = registroPorUsuario.get(chave(u));
-    if (r) regsComClmanu.add(r);
-  }
-
   return hcVigente.map((h) => {
     const reg = chaveRegistro(h.registro);
     const um = umPorRegistro.get(reg);
@@ -327,12 +320,11 @@ export function buildRows(
           marcas[at] = { feito: true, tempo: null, abonado: true };
       }
     }
-    // Externos: PAUSA abonada em todos os dias quando há CLMANU no histórico do colaborador.
+    // Externos: PAUSA abonada somente nos dias com lançamento de CLMANU.
     if (
       externosSet.has(reg) &&
       !marcas.PAUSA.feito &&
-      (regsComClmanu.has(reg) ||
-        unicas.some((x) => (x.lancamento ?? "").replace(/\s+/g, "").toUpperCase() === "CLMANU"))
+      unicas.some((x) => (x.lancamento ?? "").replace(/\s+/g, "").toUpperCase() === "CLMANU")
     )
       marcas.PAUSA = { feito: true, tempo: null, abonado: true };
 
