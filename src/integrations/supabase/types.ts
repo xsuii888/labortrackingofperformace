@@ -284,6 +284,30 @@ export type Database = {
         }
         Relationships: []
       }
+      externos: {
+        Row: {
+          created_at: string
+          filial: string
+          id: string
+          nome: string
+          registro: string
+        }
+        Insert: {
+          created_at?: string
+          filial?: string
+          id?: string
+          nome?: string
+          registro: string
+        }
+        Update: {
+          created_at?: string
+          filial?: string
+          id?: string
+          nome?: string
+          registro?: string
+        }
+        Relationships: []
+      }
       gestores_base: {
         Row: {
           created_at: string
