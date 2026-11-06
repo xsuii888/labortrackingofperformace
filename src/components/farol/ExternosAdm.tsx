@@ -82,7 +82,7 @@ export function ExternosAdm() {
     <section className="rounded-2xl border border-dhl-red/30 bg-dhl-cream p-3">
       <h2 className="text-sm font-extrabold text-dhl-red uppercase">Externos</h2>
       <p className="mb-3 text-xs text-neutral-600">
-        Colaboradores desta base têm a PAUSA abonada nos dias em que houver lançamento de CLMANU.
+        Colaboradores desta base têm a PAUSA abonada em todos os dias, desde que tenham CLMANU no histórico.
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
         <select aria-label="Filial" className={sel} value={filial} onChange={(e) => { setFilial(e.target.value); setRegistro(""); }}>
