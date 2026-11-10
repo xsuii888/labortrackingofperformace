@@ -55,14 +55,18 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
       throw new Error("O envio ao Telegram ainda não está configurado.");
     }
 
+    // As linhas de contagem do ISTART saem em negrito; o restante do texto é escapado para o HTML.
+    const legenda = textoComNegritoTelegram(data.caption);
+
     const enviar = (metodo: "sendPhoto" | "sendDocument") => {
       const form = new FormData();
       form.set("chat_id", chatId);
+      form.set("parse_mode", "HTML");
       form.set(
         "caption",
-        data.caption.length <= TELEGRAM_CAPTION_LIMIT
-          ? data.caption
-          : "Report Farol — detalhes nas mensagens abaixo.",
+        legenda.length <= TELEGRAM_CAPTION_LIMIT
+          ? legenda
+          : textoComNegritoTelegram("Report Farol — detalhes nas mensagens abaixo."),
       );
       form.set(
         metodo === "sendPhoto" ? "photo" : "document",
@@ -102,8 +106,8 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
       throw new Error("O Telegram não confirmou o envio do report.");
     }
 
-    if (data.caption.length > TELEGRAM_CAPTION_LIMIT) {
-      for (const texto of dividirTextoTelegram(data.caption)) {
+    if (legenda.length > TELEGRAM_CAPTION_LIMIT) {
+      for (const texto of dividirTextoTelegram(legenda)) {
         const mensagem = await fetch("https://connector-gateway.lovable.dev/telegram/sendMessage", {
           method: "POST",
           headers: {
@@ -111,7 +115,7 @@ export const enviarReportTelegram = createServerFn({ method: "POST" })
             "X-Connection-Api-Key": telegramApiKey,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ chat_id: chatId, text: texto }),
+          body: JSON.stringify({ chat_id: chatId, text: texto, parse_mode: "HTML" }),
         });
         const respostaTexto = await mensagem.text();
         if (!mensagem.ok) {
