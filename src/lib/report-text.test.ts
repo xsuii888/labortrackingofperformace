@@ -57,7 +57,7 @@ test("linha em branco entre Detalhes e colaboradores excedentes", () => {
   assert.equal(linhasTexto[idxAviso - 1], "", "existe linha em branco entre eles");
 });
 
-test("LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm logo abaixo das porcentagens", () => {
+test("LOGADOS ESPERADOS, LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm abaixo das porcentagens, com espaço antes", () => {
   const linhas = [
     linha({}),
     linha({
@@ -81,7 +81,10 @@ test("LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm logo abaixo das porcentagens", (
   const linhasTexto = texto.split("\n");
   const idxIend = linhasTexto.findIndex((l) => l.startsWith("IEND:"));
   assert.ok(idxIend >= 0, "linha da porcentagem de IEND presente");
-  assert.equal(linhasTexto[idxIend + 1], "LOGADOS: 2 de 3", "logados logo após as porcentagens");
-  assert.equal(linhasTexto[idxIend + 2], "TEMPO SAUDÁVEL: 1", "tempo saudável na sequência");
-  assert.equal(linhasTexto[idxIend + 3], "PENDENTES: 1", "pendentes na sequência");
+  assert.equal(linhasTexto[idxIend + 1], "", "linha em branco separa as porcentagens dos logados");
+  assert.equal(linhasTexto[idxIend + 2], "LOGADOS ESPERADOS: 3", "esperados logo após o espaço");
+  assert.equal(linhasTexto[idxIend + 3], "LOGADOS: 2", "logados na sequência");
+  assert.equal(linhasTexto[idxIend + 4], "TEMPO SAUDÁVEL: 1", "tempo saudável na sequência");
+  assert.equal(linhasTexto[idxIend + 5], "", "linha em branco antes dos pendentes");
+  assert.equal(linhasTexto[idxIend + 6], "PENDENTES: 1", "pendentes depois do espaço");
 });
