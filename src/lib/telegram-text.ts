@@ -13,3 +13,24 @@ export function dividirTextoTelegram(texto: string, limite = 4096): string[] {
   if (restante) partes.push(restante);
   return partes;
 }
+
+/** Linhas de contagem do ISTART que devem sair em negrito no Telegram. */
+const LINHAS_NEGRITO = /^(LOGADOS ESPERADOS|LOGADOS|TEMPO SAUD[ÁA]VEL|PENDENTES):/;
+
+/** Prepara o texto para o parse_mode HTML do Telegram. */
+export function escaparHtmlTelegram(texto: string): string {
+  return texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
+ * Coloca em negrito as linhas de contagem do ISTART.
+ * Cada linha é envolvida sozinha, então a divisão em partes nunca abre uma tag sem fechar.
+ */
+export function textoComNegritoTelegram(texto: string): string {
+  return texto
+    .split("\n")
+    .map((linha) =>
+      LINHAS_NEGRITO.test(linha) ? `<b>${escaparHtmlTelegram(linha)}</b>` : escaparHtmlTelegram(linha),
+    )
+    .join("\n");
+}
