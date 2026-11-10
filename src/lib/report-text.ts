@@ -37,11 +37,11 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     (atividade) => `${atividade}: ${pct(aderencia[atividade].pct)}`,
   );
   const ist = indicadoresLancamentos(base).atividades.ISTART;
+  // As três contagens do ISTART vêm logo abaixo das porcentagens.
   const resumoIstart = [
-    "ISTART:",
-    `Logaram: ${ist.esperados - ist.pendentes} de ${ist.esperados}`,
-    `Em tempo saudável: ${ist.saudaveis}`,
-    `Pendentes: ${ist.pendentes}`,
+    `LOGADOS: ${ist.esperados - ist.pendentes} de ${ist.esperados}`,
+    `TEMPO SAUDÁVEL: ${ist.saudaveis}`,
+    `PENDENTES: ${ist.pendentes}`,
   ];
   const pendentes = aderencia.ISTART.pendente;
   const detalhes = pendentes
