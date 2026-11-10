@@ -15,7 +15,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FarolRouteImport } from './routes/farol'
 import { Route as PdpcRouteImport } from './routes/pdpc'
 import { Route as SpanRouteImport } from './routes/span'
-import { Route as ApiPublicTelegramNegritoTesteRouteImport } from './routes/api/public/telegram-negrito-teste'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,12 +46,6 @@ const SpanRoute = SpanRouteImport.update({
   path: '/span',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicTelegramNegritoTesteRoute =
-  ApiPublicTelegramNegritoTesteRouteImport.update({
-    id: '/api/public/telegram-negrito-teste',
-    path: '/api/public/telegram-negrito-teste',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/farol': typeof FarolRoute
   '/pdpc': typeof PdpcRoute
   '/span': typeof SpanRoute
-  '/api/public/telegram-negrito-teste': typeof ApiPublicTelegramNegritoTesteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,7 +62,6 @@ export interface FileRoutesByTo {
   '/farol': typeof FarolRoute
   '/pdpc': typeof PdpcRoute
   '/span': typeof SpanRoute
-  '/api/public/telegram-negrito-teste': typeof ApiPublicTelegramNegritoTesteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,36 +71,13 @@ export interface FileRoutesById {
   '/farol': typeof FarolRoute
   '/pdpc': typeof PdpcRoute
   '/span': typeof SpanRoute
-  '/api/public/telegram-negrito-teste': typeof ApiPublicTelegramNegritoTesteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/adm'
-    | '/auth'
-    | '/farol'
-    | '/pdpc'
-    | '/span'
-    | '/api/public/telegram-negrito-teste'
+  fullPaths: '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/adm'
-    | '/auth'
-    | '/farol'
-    | '/pdpc'
-    | '/span'
-    | '/api/public/telegram-negrito-teste'
-  id:
-    | '__root__'
-    | '/'
-    | '/adm'
-    | '/auth'
-    | '/farol'
-    | '/pdpc'
-    | '/span'
-    | '/api/public/telegram-negrito-teste'
+  to: '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
+  id: '__root__' | '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,7 +87,6 @@ export interface RootRouteChildren {
   FarolRoute: typeof FarolRoute
   PdpcRoute: typeof PdpcRoute
   SpanRoute: typeof SpanRoute
-  ApiPublicTelegramNegritoTesteRoute: typeof ApiPublicTelegramNegritoTesteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -166,13 +133,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpanRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/telegram-negrito-teste': {
-      id: '/api/public/telegram-negrito-teste'
-      path: '/api/public/telegram-negrito-teste'
-      fullPath: '/api/public/telegram-negrito-teste'
-      preLoaderRoute: typeof ApiPublicTelegramNegritoTesteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -183,7 +143,6 @@ const rootRouteChildren: RootRouteChildren = {
   FarolRoute: FarolRoute,
   PdpcRoute: PdpcRoute,
   SpanRoute: SpanRoute,
-  ApiPublicTelegramNegritoTesteRoute: ApiPublicTelegramNegritoTesteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
