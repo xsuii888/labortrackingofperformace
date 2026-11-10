@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { dividirTextoTelegram } from "./telegram-text";
+import { dividirTextoTelegram, textoComNegritoTelegram } from "./telegram-text";
 
 const MAX_IMAGE_BYTES = 9 * 1024 * 1024;
 const TELEGRAM_CAPTION_LIMIT = 1024;
