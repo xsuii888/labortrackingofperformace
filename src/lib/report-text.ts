@@ -33,7 +33,8 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
 
   const aderencia = calcAderencia(base);
   const linhasAderencia = ATIVIDADES.map(
-    (atividade) => `${atividade}: ${pct(aderencia[atividade].pct)}`,
+    (atividade) =>
+      `${atividade}: ${aderencia[atividade].realizado} de ${base.length} - ${pct(aderencia[atividade].pct)}`,
   );
   const pendentes = aderencia.ISTART.pendente;
   const detalhes = pendentes
