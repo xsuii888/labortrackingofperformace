@@ -54,7 +54,6 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     "",
     "Aderência:",
     ...linhasAderencia,
-    "",
     ...resumoIstart,
     "",
     "Detalhes:",
