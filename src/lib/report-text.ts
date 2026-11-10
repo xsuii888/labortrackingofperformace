@@ -1,5 +1,6 @@
 import { ATIVIDADES, calcAderencia, siglaFilial, type ColabRow } from "@/lib/farol";
 import { avisoTempoIstart } from "@/lib/istart";
+import { indicadoresLancamentos } from "@/lib/indicadores-lancamentos";
 
 const NOME_TURNO: Record<string, string> = {
   "1º TURNO": "Primeiro Turno",
@@ -33,9 +34,15 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
 
   const aderencia = calcAderencia(base);
   const linhasAderencia = ATIVIDADES.map(
-    (atividade) =>
-      `${atividade}: ${aderencia[atividade].realizado} de ${base.length} - ${pct(aderencia[atividade].pct)}`,
+    (atividade) => `${atividade}: ${pct(aderencia[atividade].pct)}`,
   );
+  const ist = indicadoresLancamentos(base).atividades.ISTART;
+  const resumoIstart = [
+    "ISTART:",
+    `Logaram: ${ist.esperados - ist.pendentes} de ${ist.esperados}`,
+    `Em tempo saudável: ${ist.saudaveis}`,
+    `Pendentes: ${ist.pendentes}`,
+  ];
   const pendentes = aderencia.ISTART.pendente;
   const detalhes = pendentes
     ? `${pendentes} colaboradores estão pendentes de iniciar os lançamentos.`
@@ -47,6 +54,8 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     "",
     "Aderência:",
     ...linhasAderencia,
+    "",
+    ...resumoIstart,
     "",
     "Detalhes:",
     detalhes,
