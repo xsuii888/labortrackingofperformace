@@ -56,3 +56,32 @@ test("linha em branco entre Detalhes e colaboradores excedentes", () => {
   assert.ok(idxAviso > idxDetalhes, "aviso presente após os detalhes");
   assert.equal(linhasTexto[idxAviso - 1], "", "existe linha em branco entre eles");
 });
+
+test("LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm logo abaixo das porcentagens", () => {
+  const linhas = [
+    linha({}),
+    linha({
+      registro: "R2",
+      usuario: "u2",
+      user_norm: "u2",
+      nome: "Colaborador Dois",
+      nome_norm: "colaborador dois",
+      marcas: { ...linha({}).marcas, ISTART: { feito: true, tempo: 901 } },
+    }),
+    linha({
+      registro: "R3",
+      usuario: "u3",
+      user_norm: "u3",
+      nome: "Colaborador Três",
+      nome_norm: "colaborador três",
+      marcas: { ...linha({}).marcas, ISTART: { feito: false, tempo: null } },
+    }),
+  ];
+  const texto = gerarBlocoReport("Porto Alegre", "1º TURNO", linhas);
+  const linhasTexto = texto.split("\n");
+  const idxIend = linhasTexto.findIndex((l) => l.startsWith("IEND:"));
+  assert.ok(idxIend >= 0, "linha da porcentagem de IEND presente");
+  assert.equal(linhasTexto[idxIend + 1], "LOGADOS: 2 de 3", "logados logo após as porcentagens");
+  assert.equal(linhasTexto[idxIend + 2], "TEMPO SAUDÁVEL: 1", "tempo saudável na sequência");
+  assert.equal(linhasTexto[idxIend + 3], "PENDENTES: 1", "pendentes na sequência");
+});
