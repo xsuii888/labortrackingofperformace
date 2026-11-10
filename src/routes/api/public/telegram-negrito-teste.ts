@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { textoComNegritoTelegram } from "@/lib/telegram-text";
 
 /** Verificação temporária: o negrito chega ao Telegram? Removida logo após o teste. */
 export const Route = createFileRoute("/api/public/telegram-negrito-teste")({
@@ -11,17 +12,19 @@ export const Route = createFileRoute("/api/public/telegram-negrito-teste")({
         if (!lovableApiKey || !telegramApiKey || !chatId) {
           return Response.json({ erro: "credenciais ausentes" });
         }
-        const texto = [
-          "TESTE DE NEGRITO (Farol)",
-          "",
-          "Aderência:",
-          "ISTART: 67%",
-          "",
-          "LOGADOS ESPERADOS: 3",
-          "LOGADOS: 2",
-          "TEMPO SAUDÁVEL: 1",
-          "PENDENTES: 1",
-        ].join("\n");
+        const texto = textoComNegritoTelegram(
+          [
+            "TESTE DE NEGRITO (Farol)",
+            "",
+            "Aderência:",
+            "ISTART: 67%",
+            "",
+            "LOGADOS ESPERADOS: 3",
+            "LOGADOS: 2",
+            "TEMPO SAUDÁVEL: 1",
+            "PENDENTES: 1",
+          ].join("\n"),
+        );
         const resposta = await fetch("https://connector-gateway.lovable.dev/telegram/sendMessage", {
           method: "POST",
           headers: {
