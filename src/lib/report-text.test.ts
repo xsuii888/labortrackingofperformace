@@ -85,6 +85,5 @@ test("LOGADOS ESPERADOS, LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm abaixo das po
   assert.equal(linhasTexto[idxIend + 2], "LOGADOS ESPERADOS: 3", "esperados logo após o espaço");
   assert.equal(linhasTexto[idxIend + 3], "LOGADOS: 2", "logados na sequência");
   assert.equal(linhasTexto[idxIend + 4], "TEMPO SAUDÁVEL: 1", "tempo saudável na sequência");
-  assert.equal(linhasTexto[idxIend + 5], "", "linha em branco antes dos pendentes");
-  assert.equal(linhasTexto[idxIend + 6], "PENDENTES: 1", "pendentes depois do espaço");
+  assert.equal(linhasTexto[idxIend + 5], "PENDENTES: 1", "pendentes colados abaixo do tempo saudável");
 });
