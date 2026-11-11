@@ -11,6 +11,7 @@ import { Layout, LogoDHL } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
 import { TelegramReport } from "@/components/farol/TelegramReport";
 import { ReportDiario } from "@/components/farol/ReportDiario";
+import { ReportOfensores } from "@/components/farol/ReportOfensores";
 import { AprovacoesAdm } from "@/components/farol/AprovacoesAdm";
 import { AbonosAdm } from "@/components/farol/AbonosAdm";
 import { TopicosAdm } from "@/components/farol/TopicosAdm";
@@ -102,6 +103,7 @@ function Adm() {
           <div className="flex flex-col gap-3 md:flex-row md:items-start">
             <div className="w-full max-w-sm"><TelegramReport /></div>
             <div className="w-full max-w-md"><ReportDiario /></div>
+            <div className="w-full max-w-md"><ReportOfensores /></div>
           </div>
         </TabsContent>
       </Tabs>

@@ -80,35 +80,7 @@ function RankingOfensores() {
         {query.isError ? <p role="alert" className="py-6 text-center text-sm text-dhl-red">Não foi possível carregar os ofensores. <Button variant="outline" size="sm" onClick={() => query.refetch()}>Tentar novamente</Button></p> :
           query.isPending && semana ? <p role="status" className="py-6 text-center text-sm text-muted-foreground">Carregando ofensores…</p> :
           visao === "filial" ? <TabelaFiliais dados={filiaisRank} /> :
-          <table className="w-full min-w-[850px] border-collapse text-xs">
-            <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
-              <tr>
-                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana", "Onde atuar"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-black uppercase tracking-wide">{titulo}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {ranking.map((r, i) => <tr key={JSON.stringify([r.filial, r.registro, r.turno])} className="border-b border-dhl-red/15 even:bg-dhl-cream/60 hover:bg-dhl-yellow/30">
-                <td className="px-2 py-2"><span className={`inline-flex size-6 items-center justify-center rounded-full text-[11px] font-black ${i < 3 ? "bg-dhl-red text-dhl-cream" : "bg-dhl-yellow text-dhl-red"}`}>{i + 1}</span></td>
-                <td className="max-w-[240px] px-2 py-2 font-bold" title={r.gestor}>{r.nome}</td>
-                <td className="px-2 py-2">{r.registro}</td>
-                <td className="px-2 py-2">{siglaFilial(r.filial)}</td>
-                <td className="px-2 py-2 whitespace-nowrap">{r.turno}</td>
-                <td className="px-2 py-2 text-center">{r.dias}</td>
-                {ATIVIDADES.map((a) => <td key={a} className={`px-2 py-2 text-center ${r.porAtividade[a] ? "font-bold text-dhl-red-dark" : "text-muted-foreground"}`}>{r.porAtividade[a]}</td>)}
-                <td className="px-2 py-2 text-center font-bold text-dhl-red-dark">{r.pendentes}</td>
-                <td className="px-2 py-2">
-                  <div className="flex items-center gap-2" title={`${r.pendentes} de ${ranking.length ? Math.round(r.pendentes / (r.impacto || 1)) : 0} lançamentos esperados na semana`}>
-                    <div className="h-2.5 w-24 overflow-hidden rounded-full bg-dhl-cream" role="progressbar" aria-valuenow={Math.round(r.impacto * 1000) / 10} aria-valuemin={0} aria-valuemax={100} aria-label={`Impacto de ${r.nome}`}>
-                      <div className="h-full rounded-full bg-dhl-red" style={{ width: `${Math.max(4, (r.impacto / (ranking[0]?.impacto || 1)) * 100)}%` }} />
-                    </div>
-                    <span className="w-12 text-right font-bold text-dhl-red-dark">{(r.impacto * 100).toFixed(1).replace(".", ",")}%</span>
-                  </div>
-                </td>
-                <td className="px-2 py-2"><FocoMelhoria porAtividade={r.porAtividade} dias={r.dias} /></td>
-              </tr>)}
-              {!ranking.length && <tr><td colSpan={13} className="py-8 text-center text-muted-foreground">Nenhum colaborador com pendências para os filtros selecionados.</td></tr>}
-            </tbody>
-          </table>}
+          <TabelaColaboradoresOfensores ranking={ranking} />}
       </div>
     </>
   );
@@ -146,5 +118,39 @@ function TabelaFiliais({ dados }: { dados: ReturnType<typeof rankingFiliaisOfens
         {!dados.length && <tr><td colSpan={11} className="py-8 text-center text-muted-foreground">Sem dados para os filtros selecionados.</td></tr>}
       </tbody>
     </table>
+  );
+}
+
+export function TabelaColaboradoresOfensores({ ranking }: { ranking: ReturnType<typeof rankingOfensores> }) {
+  return (
+          <table className="w-full min-w-[850px] border-collapse text-xs">
+            <thead className="sticky top-0 bg-dhl-red text-dhl-cream">
+              <tr>
+                {["#", "Colaborador", "Registro", "Filial", "Turno", "Dias", ...ATIVIDADES, "Pendentes", "Impacto na semana", "Onde atuar"].map((titulo) => <th key={titulo} className="px-2 py-2 text-left font-black uppercase tracking-wide">{titulo}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.map((r, i) => <tr key={JSON.stringify([r.filial, r.registro, r.turno])} className="border-b border-dhl-red/15 even:bg-dhl-cream/60 hover:bg-dhl-yellow/30">
+                <td className="px-2 py-2"><span className={`inline-flex size-6 items-center justify-center rounded-full text-[11px] font-black ${i < 3 ? "bg-dhl-red text-dhl-cream" : "bg-dhl-yellow text-dhl-red"}`}>{i + 1}</span></td>
+                <td className="max-w-[240px] px-2 py-2 font-bold" title={r.gestor}>{r.nome}</td>
+                <td className="px-2 py-2">{r.registro}</td>
+                <td className="px-2 py-2">{siglaFilial(r.filial)}</td>
+                <td className="px-2 py-2 whitespace-nowrap">{r.turno}</td>
+                <td className="px-2 py-2 text-center">{r.dias}</td>
+                {ATIVIDADES.map((a) => <td key={a} className={`px-2 py-2 text-center ${r.porAtividade[a] ? "font-bold text-dhl-red-dark" : "text-muted-foreground"}`}>{r.porAtividade[a]}</td>)}
+                <td className="px-2 py-2 text-center font-bold text-dhl-red-dark">{r.pendentes}</td>
+                <td className="px-2 py-2">
+                  <div className="flex items-center gap-2" title={`${r.pendentes} de ${ranking.length ? Math.round(r.pendentes / (r.impacto || 1)) : 0} lançamentos esperados na semana`}>
+                    <div className="h-2.5 w-24 overflow-hidden rounded-full bg-dhl-cream" role="progressbar" aria-valuenow={Math.round(r.impacto * 1000) / 10} aria-valuemin={0} aria-valuemax={100} aria-label={`Impacto de ${r.nome}`}>
+                      <div className="h-full rounded-full bg-dhl-red" style={{ width: `${Math.max(4, (r.impacto / (ranking[0]?.impacto || 1)) * 100)}%` }} />
+                    </div>
+                    <span className="w-12 text-right font-bold text-dhl-red-dark">{(r.impacto * 100).toFixed(1).replace(".", ",")}%</span>
+                  </div>
+                </td>
+                <td className="px-2 py-2"><FocoMelhoria porAtividade={r.porAtividade} dias={r.dias} /></td>
+              </tr>)}
+              {!ranking.length && <tr><td colSpan={13} className="py-8 text-center text-muted-foreground">Nenhum colaborador com pendências para os filtros selecionados.</td></tr>}
+            </tbody>
+          </table>
   );
 }
