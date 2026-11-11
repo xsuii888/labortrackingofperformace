@@ -6,7 +6,6 @@ import { Loader2, LockKeyhole, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ExternosAdm } from "@/components/farol/ExternosAdm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout, LogoDHL } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
@@ -83,7 +82,6 @@ function Adm() {
     ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
     { id: "reports", titulo: "Reports" },
     { id: "abonos", titulo: "Abonos" },
-    { id: "externos", titulo: "Externos" },
     { id: "topicos", titulo: "Tópicos" },
   ];
 
@@ -98,7 +96,6 @@ function Adm() {
         </TabsList>
         <TabsContent value="aprovacoes" className="mt-0"><AprovacoesAdm /></TabsContent>
         <TabsContent value="abonos" className="mt-0"><AbonosAdm /></TabsContent>
-        <TabsContent value="externos" className="mt-0"><ExternosAdm /></TabsContent>
         <TabsContent value="topicos" className="mt-0"><TopicosAdm /></TabsContent>
         {BASES.map((b) => <TabsContent key={b.id} value={b.id} className="mt-0"><PainelBaseAdm base={b.id} /></TabsContent>)}
         <TabsContent value="reports" className="mt-0">
