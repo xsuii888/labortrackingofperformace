@@ -42,6 +42,7 @@ export function gerarBlocoReport(filial: string, turno: string, linhas: ColabRow
     `LOGADOS ESPERADOS: ${ist.esperados}`,
     `LOGADOS: ${ist.esperados - ist.pendentes}`,
     `TEMPO SAUDÁVEL: ${ist.saudaveis}`,
+    `FORA DO TEMPO: ${ist.foraDoTempo}`,
     `PENDENTES: ${ist.pendentes}`,
   ];
   const pendentes = aderencia.ISTART.pendente;

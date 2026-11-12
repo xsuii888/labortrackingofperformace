@@ -21,3 +21,4 @@
 - Keep report capture nodes and page content free of decorative overlay layers so report images and screens contain only charts, indicators and the collaborator table.
 - Resolve Head Count termination status with the shared browser-safe helper before building Farol rows and in the terminated-employee panel, so every period and report excludes the same registrations without deleting history.
 - Build the weekly offender report text in a browser-safe helper over rankingOfensores and capture the shared collaborator offender table, so the report matches the Ofensores dialog.
+- Pass the collaborator branch to the shared activity classifier when building Farol rows, so branch-specific job aliases recalculate daily and historical periods without rewriting source launches.

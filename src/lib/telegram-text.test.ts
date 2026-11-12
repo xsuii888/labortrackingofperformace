@@ -20,6 +20,7 @@ test("as linhas de contagem do ISTART saem em negrito e as porcentagens não", (
     "LOGADOS ESPERADOS: 3",
     "LOGADOS: 2",
     "TEMPO SAUDÁVEL: 1",
+    "FORA DO TEMPO: 1",
     "PENDENTES: 1",
   ].join("\n");
   const resultado = textoComNegritoTelegram(texto).split("\n");
@@ -28,7 +29,8 @@ test("as linhas de contagem do ISTART saem em negrito e as porcentagens não", (
   assert.equal(resultado[3], "<b>LOGADOS ESPERADOS: 3</b>");
   assert.equal(resultado[4], "<b>LOGADOS: 2</b>");
   assert.equal(resultado[5], "<b>TEMPO SAUDÁVEL: 1</b>");
-  assert.equal(resultado[6], "<b>PENDENTES: 1</b>");
+  assert.equal(resultado[6], "<b>FORA DO TEMPO: 1</b>");
+  assert.equal(resultado[7], "<b>PENDENTES: 1</b>");
 });
 
 test("caracteres especiais não quebram o HTML do Telegram", () => {
@@ -40,7 +42,7 @@ test("caracteres especiais não quebram o HTML do Telegram", () => {
 });
 
 test("a divisão em partes nunca deixa tag de negrito aberta", () => {
-  const bloco = ["LOGADOS ESPERADOS: 3", "LOGADOS: 2", "TEMPO SAUDÁVEL: 1", "PENDENTES: 1"].join(
+  const bloco = ["LOGADOS ESPERADOS: 3", "LOGADOS: 2", "TEMPO SAUDÁVEL: 1", "FORA DO TEMPO: 1", "PENDENTES: 1"].join(
     "\n",
   );
   const texto = `${Array.from({ length: 200 }, (_, i) => `Colaborador ${i} excedeu ISTART.`).join(

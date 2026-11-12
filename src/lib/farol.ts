@@ -144,7 +144,7 @@ export function siglaFilial(v: string) {
 export const ALIAS_PAUSA = ["MPAUSA", "M PAUSA"];
 
 /** Classifica o texto da coluna C do Report Summary em uma das 4 atividades. */
-export function chaveAtividade(v: string): Atividade | null {
+export function chaveAtividade(v: string, filial?: string): Atividade | null {
   const t = (v ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -154,6 +154,8 @@ export function chaveAtividade(v: string): Atividade | null {
   if (t.includes("ISTART")) return "ISTART";
   if (t.includes("IEND")) return "IEND";
   if (t.includes("PAUSA") || ALIAS_PAUSA.some((a) => t.includes(a))) return "PAUSA";
+  if (siglaFilial(filial ?? "") === "VIX" && t.replace(/\s+/g, "").includes("NOTK"))
+    return "PAUSA";
   return null;
 }
 
@@ -296,8 +298,8 @@ export function buildRows(
     });
     for (const at of ATIVIDADES) {
       // ISTART/IEND/PAUSA usam a coluna M (TOTAL); LUNCH usa a coluna N (UNPDBRK).
-      // PAUSA soma PAUSA + MPAUSA (NOTK não conta).
-      const doAtivo = unicas.filter((x) => chaveAtividade(x.lancamento) === at);
+      // PAUSA soma PAUSA + MPAUSA; NOTK também conta somente em VIX, em qualquer data.
+      const doAtivo = unicas.filter((x) => chaveAtividade(x.lancamento, h.filial) === at);
       const soma = doAtivo.reduce(
         (s, x) => s + ((at === "LUNCH" ? x.tempo_com_lunch_seg : x.tempo_sem_lunch_seg) ?? 0),
         0,

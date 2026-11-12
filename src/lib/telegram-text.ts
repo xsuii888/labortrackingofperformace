@@ -15,7 +15,7 @@ export function dividirTextoTelegram(texto: string, limite = 4096): string[] {
 }
 
 /** Linhas de contagem do ISTART que devem sair em negrito no Telegram. */
-const LINHAS_NEGRITO = /^(LOGADOS ESPERADOS|LOGADOS|TEMPO SAUD[ÁA]VEL|PENDENTES):/;
+const LINHAS_NEGRITO = /^(LOGADOS ESPERADOS|LOGADOS|TEMPO SAUD[ÁA]VEL|FORA DO TEMPO|PENDENTES):/;
 
 /** Prepara o texto para o parse_mode HTML do Telegram. */
 export function escaparHtmlTelegram(texto: string): string {

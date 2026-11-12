@@ -57,7 +57,7 @@ test("linha em branco entre Detalhes e colaboradores excedentes", () => {
   assert.equal(linhasTexto[idxAviso - 1], "", "existe linha em branco entre eles");
 });
 
-test("LOGADOS ESPERADOS, LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm abaixo das porcentagens, com espaço antes", () => {
+test("contagens de ISTART incluem realizados acima de 15 minutos, sem contar pendentes como fora do tempo", () => {
   const linhas = [
     linha({}),
     linha({
@@ -78,12 +78,15 @@ test("LOGADOS ESPERADOS, LOGADOS, TEMPO SAUDÁVEL e PENDENTES vêm abaixo das po
     }),
   ];
   const texto = gerarBlocoReport("Porto Alegre", "1º TURNO", linhas);
-  const linhasTexto = texto.split("\n");
-  const idxIend = linhasTexto.findIndex((l) => l.startsWith("IEND:"));
-  assert.ok(idxIend >= 0, "linha da porcentagem de IEND presente");
-  assert.equal(linhasTexto[idxIend + 1], "", "linha em branco separa as porcentagens dos logados");
-  assert.equal(linhasTexto[idxIend + 2], "LOGADOS ESPERADOS: 3", "esperados logo após o espaço");
-  assert.equal(linhasTexto[idxIend + 3], "LOGADOS: 2", "logados na sequência");
-  assert.equal(linhasTexto[idxIend + 4], "TEMPO SAUDÁVEL: 1", "tempo saudável na sequência");
-  assert.equal(linhasTexto[idxIend + 5], "PENDENTES: 1", "pendentes colados abaixo do tempo saudável");
+  const contagens = Object.fromEntries(
+    texto.split("\n").filter((l) => /^(LOGADOS ESPERADOS|LOGADOS|TEMPO SAUDÁVEL|FORA DO TEMPO|PENDENTES):/.test(l))
+      .map((l) => { const [nome, valor] = l.split(": "); return [nome, Number(valor)]; }),
+  );
+  assert.deepEqual(contagens, {
+    "LOGADOS ESPERADOS": 3,
+    LOGADOS: 2,
+    "TEMPO SAUDÁVEL": 1,
+    "FORA DO TEMPO": 1,
+    PENDENTES: 1,
+  });
 });
