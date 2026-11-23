@@ -320,13 +320,13 @@ export function buildRows(
           marcas[at] = { feito: true, tempo: null, abonado: true };
       }
     }
-    // Sem PAUSA, mas com CLMANU e IEND no mesmo dia: PAUSA abonada.
+    // Com CLMANU e IEND no mesmo dia: PAUSA e LUNCH não lançados ficam abonados.
     if (
-      !marcas.PAUSA.feito &&
       marcas.IEND.feito &&
       unicas.some((x) => (x.lancamento ?? "").replace(/\s+/g, "").toUpperCase() === "CLMANU")
     )
-      marcas.PAUSA = { feito: true, tempo: null, abonado: true };
+      for (const at of ["PAUSA", "LUNCH"] as const)
+        if (!marcas[at].feito) marcas[at] = { feito: true, tempo: null, abonado: true };
 
     return {
       ...h,
