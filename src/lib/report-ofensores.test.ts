@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { type ColabRow, ATIVIDADES } from "./farol";
-import { gerarTextoReportOfensores } from "./report-ofensores";
+import { gerarTextoReportOfensores, semanasFechadas } from "./report-ofensores";
 
 function row(registro: string, turno: string, feitos: string[]): ColabRow {
   return {
@@ -22,6 +22,19 @@ test("report traz semana, turno mais ofensor, top 3 com impacto e lançamentos",
   assert.match(t, /semana 43/);
   assert.match(t, /Turno mais ofensor: 2º TURNO \(3 pendências - 37,5% pendente\)/);
   assert.match(t, /1\. Bia \(2º TURNO\) - 3 pendências - impacto 25,0%/);
-  assert.match(t, /Impacto dos 3 no número da semana: 33,3%/);
+  assert.match(t, /Impacto dos 2 no número da semana: 33,3%/);
   assert.match(t, /PAUSA: 2 pendências/);
+});
+
+test("report lista no máximo 5 colaboradores", () => {
+  const rows = ["A", "B", "C", "D", "E", "F", "G"].map((n) => row(n, "1º TURNO", ["ISTART"]));
+  const t = gerarTextoReportOfensores(rows, "POA", { numero: 43, datas: ["2026-10-19"] }, 9);
+  assert.match(t, /Top 5 colaboradores/);
+  assert.match(t, /\n5\. /);
+  assert.doesNotMatch(t, /\n6\. /);
+});
+
+test("semana atual fica fora; a última fechada vem primeiro", () => {
+  const semanas = [{ fim: "2026-11-29" }, { fim: "2026-11-22" }, { fim: "2026-11-15" }];
+  assert.deepEqual(semanasFechadas(semanas, "2026-11-23"), [{ fim: "2026-11-22" }, { fim: "2026-11-15" }]);
 });

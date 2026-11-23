@@ -9,22 +9,25 @@ import { useRecortes } from "@/components/farol/PeriodoTabs";
 import { useFarolData } from "@/lib/farol-data";
 import { siglaFilial } from "@/lib/farol";
 import { rankingOfensores } from "@/lib/ofensores";
-import { gerarTextoReportOfensores } from "@/lib/report-ofensores";
+import { gerarTextoReportOfensores, semanasFechadas, TOP_OFENSORES } from "@/lib/report-ofensores";
 import { capturarReport } from "@/lib/report-capture";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
 
-/** Report semanal de ofensores de uma filial, sempre na última semana disponível. */
+/** Report semanal de ofensores de uma filial; padrão na última semana fechada. */
 export function ReportOfensores() {
   const enviar = useServerFn(enviarReportTelegram);
   const { semanas } = useRecortes();
-  const semana = semanas[0];
+  const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  const fechadas = useMemo(() => semanasFechadas(semanas, hoje), [semanas, hoje]);
+  const [semanaIni, setSemanaIni] = useState("");
+  const semana = fechadas.find((s) => s.ini === semanaIni) ?? fechadas[0];
   const query = useFarolData(semana?.datas ?? []);
   const todas = useMemo(() => query.data ?? [], [query.data]);
   const filiais = useMemo(() => [...new Set(todas.map((r) => r.filial))].sort(), [todas]);
   const [filial, setFilial] = useState("");
   const atual = filial || filiais[0] || "";
   const rows = useMemo(() => todas.filter((r) => r.filial === atual), [todas, atual]);
-  const ranking = useMemo(() => rankingOfensores(rows), [rows]);
+  const ranking = useMemo(() => rankingOfensores(rows).slice(0, TOP_OFENSORES), [rows]);
   const texto = useMemo(
     () => (semana && atual && rows.length ? gerarTextoReportOfensores(rows, atual, semana, new Date().getHours()) : ""),
     [rows, atual, semana],
@@ -63,9 +66,14 @@ export function ReportOfensores() {
 
   return (
     <Painel titulo="Report de ofensores (semana)" bodyClassName="flex flex-col gap-2 p-3">
-      <p className="text-xs font-bold text-dhl-red">
-        {semana ? `Última semana disponível: Semana ${semana.numero}` : "Sem semanas disponíveis"}
-      </p>
+      <label className="text-xs font-bold text-dhl-red uppercase">
+        Semana
+        <select aria-label="Semana do report de ofensores" value={semana?.ini ?? ""} onChange={(e) => setSemanaIni(e.target.value)}
+          className="mt-1 w-full rounded-md border border-dhl-red/30 bg-white p-1.5 text-sm">
+          {!fechadas.length && <option value="">Sem semanas fechadas</option>}
+          {fechadas.map((s) => <option key={s.ini} value={s.ini}>Semana {s.numero}</option>)}
+        </select>
+      </label>
       <label className="text-xs font-bold text-dhl-red uppercase">
         Filial
         <select aria-label="Filial do report de ofensores" value={atual} onChange={(e) => setFilial(e.target.value)}
