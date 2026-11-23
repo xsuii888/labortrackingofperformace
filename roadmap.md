@@ -32,3 +32,4 @@
 - [x] Remover Comparação e Parcial em texto e deixar apenas 1º/2º Report no ADM.
 - [x] Adicionar resumo regional do dia anterior com data selecionável e captura dos gráficos sem colaboradores.
 - [x] Validar cálculos e preparação do report na tela.
+- Job Code Summary tab in ADM (job time table with filters) — done
