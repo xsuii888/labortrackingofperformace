@@ -20,7 +20,7 @@ test("NOTK e NO TK contam como PAUSA somente em VIX", () => {
 });
 
 test("histórico diário, semanal e mensal de VIX soma NOTK e PAUSA com os tempos originais", () => {
-  const dias = ["2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16"];
+  const dias: [string, ...string[]] = ["2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16"];
   const linhas = dias.flatMap((dia) => {
     const lancamentos: Lancamento[] = ["NOTK", "PAUSA"].map((lancamento, i) => ({
       dia, usuario: "USER1", user_norm: "USER1", lancamento,
