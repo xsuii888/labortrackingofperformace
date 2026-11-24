@@ -49,6 +49,19 @@ export function JobCodeSummary() {
   const [rascunho, setRascunho] = useState<Map<string, Meta>>(new Map());
   const [salvando, setSalvando] = useState(false);
   const [abertas, setAbertas] = useState<Set<string>>(new Set());
+  const [extras, setExtras] = useState<string[]>([]);
+  const [novaCat, setNovaCat] = useState("");
+  const categorias = useMemo(
+    () => unicos([...CATEGORIAS_JOB, ...extras, ...[...metas.values()].map((m) => m.categoria)]),
+    [extras, metas],
+  );
+  const criarCategoria = () => {
+    const c = novaCat.trim().toUpperCase();
+    if (!c) return;
+    if (!categorias.includes(c)) setExtras((e) => [...e, c]);
+    setNovaCat("");
+    toast.success(`Categoria "${c}" criada.`);
+  };
   const meta = (job: string): Meta => (editando ? rascunho.get(job) : undefined) ?? metas.get(job.toUpperCase()) ?? { tipo: "", categoria: "" };
   const grupos = useMemo(() => {
     const g = new Map<string, typeof jobs>();
@@ -110,6 +123,21 @@ export function JobCodeSummary() {
           {gestores.map((g) => <option key={g} value={g}>{g}</option>)}
         </select>
       </div>
+      {editando && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-dhl-red/40 bg-white p-2">
+          <input
+            aria-label="Nova categoria"
+            className="rounded-xl border border-dhl-red/40 bg-white px-2 py-1.5 text-xs font-semibold uppercase text-dhl-red placeholder:normal-case"
+            placeholder="Nome da nova categoria"
+            value={novaCat}
+            onChange={(e) => setNovaCat(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); criarCategoria(); } }}
+          />
+          <button type="button" onClick={criarCategoria} className="flex items-center gap-1 rounded-xl bg-dhl-yellow px-3 py-1.5 text-xs font-bold text-dhl-red">
+            <Plus className="size-3" /> Criar categoria
+          </button>
+        </div>
+      )}
       {isLoading ? (
         <Loader2 className="mx-auto size-6 animate-spin text-dhl-red" />
       ) : (
@@ -148,7 +176,7 @@ export function JobCodeSummary() {
                               </select>
                               <select aria-label={`Categoria ${j.job}`} className={sel} value={m.categoria} onChange={(e) => mudar(j.job, "categoria", e.target.value)}>
                                 <option value="">Categoria</option>
-                                {CATEGORIAS_JOB.map((c) => <option key={c} value={c}>{c}</option>)}
+                                {categorias.map((c) => <option key={c} value={c}>{c}</option>)}
                               </select>
                             </div>
                           ) : (
