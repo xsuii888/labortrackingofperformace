@@ -78,6 +78,13 @@
       "when": 1795519923849,
       "tag": "0010_report_summary_var_units",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795520490856,
+      "tag": "0011_lock_topicos_and_admin_trigger",
+      "breakpoints": true
     }
   ]
 }

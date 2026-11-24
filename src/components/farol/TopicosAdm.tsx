@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { criarTopico, excluirTopico } from "@/lib/topicos.functions";
 
 export type Topico = { id: string; parent_id: string | null; titulo: string; resposta: string; ordem: number; created_at: string };
 
@@ -27,7 +28,7 @@ function NovoTopico({ parentId, onDone }: { parentId: string | null; onDone?: ()
     e.preventDefault();
     if (!titulo.trim()) return;
     setSalvando(true);
-    const { error } = await supabase.from("topicos").insert({ parent_id: parentId, titulo: titulo.trim(), resposta: resposta.trim() });
+    const error = await criarTopico({ data: { parent_id: parentId, titulo: titulo.trim(), resposta: resposta.trim() } }).then(() => null, (e) => e);
     setSalvando(false);
     if (error) { toast.error("Não foi possível salvar."); return; }
     setTitulo(""); setResposta("");
@@ -50,7 +51,7 @@ function ItemTopico({ t, todos, nivel }: { t: Topico; todos: Topico[]; nivel: nu
   const filhos = todos.filter((x) => x.parent_id === t.id);
   async function excluir() {
     if (!confirm(`Excluir "${t.titulo}" e seus subtópicos?`)) return;
-    const { error } = await supabase.from("topicos").delete().eq("id", t.id);
+    const error = await excluirTopico({ data: { id: t.id } }).then(() => null, (e) => e);
     if (error) { toast.error("Não foi possível excluir."); return; }
     await qc.invalidateQueries({ queryKey: ["topicos"] });
   }
