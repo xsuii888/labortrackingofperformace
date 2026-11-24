@@ -562,8 +562,11 @@ export type Database = {
           lancamento: string
           tempo_com_lunch_seg: number | null
           tempo_sem_lunch_seg: number | null
+          unit_desc: string | null
+          units: number | null
           user_norm: string
           usuario: string
+          var: string | null
         }
         Insert: {
           created_at?: string
@@ -572,8 +575,11 @@ export type Database = {
           lancamento: string
           tempo_com_lunch_seg?: number | null
           tempo_sem_lunch_seg?: number | null
+          unit_desc?: string | null
+          units?: number | null
           user_norm: string
           usuario: string
+          var?: string | null
         }
         Update: {
           created_at?: string
@@ -582,8 +588,11 @@ export type Database = {
           lancamento?: string
           tempo_com_lunch_seg?: number | null
           tempo_sem_lunch_seg?: number | null
+          unit_desc?: string | null
+          units?: number | null
           user_norm?: string
           usuario?: string
+          var?: string | null
         }
         Relationships: []
       }

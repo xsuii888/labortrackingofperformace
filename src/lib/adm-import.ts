@@ -242,6 +242,9 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
         // Colunas M (TOTAL) e N (UNPDBRK): células vazias contam como 0.
         tempo_sem_lunch_seg: paraSeg(col(l, "M")) ?? 0,
         tempo_com_lunch_seg: paraSeg(col(l, "N")) ?? 0,
+        var: col(l, "D").trim() || null,
+        units: (() => { const n = Number(col(l, "P").replace(/\./g, "").replace(",", ".")); return col(l, "P").trim() && Number.isFinite(n) ? n : null; })(),
+        unit_desc: col(l, "Q").trim() || null,
       };
     })
     .filter((r) => r.dia && r.usuario && r.lancamento);

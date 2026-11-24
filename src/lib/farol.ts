@@ -42,6 +42,9 @@ export type Lancamento = {
   lancamento: string;
   tempo_sem_lunch_seg: number | null;
   tempo_com_lunch_seg: number | null;
+  var?: string | null;
+  units?: number | null;
+  unit_desc?: string | null;
 };
 
 /** ABS Ausência — faltas do dia. */
@@ -84,7 +87,7 @@ export type ColabRow = HeadCount & {
   considerado: boolean;
   marcas: Record<Atividade, { feito: boolean; tempo: number | null; abonado?: boolean }>;
   /** Jobs lançados no dia com o tempo da coluna M (segundos). */
-  jobs?: { job: string; seg: number }[];
+  jobs?: { job: string; seg: number; var?: string; units?: number; unitDesc?: string }[];
 };
 
 /** Filiais especiais: ficam fora do Farol normal e aparecem só no modo HUB/LR. */
@@ -346,6 +349,9 @@ export function buildRows(
       jobs: unicas.map((x) => ({
         job: (x.lancamento ?? "").trim().toUpperCase(),
         seg: x.tempo_sem_lunch_seg ?? 0,
+        var: x.var ?? "",
+        units: Number(x.units ?? 0),
+        unitDesc: x.unit_desc ?? "",
       })),
     };
   });

@@ -127,7 +127,7 @@ export function useFarolData(datasSel: string[]) {
           const [lanc, aus, abonos] = await Promise.all([
             fetchAll<Lancamento>(
               "report_summary",
-              "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg",
+              "dia,usuario,user_norm,lancamento,tempo_sem_lunch_seg,tempo_com_lunch_seg,var,units,unit_desc",
               { campo: "dia", valor: dia },
             ),
             fetchAll<Ausencia>("abs_ausencia", "dia,registro,nome_norm,motivo", {

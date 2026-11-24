@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Loader2, Minus, Pencil, Plus, Save } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ export const CATEGORIAS_JOB = [
 ];
 const SEM_CAT = "SEM CATEGORIA";
 type Meta = { tipo: string; categoria: string };
+const fmtNum = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 const unicos = (v: string[]) => [...new Set(v)].filter(Boolean).sort();
 
 export function JobCodeSummary() {
@@ -90,6 +91,8 @@ export function JobCodeSummary() {
     setRascunho(new Map()); setEditando(false); toast.success("Work type salvo.");
   };
   const alternar = (c: string) => setAbertas((a) => { const n = new Set(a); n.has(c) ? n.delete(c) : n.add(c); return n; });
+  const [abertosJobs, setAbertosJobs] = useState<Set<string>>(new Set());
+  const alternarJob = (j: string) => setAbertosJobs((a) => { const n = new Set(a); n.has(j) ? n.delete(j) : n.add(j); return n; });
   const td = "px-3 py-1.5 text-right tabular-nums";
 
   return (
@@ -142,32 +145,40 @@ export function JobCodeSummary() {
         <Loader2 className="mx-auto size-6 animate-spin text-dhl-red" />
       ) : (
         <div className="overflow-hidden rounded-xl border border-dhl-red/30 bg-white">
-          <table className="w-full text-xs">
+          <div className="overflow-x-auto"><table className="w-full text-xs">
             <thead className="bg-dhl-red text-dhl-cream">
               <tr>
                 <th className="px-3 py-2 text-left">Job</th>
+                <th className="px-3 py-2 text-left">Var</th>
                 <th className="px-3 py-2 text-left">Work type</th>
                 <th className="px-3 py-2 text-right">Num. logados</th>
                 <th className="px-3 py-2 text-right">Tempo</th>
+                <th className="px-3 py-2 text-right">Units</th>
+                <th className="px-3 py-2 text-left">UnitDesc</th>
               </tr>
             </thead>
-            {jobs.length === 0 && <tbody><tr><td colSpan={4} className="px-3 py-4 text-center text-muted-foreground">Sem lançamentos para os filtros.</td></tr></tbody>}
+            {jobs.length === 0 && <tbody><tr><td colSpan={7} className="px-3 py-4 text-center text-muted-foreground">Sem lançamentos para os filtros.</td></tr></tbody>}
             {grupos.map((g) => {
               const aberta = abertas.has(g.cat);
               return (
                 <tbody key={g.cat}>
                   <tr className="cursor-pointer border-t border-dhl-red/30 bg-dhl-yellow/40 font-extrabold text-dhl-red" onClick={() => alternar(g.cat)}>
-                    <td className="px-3 py-1.5" colSpan={2}>
+                    <td className="px-3 py-1.5" colSpan={3}>
                       <span className="inline-flex items-center gap-1">{aberta ? <Minus className="size-3" /> : <Plus className="size-3" />}{g.cat}</span>
                     </td>
                     <td className={td}>{g.logados}</td>
                     <td className={td}>{fmtHoras(g.seg)}</td>
+                    <td className={td}>{fmtNum(g.js.reduce((s, j) => s + j.units, 0))}</td>
+                    <td />
                   </tr>
                   {aberta && g.js.map((j) => {
                     const m = meta(j.job);
+                    const verPessoas = abertosJobs.has(j.job);
                     return (
-                      <tr key={j.job} className="border-t border-dhl-red/10 even:bg-dhl-cream/50">
+                      <Fragment key={j.job}>
+                      <tr className="border-t border-dhl-red/10 even:bg-dhl-cream/50">
                         <td className="px-3 py-1.5 pl-7 font-semibold">{j.job}</td>
+                        <td className="px-3 py-1.5">{j.var || "—"}</td>
                         <td className="px-3 py-1.5">
                           {editando ? (
                             <div className="flex flex-wrap gap-1">
@@ -183,18 +194,35 @@ export function JobCodeSummary() {
                             <span className="text-muted-foreground">{m.tipo || "—"}</span>
                           )}
                         </td>
-                        <td className={td}>{j.logados}</td>
+                        <td className={td}>
+                          <span className="inline-flex items-center justify-end gap-1">
+                            {j.logados}
+                            <button type="button" aria-label={`Ver usuários de ${j.job}`} onClick={() => alternarJob(j.job)} className="rounded-full border border-dhl-red/50 p-0.5 text-dhl-red">
+                              {verPessoas ? <Minus className="size-3" /> : <Plus className="size-3" />}
+                            </button>
+                          </span>
+                        </td>
                         <td className={td}>{fmtHoras(j.seg)}</td>
+                        <td className={td}>{fmtNum(j.units)}</td>
+                        <td className="px-3 py-1.5">{j.unitDesc || "—"}</td>
                       </tr>
+                      {verPessoas && j.pessoas.map((p) => (
+                        <tr key={`${j.job}-${p.usuario}-${p.nome}`} className="bg-dhl-yellow/10 text-muted-foreground">
+                          <td className="px-3 py-1 pl-12" colSpan={4}>{p.nome} <span className="text-[10px]">({p.usuario || "—"})</span></td>
+                          <td className="px-3 py-1 text-right tabular-nums">{fmtHoras(p.seg)}</td>
+                          <td colSpan={2} />
+                        </tr>
+                      ))}
+                      </Fragment>
                     );
                   })}
                 </tbody>
               );
             })}
             <tfoot className="bg-dhl-yellow font-extrabold text-dhl-red">
-              <tr><td className="px-3 py-2 uppercase" colSpan={2}>Total hours</td><td className={td}>{logados}</td><td className={td}>{fmtHoras(total)}</td></tr>
+              <tr><td className="px-3 py-2 uppercase" colSpan={3}>Total hours</td><td className={td}>{logados}</td><td className={td}>{fmtHoras(total)}</td><td className={td}>{fmtNum(jobs.reduce((s, j) => s + j.units, 0))}</td><td /></tr>
             </tfoot>
-          </table>
+          </table></div>
         </div>
       )}
     </section>

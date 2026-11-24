@@ -1,0 +1,1 @@
+ALTER TABLE public.report_summary ADD COLUMN IF NOT EXISTS var text, ADD COLUMN IF NOT EXISTS units numeric, ADD COLUMN IF NOT EXISTS unit_desc text;
