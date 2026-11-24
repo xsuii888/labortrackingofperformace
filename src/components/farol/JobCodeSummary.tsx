@@ -22,7 +22,7 @@ export function JobCodeSummary() {
     () => unicos(rows.filter((r) => (!filial || r.filial === filial) && (!turno || r.turno === turno)).map((r) => r.gestor)),
     [rows, filial, turno],
   );
-  const { jobs, total } = useMemo(
+  const { jobs, total, logados } = useMemo(
     () => resumoJobs(rows.filter((r) => (!filial || r.filial === filial) && (!turno || r.turno === turno) && (!gestor || r.gestor === gestor))),
     [rows, filial, turno, gestor],
   );
@@ -53,19 +53,19 @@ export function JobCodeSummary() {
         <div className="overflow-hidden rounded-xl border border-dhl-red/30 bg-white">
           <table className="w-full text-xs">
             <thead className="bg-dhl-red text-dhl-cream">
-              <tr><th className="px-3 py-2 text-left">Job</th><th className="px-3 py-2 text-right">Tempo</th></tr>
+              <tr><th className="px-3 py-2 text-left">Job</th><th className="px-3 py-2 text-right">Num. logados</th><th className="px-3 py-2 text-right">Tempo</th></tr>
             </thead>
             <tbody>
-              {jobs.length === 0 && <tr><td colSpan={2} className="px-3 py-4 text-center text-muted-foreground">Sem lançamentos para os filtros.</td></tr>}
+              {jobs.length === 0 && <tr><td colSpan={3} className="px-3 py-4 text-center text-muted-foreground">Sem lançamentos para os filtros.</td></tr>}
               {jobs.map((j) => (
                 <tr key={j.job} className="border-t border-dhl-red/10 even:bg-dhl-cream/50">
                   <td className="px-3 py-1.5 font-semibold">{j.job}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums">{fmtHoras(j.seg)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{j.logados}</td><td className="px-3 py-1.5 text-right tabular-nums">{fmtHoras(j.seg)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot className="bg-dhl-yellow font-extrabold text-dhl-red">
-              <tr><td className="px-3 py-2 uppercase">Total hours</td><td className="px-3 py-2 text-right tabular-nums">{fmtHoras(total)}</td></tr>
+              <tr><td className="px-3 py-2 uppercase">Total hours</td><td className="px-3 py-2 text-right tabular-nums">{logados}</td><td className="px-3 py-2 text-right tabular-nums">{fmtHoras(total)}</td></tr>
             </tfoot>
           </table>
         </div>
