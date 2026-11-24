@@ -127,16 +127,6 @@ export const BASES: DefinicaoBase[] = [
     ],
     obrigatorias: ["A"],
   },
-  {
-    id: "job_type",
-    titulo: "Job Type",
-    descricao: "Classificação dos jobs em horas diretas ou indiretas.",
-    colunas: [
-      { letra: "A", rotulo: "Job" },
-      { letra: "B", rotulo: "Tipo (DIRETO / INDIRETO)" },
-    ],
-    obrigatorias: ["A", "B"],
-  },
 ];
 
 export type Opcoes = {
