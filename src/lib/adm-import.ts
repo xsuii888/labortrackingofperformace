@@ -473,7 +473,7 @@ async function impJobType(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
   if (o.substituir) {
     // Preserva as categorias definidas no Job Code Summary.
     const { data: atuais } = await client.from("job_type").select("job,categoria");
-    const cat = new Map((atuais ?? []).map((a) => [a.job, a.categoria]));
+    const cat = new Map<string, string>((atuais ?? []).map((a: { job: string; categoria: string }) => [a.job, a.categoria] as [string, string]));
     for (const r of regs as { job: string; tipo: string; categoria?: string }[]) {
       const c = cat.get(r.job);
       if (c) r.categoria = c;
