@@ -50,6 +50,20 @@
       "when": 1793980266663,
       "tag": "0006_create_externos",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795516813404,
+      "tag": "0007_drop_redundant_open_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795516832293,
+      "tag": "0008_lock_externos",
+      "breakpoints": true
     }
   ]
 }

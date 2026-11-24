@@ -1,0 +1,9 @@
+DROP POLICY IF EXISTS report_summary_auth_all ON public.report_summary;
+DROP POLICY IF EXISTS head_count_auth_all ON public.head_count;
+DROP POLICY IF EXISTS user_maintenance_auth_all ON public.user_maintenance;
+DROP POLICY IF EXISTS abs_plus_auth_all ON public.abs_plus;
+DROP POLICY IF EXISTS gestores_base_auth_all ON public.gestores_base;
+DROP POLICY IF EXISTS abs_ausencia_auth_all ON public.abs_ausencia;
+DROP POLICY IF EXISTS lms_entries_auth_all ON public.lms_entries;
+DROP POLICY IF EXISTS abs_head_count_auth_all ON public.abs_head_count;
+DROP POLICY IF EXISTS usuario_historico_upd ON public.usuario_historico;

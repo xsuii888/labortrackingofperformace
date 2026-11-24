@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS externos_open_all ON public.externos;
