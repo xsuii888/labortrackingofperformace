@@ -1,0 +1,1 @@
+ALTER TABLE public.job_type ADD COLUMN IF NOT EXISTS categoria text NOT NULL DEFAULT '';

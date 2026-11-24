@@ -1,10 +1,19 @@
 import { useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Minus, Pencil, Plus, Save } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 import { resumoJobs } from "@/lib/job-summary";
 import { fmtHoras } from "@/lib/horas-job";
 
 const sel = "rounded-xl border border-dhl-red/40 bg-white px-2 py-1.5 text-xs font-semibold text-dhl-red";
+export const CATEGORIAS_JOB = [
+  "AUDITORIA", "CARREGAMENTO DO STAGE", "CONSOLIDAÇÃO", "FIM DE TURNO", "ISTART/ISTOP", "LIMPEZA",
+  "OPERAÇÃO", "PAUSAS", "PUXADA/MANOBRA", "RECEBIMENTO PARA STAGE", "REUNIÃO",
+];
+const SEM_CAT = "SEM CATEGORIA";
+type Meta = { tipo: string; categoria: string };
 const unicos = (v: string[]) => [...new Set(v)].filter(Boolean).sort();
 
 export function JobCodeSummary() {
@@ -27,9 +36,63 @@ export function JobCodeSummary() {
     [rows, filial, turno, gestor],
   );
 
+  const qc = useQueryClient();
+  const { data: metas = new Map<string, Meta>() } = useQuery({
+    queryKey: ["job-type-meta"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("job_type").select("job,tipo,categoria");
+      if (error) throw error;
+      return new Map((data ?? []).map((d) => [d.job.toUpperCase(), { tipo: d.tipo, categoria: d.categoria }]));
+    },
+  });
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState<Map<string, Meta>>(new Map());
+  const [salvando, setSalvando] = useState(false);
+  const [abertas, setAbertas] = useState<Set<string>>(new Set());
+  const meta = (job: string): Meta => (editando ? rascunho.get(job) : undefined) ?? metas.get(job.toUpperCase()) ?? { tipo: "", categoria: "" };
+  const grupos = useMemo(() => {
+    const g = new Map<string, typeof jobs>();
+    for (const j of jobs) {
+      const c = (metas.get(j.job.toUpperCase())?.categoria || SEM_CAT);
+      g.set(c, [...(g.get(c) ?? []), j]);
+    }
+    return [...g].map(([cat, js]) => ({
+      cat, js,
+      seg: js.reduce((s, j) => s + j.seg, 0),
+      logados: js.reduce((s, j) => s + j.logados, 0),
+    })).sort((a, b) => (a.cat === SEM_CAT ? 1 : b.cat === SEM_CAT ? -1 : b.seg - a.seg));
+  }, [jobs, metas]);
+  const mudar = (job: string, campo: keyof Meta, v: string) =>
+    setRascunho((r) => new Map(r).set(job, { ...meta(job), [campo]: v }));
+  const salvar = async () => {
+    const regs = [...rascunho].filter(([, m]) => m.tipo).map(([job, m]) => ({ job: job.toUpperCase(), tipo: m.tipo, categoria: m.categoria }));
+    const semTipo = [...rascunho].some(([, m]) => !m.tipo && m.categoria);
+    if (semTipo) { toast.error("Escolha DIRETO ou INDIRETO para os jobs com categoria."); return; }
+    setSalvando(true);
+    const { error } = regs.length ? await supabase.from("job_type").upsert(regs, { onConflict: "job" }) : { error: null };
+    setSalvando(false);
+    if (error) { toast.error("Não foi possível salvar."); return; }
+    await qc.invalidateQueries({ queryKey: ["job-type-meta"] });
+    await qc.invalidateQueries({ queryKey: ["job-type"] });
+    setRascunho(new Map()); setEditando(false); toast.success("Work type salvo.");
+  };
+  const alternar = (c: string) => setAbertas((a) => { const n = new Set(a); n.has(c) ? n.delete(c) : n.add(c); return n; });
+  const td = "px-3 py-1.5 text-right tabular-nums";
+
   return (
     <section className="rounded-2xl border border-dhl-red/30 bg-dhl-cream p-3">
-      <h2 className="mb-2 text-sm font-extrabold text-dhl-red uppercase">Job Code Summary</h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-extrabold text-dhl-red uppercase">Job Code Summary</h2>
+        {editando ? (
+          <button type="button" onClick={salvar} disabled={salvando} className="flex items-center gap-1 rounded-xl bg-dhl-red px-3 py-1.5 text-xs font-bold text-dhl-cream">
+            {salvando ? <Loader2 className="size-3 animate-spin" /> : <Save className="size-3" />} Salvar
+          </button>
+        ) : (
+          <button type="button" onClick={() => { setEditando(true); setAbertas(new Set(grupos.map((g) => g.cat))); }} className="flex items-center gap-1 rounded-xl border border-dhl-red px-3 py-1.5 text-xs font-bold text-dhl-red">
+            <Pencil className="size-3" /> Editar
+          </button>
+        )}
+      </div>
       <div className="mb-3 flex flex-wrap gap-2">
         <select aria-label="Data" className={sel} value={diaAtivo} onChange={(e) => setDia(e.target.value)}>
           {(datas ?? []).map((d) => <option key={d} value={d}>{d.split("-").reverse().join("/")}</option>)}
@@ -53,19 +116,55 @@ export function JobCodeSummary() {
         <div className="overflow-hidden rounded-xl border border-dhl-red/30 bg-white">
           <table className="w-full text-xs">
             <thead className="bg-dhl-red text-dhl-cream">
-              <tr><th className="px-3 py-2 text-left">Job</th><th className="px-3 py-2 text-right">Num. logados</th><th className="px-3 py-2 text-right">Tempo</th></tr>
+              <tr>
+                <th className="px-3 py-2 text-left">Job</th>
+                <th className="px-3 py-2 text-left">Work type</th>
+                <th className="px-3 py-2 text-right">Num. logados</th>
+                <th className="px-3 py-2 text-right">Tempo</th>
+              </tr>
             </thead>
-            <tbody>
-              {jobs.length === 0 && <tr><td colSpan={3} className="px-3 py-4 text-center text-muted-foreground">Sem lançamentos para os filtros.</td></tr>}
-              {jobs.map((j) => (
-                <tr key={j.job} className="border-t border-dhl-red/10 even:bg-dhl-cream/50">
-                  <td className="px-3 py-1.5 font-semibold">{j.job}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums">{j.logados}</td><td className="px-3 py-1.5 text-right tabular-nums">{fmtHoras(j.seg)}</td>
-                </tr>
-              ))}
-            </tbody>
+            {jobs.length === 0 && <tbody><tr><td colSpan={4} className="px-3 py-4 text-center text-muted-foreground">Sem lançamentos para os filtros.</td></tr></tbody>}
+            {grupos.map((g) => {
+              const aberta = abertas.has(g.cat);
+              return (
+                <tbody key={g.cat}>
+                  <tr className="cursor-pointer border-t border-dhl-red/30 bg-dhl-yellow/40 font-extrabold text-dhl-red" onClick={() => alternar(g.cat)}>
+                    <td className="px-3 py-1.5" colSpan={2}>
+                      <span className="inline-flex items-center gap-1">{aberta ? <Minus className="size-3" /> : <Plus className="size-3" />}{g.cat}</span>
+                    </td>
+                    <td className={td}>{g.logados}</td>
+                    <td className={td}>{fmtHoras(g.seg)}</td>
+                  </tr>
+                  {aberta && g.js.map((j) => {
+                    const m = meta(j.job);
+                    return (
+                      <tr key={j.job} className="border-t border-dhl-red/10 even:bg-dhl-cream/50">
+                        <td className="px-3 py-1.5 pl-7 font-semibold">{j.job}</td>
+                        <td className="px-3 py-1.5">
+                          {editando ? (
+                            <div className="flex flex-wrap gap-1">
+                              <select aria-label={`Tipo ${j.job}`} className={sel} value={m.tipo} onChange={(e) => mudar(j.job, "tipo", e.target.value)}>
+                                <option value="">Tipo</option><option value="DIRETO">DIRETO</option><option value="INDIRETO">INDIRETO</option>
+                              </select>
+                              <select aria-label={`Categoria ${j.job}`} className={sel} value={m.categoria} onChange={(e) => mudar(j.job, "categoria", e.target.value)}>
+                                <option value="">Categoria</option>
+                                {CATEGORIAS_JOB.map((c) => <option key={c} value={c}>{c}</option>)}
+                              </select>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">{m.tipo || "—"}</span>
+                          )}
+                        </td>
+                        <td className={td}>{j.logados}</td>
+                        <td className={td}>{fmtHoras(j.seg)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              );
+            })}
             <tfoot className="bg-dhl-yellow font-extrabold text-dhl-red">
-              <tr><td className="px-3 py-2 uppercase">Total hours</td><td className="px-3 py-2 text-right tabular-nums">{logados}</td><td className="px-3 py-2 text-right tabular-nums">{fmtHoras(total)}</td></tr>
+              <tr><td className="px-3 py-2 uppercase" colSpan={2}>Total hours</td><td className={td}>{logados}</td><td className={td}>{fmtHoras(total)}</td></tr>
             </tfoot>
           </table>
         </div>

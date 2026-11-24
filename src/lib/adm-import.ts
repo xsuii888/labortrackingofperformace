@@ -470,7 +470,16 @@ async function impJobType(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
   const regs = [...porJob.values()];
   if (!regs.length)
     throw new Error("Nenhum job válido — coluna A (job) e B (DIRETO ou INDIRETO)");
-  if (o.substituir) await client.from("job_type").delete().neq("job", "");
+  if (o.substituir) {
+    // Preserva as categorias definidas no Job Code Summary.
+    const { data: atuais } = await client.from("job_type").select("job,categoria");
+    const cat = new Map((atuais ?? []).map((a) => [a.job, a.categoria]));
+    for (const r of regs as { job: string; tipo: string; categoria?: string }[]) {
+      const c = cat.get(r.job);
+      if (c) r.categoria = c;
+    }
+    await client.from("job_type").delete().neq("job", "");
+  }
   await gravar("job_type", regs, "job", o.onProgresso);
   return { linhas: regs.length, mensagem: `${regs.length} jobs importados para Job Type` };
 }

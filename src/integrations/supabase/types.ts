@@ -466,16 +466,19 @@ export type Database = {
       }
       job_type: {
         Row: {
+          categoria: string
           created_at: string
           job: string
           tipo: string
         }
         Insert: {
+          categoria?: string
           created_at?: string
           job: string
           tipo: string
         }
         Update: {
+          categoria?: string
           created_at?: string
           job?: string
           tipo?: string
