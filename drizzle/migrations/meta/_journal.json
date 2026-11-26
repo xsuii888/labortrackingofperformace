@@ -85,6 +85,13 @@
       "when": 1795520490856,
       "tag": "0011_lock_topicos_and_admin_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795690071711,
+      "tag": "0012_report_summary_cols_e_f",
+      "breakpoints": true
     }
   ]
 }

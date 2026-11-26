@@ -1,0 +1,1 @@
+ALTER TABLE public.report_summary ADD COLUMN IF NOT EXISTS col_e numeric, ADD COLUMN IF NOT EXISTS col_f numeric;

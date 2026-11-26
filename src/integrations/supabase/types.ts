@@ -556,6 +556,8 @@ export type Database = {
       }
       report_summary: {
         Row: {
+          col_e: number | null
+          col_f: number | null
           created_at: string
           dia: string
           id: string
@@ -569,6 +571,8 @@ export type Database = {
           var: string | null
         }
         Insert: {
+          col_e?: number | null
+          col_f?: number | null
           created_at?: string
           dia: string
           id?: string
@@ -582,6 +586,8 @@ export type Database = {
           var?: string | null
         }
         Update: {
+          col_e?: number | null
+          col_f?: number | null
           created_at?: string
           dia?: string
           id?: string
