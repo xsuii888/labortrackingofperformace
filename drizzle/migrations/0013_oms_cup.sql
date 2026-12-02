@@ -1,0 +1,6 @@
+CREATE TABLE public.oms_cup (id text PRIMARY KEY CHECK (id = 'main'), payload jsonb NOT NULL, version integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.oms_cup TO anon, authenticated;
+GRANT ALL ON public.oms_cup TO service_role;
+ALTER TABLE public.oms_cup ENABLE ROW LEVEL SECURITY;
+CREATE POLICY oms_cup_read ON public.oms_cup FOR SELECT TO anon, authenticated USING (id = 'main');
+INSERT INTO public.oms_cup (id, payload) VALUES ('main', jsonb_build_object('groups', (SELECT jsonb_agg(g.teams ORDER BY g.n) FROM (SELECT n, (SELECT jsonb_agg(jsonb_build_object('name', '', 'wins', 0, 'draws', 0, 'losses', 0, 'goalsFor', 0, 'goalsAgainst', 0, 'cards', 0, 'points', 0)) FROM generate_series(1,4)) AS teams FROM generate_series(1,4) AS n) g), 'stages', jsonb_build_array((SELECT jsonb_agg(jsonb_build_object('home','','away','','homeScore',NULL,'awayScore',NULL)) FROM generate_series(1,4)), (SELECT jsonb_agg(jsonb_build_object('home','','away','','homeScore',NULL,'awayScore',NULL)) FROM generate_series(1,4)), (SELECT jsonb_agg(jsonb_build_object('home','','away','','homeScore',NULL,'awayScore',NULL)) FROM generate_series(1,2)), jsonb_build_array(jsonb_build_object('home','','away','','homeScore',NULL,'awayScore',NULL)))));

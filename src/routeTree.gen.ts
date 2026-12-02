@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdmRouteImport } from './routes/adm'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FarolRouteImport } from './routes/farol'
+import { Route as OmsCupRouteImport } from './routes/oms-cup'
 import { Route as PdpcRouteImport } from './routes/pdpc'
 import { Route as SpanRouteImport } from './routes/span'
 
@@ -36,6 +37,11 @@ const FarolRoute = FarolRouteImport.update({
   path: '/farol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OmsCupRoute = OmsCupRouteImport.update({
+  id: '/oms-cup',
+  path: '/oms-cup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PdpcRoute = PdpcRouteImport.update({
   id: '/pdpc',
   path: '/pdpc',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/adm': typeof AdmRoute
   '/auth': typeof AuthRoute
   '/farol': typeof FarolRoute
+  '/oms-cup': typeof OmsCupRoute
   '/pdpc': typeof PdpcRoute
   '/span': typeof SpanRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/adm': typeof AdmRoute
   '/auth': typeof AuthRoute
   '/farol': typeof FarolRoute
+  '/oms-cup': typeof OmsCupRoute
   '/pdpc': typeof PdpcRoute
   '/span': typeof SpanRoute
 }
@@ -69,15 +77,24 @@ export interface FileRoutesById {
   '/adm': typeof AdmRoute
   '/auth': typeof AuthRoute
   '/farol': typeof FarolRoute
+  '/oms-cup': typeof OmsCupRoute
   '/pdpc': typeof PdpcRoute
   '/span': typeof SpanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
+  fullPaths: '/' | '/adm' | '/auth' | '/farol' | '/oms-cup' | '/pdpc' | '/span'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
-  id: '__root__' | '/' | '/adm' | '/auth' | '/farol' | '/pdpc' | '/span'
+  to: '/' | '/adm' | '/auth' | '/farol' | '/oms-cup' | '/pdpc' | '/span'
+  id:
+    | '__root__'
+    | '/'
+    | '/adm'
+    | '/auth'
+    | '/farol'
+    | '/oms-cup'
+    | '/pdpc'
+    | '/span'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -85,6 +102,7 @@ export interface RootRouteChildren {
   AdmRoute: typeof AdmRoute
   AuthRoute: typeof AuthRoute
   FarolRoute: typeof FarolRoute
+  OmsCupRoute: typeof OmsCupRoute
   PdpcRoute: typeof PdpcRoute
   SpanRoute: typeof SpanRoute
 }
@@ -119,6 +137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FarolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oms-cup': {
+      id: '/oms-cup'
+      path: '/oms-cup'
+      fullPath: '/oms-cup'
+      preLoaderRoute: typeof OmsCupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pdpc': {
       id: '/pdpc'
       path: '/pdpc'
@@ -141,6 +166,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdmRoute: AdmRoute,
   AuthRoute: AuthRoute,
   FarolRoute: FarolRoute,
+  OmsCupRoute: OmsCupRoute,
   PdpcRoute: PdpcRoute,
   SpanRoute: SpanRoute,
 }

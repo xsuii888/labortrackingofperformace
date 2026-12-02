@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Adicionar OMS CUP com quatro grupos de quatro e eliminatórias editáveis; sete testes passaram, PIN incorreto rejeitado, salvar/reabrir validado e visualização conferida no computador e celular.
 - [x] Incluir FORA DO TEMPO no report de turno e contar NOTK como PAUSA somente em VIX em todas as datas; testes passaram.
 - [x] Tratar Inativo no Head Count como desligado nas visões e na base de desligados; 19 testes passaram e os 15 inativos atuais não aparecem na tabela diária. Conferência visual semanal/mensal interrompida por tempo limite.
 - [x] Preservar usuários por matrícula e data de troca; 16 testes passaram e troca temporária validou gravação e leitura histórica no Farol, sem erros na tela.

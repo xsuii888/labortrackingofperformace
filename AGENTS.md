@@ -22,3 +22,4 @@
 - Resolve Head Count termination status with the shared browser-safe helper before building Farol rows and in the terminated-employee panel, so every period and report excludes the same registrations without deleting history.
 - Build the weekly offender report text in a browser-safe helper over rankingOfensores and capture the shared collaborator offender table, so the report matches the Ofensores dialog.
 - Pass the collaborator branch to the shared activity classifier when building Farol rows, so branch-specific job aliases recalculate daily and historical periods without rewriting source launches.
+- Keep OMS CUP independent of operational data: validate its fixed group/bracket shape in a browser-safe helper, publish read-only standings, and save version-checked changes only after the existing server-side ADM PIN session check.

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { MapaBrasil } from "@/components/hub/MapaBrasil";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -181,7 +182,10 @@ function Hub() {
             />
           );
         })}
-
+        <Button aria-label="OMS CUP" onClick={() => void navigate({ to: "/oms-cup" })} className="absolute right-4 bottom-20 h-20 w-20 flex-col gap-0 rounded-full border-4 border-dhl-yellow bg-background p-0 text-foreground shadow-lg hover:bg-background sm:right-8 sm:bottom-24 sm:h-24 sm:w-24">
+          <span className="text-xl font-black underline underline-offset-4">OMS</span>
+          <span className="mt-1 text-sm font-bold">CUP</span>
+        </Button>
       </div>
 
       <Dialog open={mapaAberto} onOpenChange={setMapaAberto}>

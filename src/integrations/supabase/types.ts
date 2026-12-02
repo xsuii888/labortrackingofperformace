@@ -22,6 +22,7 @@ export type Database = {
           id: string
           registro: string
         }
+        ComputedFields: never
         Insert: {
           atividade: string
           created_at?: string
@@ -52,6 +53,7 @@ export type Database = {
           registro: string
           turno: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string
           created_at?: string
@@ -98,6 +100,7 @@ export type Database = {
           user_norm: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string
           created_at?: string
@@ -143,6 +146,7 @@ export type Database = {
           presente: boolean
           user_lms: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -170,6 +174,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aprovado_em?: string | null
           created_at?: string
@@ -201,6 +206,7 @@ export type Database = {
           removido_por: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string
           created_at?: string
@@ -234,7 +240,7 @@ export type Database = {
           completed_by: string
           completed_on: string
           created_at: string
-          dados: Json
+          dados: NonNullable<Json>
           dia: string | null
           filial: string
           gestor: string
@@ -246,13 +252,14 @@ export type Database = {
           usuario_lms: string
           valido: string
         }
+        ComputedFields: never
         Insert: {
           arquivo?: string
           base: string
           completed_by?: string
           completed_on?: string
           created_at?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           dia?: string | null
           filial?: string
           gestor?: string
@@ -270,7 +277,7 @@ export type Database = {
           completed_by?: string
           completed_on?: string
           created_at?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           dia?: string | null
           filial?: string
           gestor?: string
@@ -292,6 +299,7 @@ export type Database = {
           nome: string
           registro: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           filial?: string
@@ -322,6 +330,7 @@ export type Database = {
           user_norm: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dia_ausente?: string | null
@@ -364,6 +373,7 @@ export type Database = {
           turno: string
           user_lms: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string
           created_at?: string
@@ -401,6 +411,7 @@ export type Database = {
           id: string
           linhas: number
         }
+        ComputedFields: never
         Insert: {
           arquivo?: string | null
           base: string
@@ -434,6 +445,7 @@ export type Database = {
           mensagem: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           aba?: string
           arquivo?: string
@@ -471,6 +483,7 @@ export type Database = {
           job: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           created_at?: string
@@ -495,6 +508,7 @@ export type Database = {
           total_seg: number | null
           user_lms: string
         }
+        ComputedFields: never
         Insert: {
           atividade: string
           created_at?: string
@@ -515,6 +529,28 @@ export type Database = {
         }
         Relationships: []
       }
+      oms_cup: {
+        Row: {
+          id: string
+          payload: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          payload: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          id?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           aprovado_em: string | null
@@ -528,6 +564,7 @@ export type Database = {
           status_acesso: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aprovado_em?: string | null
           aprovado_por?: string | null
@@ -570,6 +607,7 @@ export type Database = {
           usuario: string
           var: string | null
         }
+        ComputedFields: never
         Insert: {
           col_e?: number | null
           col_f?: number | null
@@ -611,6 +649,7 @@ export type Database = {
           resposta: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -650,6 +689,7 @@ export type Database = {
           user_norm: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gestor?: string
@@ -683,6 +723,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -703,6 +744,7 @@ export type Database = {
           registro: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           registro: string
@@ -722,6 +764,7 @@ export type Database = {
           registro: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           inicio?: string
@@ -742,7 +785,7 @@ export type Database = {
     }
     Functions: {
       primeiro_lancamento_por_usuario: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           dia: string
           usuario: string
