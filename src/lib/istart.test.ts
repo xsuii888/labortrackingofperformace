@@ -74,11 +74,22 @@ describe("tempo saudável de LUNCH", () => {
     assert.equal(excedeTempoLunch(4801), true);
     assert.equal(excedeTempoLunch(null), false);
   });
-  test("destaca apenas ISTART e LUNCH em amarelo", () => {
+  test("preserva os destaques de ISTART e LUNCH e deixa IEND sem limite", () => {
     assert.equal(destaqueTempo("ISTART", 901), true);
     assert.equal(destaqueTempo("LUNCH", 4801), true);
     assert.equal(destaqueTempo("LUNCH", 4800), false);
-    assert.equal(destaqueTempo("PAUSA", 99999), false);
     assert.equal(destaqueTempo("IEND", 99999), false);
+  });
+});
+
+describe("destaque do tempo de PAUSA", () => {
+  test("destaca qualquer pausa estritamente acima de 20 minutos", () => {
+    assert.equal(destaqueTempo("PAUSA", 1199), false);
+    assert.equal(destaqueTempo("PAUSA", 1200), false);
+    assert.equal(destaqueTempo("PAUSA", 1201), true);
+    assert.equal(destaqueTempo("PAUSA", 40 * 60), true);
+    assert.equal(destaqueTempo("PAUSA", 99999), true);
+    assert.equal(destaqueTempo("PAUSA", null), false);
+    assert.equal(destaqueTempo("PAUSA", undefined), false);
   });
 });

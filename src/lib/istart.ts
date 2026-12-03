@@ -6,10 +6,13 @@ export const LIMITE_ISTART_SEG = 15 * 60;
 export const LIMITE_LUNCH_SEG = 80 * 60;
 /** PAUSA saudável nos indicadores dos gráficos: até 15 minutos. */
 export const LIMITE_PAUSA_SEG = 15 * 60;
+/** Destaque amarelo do tempo de PAUSA na tabela: acima de 20 minutos. */
+export const LIMITE_DESTAQUE_PAUSA_SEG = 20 * 60;
 
 const ROTULOS: Partial<Record<Atividade, { limite: number; texto: string }>> = {
   ISTART: { limite: LIMITE_ISTART_SEG, texto: "15 minutos" },
   LUNCH: { limite: LIMITE_LUNCH_SEG, texto: "1 hora e 20 minutos" },
+  PAUSA: { limite: LIMITE_DESTAQUE_PAUSA_SEG, texto: "20 minutos" },
 };
 
 /** Tempo estritamente acima do limite saudável da atividade. */
