@@ -551,6 +551,68 @@ export type Database = {
         }
         Relationships: []
       }
+      process_log: {
+        Row: {
+          arquivo: string
+          arquivo_hash: string
+          classificacao: string
+          codigo_filial: string
+          created_at: string
+          erro: string
+          id: string
+          informacao: string
+          linha: number
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo: string
+          arquivo_hash: string
+          classificacao: string
+          codigo_filial?: string
+          created_at?: string
+          erro: string
+          id?: string
+          informacao?: string
+          linha: number
+          usuario?: string
+        }
+        Update: {
+          arquivo?: string
+          arquivo_hash?: string
+          classificacao?: string
+          codigo_filial?: string
+          created_at?: string
+          erro?: string
+          id?: string
+          informacao?: string
+          linha?: number
+          usuario?: string
+        }
+        Relationships: []
+      }
+      process_log_filiais: {
+        Row: {
+          codigo: string
+          created_at: string
+          filial: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo: string
+          created_at?: string
+          filial: string
+          updated_at?: string
+        }
+        Update: {
+          codigo?: string
+          created_at?: string
+          filial?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           aprovado_em: string | null
