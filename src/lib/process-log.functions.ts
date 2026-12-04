@@ -51,20 +51,11 @@ export const importarProcessLog = createServerFn({ method: "POST" })
     z.object({
       arquivo: z.string().min(1).max(500),
       arquivoHash: z.string().min(1).max(100),
-      substituir: z.boolean(),
       registros: z.array(entrada).min(1).max(20000),
     }).parse(input),
   )
   .handler(async ({ data }) => {
     const client = await exigirAdm();
-    if (data.substituir) {
-      const { error } = await client
-        .from("process_log")
-        .delete()
-        .neq("id", "00000000-0000-0000-0000-000000000000");
-      if (error) throw new Error("Não foi possível substituir o histórico do Process log.");
-    }
-
     const registros = data.registros.map((registro) => ({
       ...registro,
       arquivo: data.arquivo,

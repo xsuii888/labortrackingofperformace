@@ -35,7 +35,6 @@ export function ProcessLog() {
   const importarFn = useServerFn(importarProcessLog);
   const inputRef = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<Arquivo | null>(null);
-  const [substituir, setSubstituir] = useState(false);
   const [classificacao, setClassificacao] = useState<ClassificacaoProcessLog | "">("");
   const [filial, setFilial] = useState("");
   const [busca, setBusca] = useState("");
@@ -73,8 +72,7 @@ export function ProcessLog() {
         data: {
           arquivo: arquivo.nome,
           arquivoHash: arquivo.hash,
-          substituir,
-          registros: previa.registros,
+          registros: previa.registrosrecision,
         },
       });
     },
