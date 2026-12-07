@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Criar Process log no ADM com importação das colunas H/K/L sempre acrescentando ao histórico, três classificações, filtros e cadastro editável dos códigos BR_ por filial; validar extração, gravação e tela.
+- [x] Criar Process log no ADM com importação das colunas H/K/L sempre acrescentando ao histórico, três classificações, filtros e cadastro editável dos códigos BR_ por filial; validar extração, gravação e tela.
 - [x] Adicionar OMS CUP com quatro grupos de quatro e eliminatórias editáveis; sete testes passaram, PIN incorreto rejeitado, salvar/reabrir validado e visualização conferida no computador e celular.
 - [x] Incluir FORA DO TEMPO no report de turno e contar NOTK como PAUSA somente em VIX em todas as datas; testes passaram.
 - [x] Tratar Inativo no Head Count como desligado nas visões e na base de desligados; 19 testes passaram e os 15 inativos atuais não aparecem na tabela diária. Conferência visual semanal/mensal interrompida por tempo limite.

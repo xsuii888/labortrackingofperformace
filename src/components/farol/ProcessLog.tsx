@@ -72,14 +72,13 @@ export function ProcessLog() {
         data: {
           arquivo: arquivo.nome,
           arquivoHash: arquivo.hash,
-          registros: previa.registrosrecision,
+          registros: previa.registros,
         },
       });
     },
     onSuccess: async (resultado) => {
       toast.success(resultado.mensagem);
       setArquivo(null);
-      setSubstituir(false);
       if (inputRef.current) inputRef.current.value = "";
       await qc.invalidateQueries({ queryKey: ["process-log"] });
     },
@@ -145,15 +144,10 @@ export function ProcessLog() {
                 <strong className="text-dhl-red">{previa?.registros.length ?? 0}</strong> erros reconhecidos
                 {previa?.ignoradas ? ` · ${previa.ignoradas} linha(s) com outros erros ignorada(s)` : ""}.
               </p>
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-dhl-red">
-                <input type="checkbox" checked={substituir} onChange={(evento) => setSubstituir(evento.target.checked)} className="size-4 accent-[hsl(var(--dhl-red))]" />
-                Substituir dados existentes
-              </label>
               <Button
                 className="bg-dhl-red text-dhl-cream hover:bg-dhl-red-dark"
                 disabled={!previa?.registros.length || importar.isPending}
                 onClick={() => {
-                  if (substituir && !window.confirm("Substituir todo o histórico atual do Process log pelos erros deste arquivo?")) return;
                   importar.mutate();
                 }}
               >

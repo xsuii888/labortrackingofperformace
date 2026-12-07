@@ -68,7 +68,7 @@ export const importarProcessLog = createServerFn({ method: "POST" })
 
     return {
       linhas: registros.length,
-      mensagem: `${registros.length} erros ${data.substituir ? "substituídos" : "adicionados ao histórico"}.`,
+      mensagem: `${registros.length} erros adicionados ao histórico.`,
     };
   });
 
