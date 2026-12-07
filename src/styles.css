@@ -251,3 +251,8 @@
     opacity: 1;
   }
 }
+
+/* Natal: luzes piscando na faixa superior */
+@keyframes natal-piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.natal-luz { animation: natal-piscar 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .natal-luz { animation: none; } }
