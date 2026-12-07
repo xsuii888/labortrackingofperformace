@@ -1,3 +1,4 @@
+import { TituloNatal } from "../natal/TituloNatal";
 import { Link } from "@tanstack/react-router";
 import { Filter, Home } from "lucide-react";
 import type { ReactNode } from "react";
@@ -61,9 +62,11 @@ export function Layout({
           <LogoDHL className="text-2xl" />
         </Link>
         <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl bg-dhl-red px-3 py-2 shadow-sm">
-          <h1 className="text-center text-base font-extrabold tracking-wide text-dhl-cream uppercase sm:text-xl">
-            {titulo}
-          </h1>
+          <TituloNatal>
+            <h1 className="text-center text-base font-extrabold tracking-wide text-dhl-cream uppercase sm:text-xl">
+              {titulo}
+            </h1>
+          </TituloNatal>
         </div>
         <Link
           to="/"
