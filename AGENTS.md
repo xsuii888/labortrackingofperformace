@@ -24,4 +24,3 @@
 - Pass the collaborator branch to the shared activity classifier when building Farol rows, so branch-specific job aliases recalculate daily and historical periods without rewriting source launches.
 - Keep OMS CUP independent of operational data: validate its fixed group/bracket shape in a browser-safe helper, publish read-only standings, and save version-checked changes only after the existing server-side ADM PIN session check.
 - Keep Process log parsing and BR_ branch resolution in a browser-safe helper; all log and branch-mapping reads/writes require the existing server-side ADM PIN session check.
-- Christmas decoration lives in src/components/natal as an in-flow top strip toggled by NATAL_ATIVO; never overlay charts or report captures.

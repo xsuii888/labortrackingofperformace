@@ -16,7 +16,6 @@ import { FiltrosProvider } from "../lib/farol-data";
 import { Toaster } from "../components/ui/sonner";
 import { ChatBotOle } from "../components/farol/ChatBotOle";
 import { SiteAccessGate } from "../lib/site-access";
-import { FaixaNatal } from "../components/natal/FaixaNatal";
 
 
 // Coloque true para mostrar o assistente L.E.E. novamente.
@@ -134,7 +133,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <FiltrosProvider>
         <SiteAccessGate>
-          <FaixaNatal />
           <Outlet />
           {CHATBOT_ATIVO && <ChatBotOle />}
         </SiteAccessGate>
