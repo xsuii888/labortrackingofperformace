@@ -558,6 +558,7 @@ export type Database = {
           classificacao: string
           codigo_filial: string
           created_at: string
+          dia: string | null
           erro: string
           id: string
           informacao: string
@@ -571,6 +572,7 @@ export type Database = {
           classificacao: string
           codigo_filial?: string
           created_at?: string
+          dia?: string | null
           erro: string
           id?: string
           informacao?: string
@@ -583,6 +585,7 @@ export type Database = {
           classificacao?: string
           codigo_filial?: string
           created_at?: string
+          dia?: string | null
           erro?: string
           id?: string
           informacao?: string

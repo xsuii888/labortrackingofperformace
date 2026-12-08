@@ -2,6 +2,8 @@ import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import {
   analisarProcessLog,
+  diaProcessLog,
+  filtrarDiaProcessLog,
   interpretarErroProcessLog,
   mapaFiliaisProcessLog,
   normalizarCodigoFilial,
@@ -49,6 +51,26 @@ describe("Process log — Schedule erro", () => {
 });
 
 describe("Process log — colunas e filiais", () => {
+  test("lê o dia da coluna A, e não a data de importação", () => {
+    const linha = Array.from({ length: 12 }, () => "");
+    linha[0] = "08/12/2026 23:45:00";
+    linha[7] = "Warning could not locate a schedule for user ISAAC";
+    assert.equal(analisarProcessLog([linha]).registros[0]?.dia, "2026-12-08");
+  });
+
+  test("filtra somente o dia selecionado e mantém o histórico sem dia ao limpar", () => {
+    const registros = [{ dia: "2026-12-08" }, { dia: "2026-12-07" }, { dia: null }];
+    assert.deepEqual(filtrarDiaProcessLog(registros, "2026-12-08"), [{ dia: "2026-12-08" }]);
+    assert.equal(filtrarDiaProcessLog(registros, "").length, 3);
+  });
+
+  test("datas inválidas ficam sem dia e horas do Excel não avançam para o dia seguinte", () => {
+    assert.equal(diaProcessLog("31/02/2026"), null);
+    assert.equal(diaProcessLog(""), null);
+    assert.equal(diaProcessLog("2026-12-08T23:50:00"), "2026-12-08");
+    assert.equal(diaProcessLog("46364.9"), "2026-12-08");
+  });
+
   test("usa H para o erro, K para o usuário e L para o código, ignorando outros erros", () => {
     const valida = Array.from({ length: 12 }, () => "") as string[];
     valida[7] = "No jobcode mapping found for work type id [PICKING]";

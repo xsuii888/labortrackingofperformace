@@ -10,6 +10,7 @@ import {
   analisarProcessLog,
   CLASSIFICACOES_PROCESS_LOG,
   contarPorClassificacao,
+  filtrarDiaProcessLog,
   mapaFiliaisProcessLog,
   type ClassificacaoProcessLog,
 } from "@/lib/process-log";
@@ -38,6 +39,7 @@ export function ProcessLog() {
   const [classificacao, setClassificacao] = useState<ClassificacaoProcessLog | "">("");
   const [filial, setFilial] = useState("");
   const [busca, setBusca] = useState("");
+  const [dia, setDia] = useState("");
 
   const consulta = useQuery({ queryKey: ["process-log"], queryFn: () => carregar() });
   const registros = useMemo(() => consulta.data?.registros ?? [], [consulta.data]);
@@ -98,14 +100,15 @@ export function ProcessLog() {
   );
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
-    return linhas.filter((linha) =>
+    return filtrarDiaProcessLog(linhas, dia).filter((linha) =>
       (!classificacao || linha.classificacao === classificacao) &&
       (!filial || linha.filial === filial) &&
       (!termo || [linha.informacao, linha.erro, linha.usuario, linha.codigo_filial, linha.filial, linha.arquivo]
         .some((valor) => valor.toLocaleLowerCase("pt-BR").includes(termo))),
     );
-  }, [linhas, classificacao, filial, busca]);
-  const totais = contarPorClassificacao(registros);
+  }, [linhas, classificacao, filial, busca, dia]);
+  const registrosDoDia = filtrarDiaProcessLog(registros, dia);
+  const totais = contarPorClassificacao(registrosDoDia);
 
   return (
     <div className="flex flex-col gap-3">
@@ -113,7 +116,7 @@ export function ProcessLog() {
         <section className="rounded-2xl border border-dhl-red/30 bg-card p-4 shadow-sm">
           <h2 className="text-sm font-extrabold uppercase text-dhl-red">Importar Process log</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Lê H (erro), K (usuário) e L (código da filial). Somente os três erros reconhecidos entram no histórico.
+            Lê A (dia), H (erro), K (usuário) e L (código da filial). Somente os três erros reconhecidos entram no histórico.
           </p>
           <label
             className="mt-3 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-dhl-red/40 bg-dhl-cream/60 px-4 py-6 text-center transition-all hover:border-dhl-red"
@@ -161,7 +164,7 @@ export function ProcessLog() {
         <section className="grid grid-cols-2 gap-2 rounded-2xl border border-dhl-red/30 bg-dhl-cream p-3 sm:grid-cols-4 lg:grid-cols-2">
           <button type="button" onClick={() => setClassificacao("")} className={`rounded-xl border p-3 text-left transition-all ${!classificacao ? "border-dhl-red bg-dhl-red text-dhl-cream" : "border-dhl-red/20 bg-card text-dhl-red"}`}>
             <span className="block text-[10px] font-bold uppercase">Total de erros</span>
-            <strong className="mt-1 block text-2xl tabular-nums">{registros.length}</strong>
+            <strong className="mt-1 block text-2xl tabular-nums">{registrosDoDia.length}</strong>
           </button>
           {CLASSIFICACOES_PROCESS_LOG.map((item) => (
             <button key={item} type="button" onClick={() => setClassificacao(classificacao === item ? "" : item)} className={`rounded-xl border p-3 text-left transition-all ${classificacao === item ? "border-dhl-red bg-dhl-red text-dhl-cream" : "border-dhl-red/20 bg-card text-dhl-red"}`}>
@@ -174,6 +177,11 @@ export function ProcessLog() {
 
       <section className="rounded-2xl border border-dhl-red/30 bg-card p-3 shadow-sm">
         <div className="mb-3 flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-xs font-semibold text-dhl-red">
+            Dia
+            <Input type="date" aria-label="Filtrar dia do Process log" value={dia} onChange={(evento) => setDia(evento.target.value)} className="w-40 min-w-0 bg-card" />
+          </label>
+          {dia && <Button variant="outline" size="sm" onClick={() => setDia("")}>Todos os dias</Button>}
           <div className="relative min-w-52 flex-1">
             <Search className="absolute top-2.5 left-3 size-4 text-dhl-red" />
             <Input aria-label="Buscar no Process log" placeholder="Buscar erro, informação, usuário, código ou arquivo" value={busca} onChange={(evento) => setBusca(evento.target.value)} className="bg-dhl-cream/40 pl-9" />
@@ -197,6 +205,7 @@ export function ProcessLog() {
             <table className="w-full min-w-[1050px] text-xs">
               <thead className="bg-dhl-red text-dhl-cream">
                 <tr>
+                  <th className="px-3 py-2 text-left">Dia (A)</th>
                   <th className="px-3 py-2 text-left">Classificação</th>
                   <th className="px-3 py-2 text-left">Erro / informação extraída (H)</th>
                   <th className="px-3 py-2 text-left">Usuário (K)</th>
@@ -209,6 +218,7 @@ export function ProcessLog() {
               <tbody>
                 {filtrados.slice(0, 500).map((linha) => (
                   <tr key={linha.id} className="border-t border-dhl-red/10 align-top odd:bg-dhl-cream/30">
+                    <td className="px-3 py-2 whitespace-nowrap">{linha.dia ? linha.dia.split("-").reverse().join("/") : "—"}</td>
                     <td className="px-3 py-2 font-bold whitespace-nowrap text-dhl-red">{linha.classificacao}</td>
                     <td className="max-w-md px-3 py-2">
                       <strong className="block break-words text-dhl-red">{linha.informacao || "Informação não identificada"}</strong>
@@ -222,7 +232,7 @@ export function ProcessLog() {
                   </tr>
                 ))}
                 {!filtrados.length && (
-                  <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">Nenhum erro encontrado para os filtros.</td></tr>
+                  <tr><td colSpan={8} className="px-3 py-8 text-center text-muted-foreground">Nenhum erro encontrado para os filtros.</td></tr>
                 )}
               </tbody>
             </table>

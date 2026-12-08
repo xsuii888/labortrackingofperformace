@@ -5,6 +5,7 @@ import type { ProcessLogFilial, ProcessLogRegistro } from "./process-log";
 const classificacao = z.enum(["Jobcode mapping erro", "User erro", "Schedule erro"]);
 const entrada = z.object({
   linha: z.number().int().positive(),
+  dia: z.string().date().nullable().default(null),
   classificacao,
   erro: z.string().min(1).max(12000),
   informacao: z.string().max(4000),
@@ -28,7 +29,7 @@ export const carregarProcessLog = createServerFn({ method: "GET" }).handler(asyn
   for (let inicio = 0; inicio < 20000; inicio += 1000) {
     const { data, error } = await client
       .from("process_log")
-      .select("id,arquivo,arquivo_hash,linha,classificacao,erro,informacao,usuario,codigo_filial,created_at")
+      .select("id,arquivo,arquivo_hash,linha,dia,classificacao,erro,informacao,usuario,codigo_filial,created_at")
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .range(inicio, inicio + 999);

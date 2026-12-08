@@ -1,0 +1,2 @@
+ALTER TABLE public.process_log ADD COLUMN IF NOT EXISTS dia date;
+COMMENT ON COLUMN public.process_log.dia IS 'Dia do erro informado na coluna A do Process log; NULL para histórico sem data de origem.';

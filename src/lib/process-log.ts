@@ -1,4 +1,4 @@
-import { col, type LinhaBruta } from "./import-utils";
+import { col, paraData, type LinhaBruta } from "./import-utils";
 
 export const CLASSIFICACOES_PROCESS_LOG = [
   "Jobcode mapping erro",
@@ -10,6 +10,7 @@ export type ClassificacaoProcessLog = (typeof CLASSIFICACOES_PROCESS_LOG)[number
 
 export type ProcessLogEntrada = {
   linha: number;
+  dia: string | null;
   classificacao: ClassificacaoProcessLog;
   erro: string;
   informacao: string;
@@ -73,7 +74,22 @@ export function interpretarErroProcessLog(erroOriginal: string) {
   return null;
 }
 
-/** Lê exclusivamente H (erro), K (usuário) e L (código BR_ da filial). */
+/** Normaliza o dia de origem sem deslocar datas por horário ou fração do Excel. */
+export function diaProcessLog(valor: string): string | null {
+  const texto = valor.trim();
+  const dia = /^\d{5}(\.\d+)?$/.test(texto)
+    ? new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(texto)) * 86400000).toISOString().slice(0, 10)
+    : paraData(texto);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return null;
+  const data = new Date(`${dia}T00:00:00Z`);
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === dia ? dia : null;
+}
+
+export function filtrarDiaProcessLog<T extends { dia: string | null }>(registros: T[], dia: string): T[] {
+  return dia ? registros.filter((registro) => registro.dia === dia) : registros;
+}
+
+/** Lê A (dia), H (erro), K (usuário) e L (código BR_ da filial). */
 export function analisarProcessLog(linhas: LinhaBruta[]) {
   const registros: ProcessLogEntrada[] = [];
   let ignoradas = 0;
@@ -87,6 +103,7 @@ export function analisarProcessLog(linhas: LinhaBruta[]) {
     }
     registros.push({
       linha: indice + 2,
+      dia: diaProcessLog(col(linha, "A")),
       classificacao: interpretado.classificacao,
       erro,
       informacao: interpretado.informacao,
