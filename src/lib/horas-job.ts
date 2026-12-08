@@ -1,16 +1,15 @@
 import type { ColabRow } from "./farol";
+import { resumoJobs } from "./job-summary";
 
 export type TipoJob = "DIRETO" | "INDIRETO";
 
-/** Soma o tempo (coluna M) dos jobs por tipo; jobs sem cadastro no Job Type não são contabilizados. */
+/** Classifica os mesmos tempos do Job Code Summary pelo Work type salvo; não altera aderência. */
 export function horasPorTipo(linhas: ColabRow[], tipos: Map<string, TipoJob>) {
   const out = { diretas: 0, indiretas: 0, semTipo: 0 };
-  for (const l of linhas) {
-    for (const j of l.jobs ?? []) {
-      const t = tipos.get(j.job);
-      if (t === "DIRETO") out.diretas += j.seg;
-      else if (t === "INDIRETO") out.indiretas += j.seg;
-    }
+  for (const j of resumoJobs(linhas).jobs) {
+    const t = tipos.get(j.job.toUpperCase());
+    if (t === "DIRETO") out.diretas += j.seg;
+    else if (t === "INDIRETO") out.indiretas += j.seg;
   }
   return out;
 }

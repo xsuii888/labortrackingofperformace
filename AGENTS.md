@@ -14,7 +14,7 @@
 - Compute chart health counts in a browser-safe helper using considered rows and the shared duration rules; render them through a shared indicator list in the dashboard so daily report captures stay consistent without modifying adherence.
 - Compose branch report images in a browser-safe capture component reusing Farol calculations, health indicators, donuts and the full capture table; keep regional daily captures separate to preserve their scope.
 - Build daily report scope in its browser-safe report helper, enabling the existing special-branch filter for HUB/LR without redefining regions or changing dashboard filters.
-- Compute direct/indirect hours in a browser-safe helper from each row's job times (Report Summary column M, LUNCH included) classified by the job_type base, without touching adherence.
+- Compute direct/indirect hours through the browser-safe resumoJobs helper used by Job Code Summary, classified by saved job_type Work type, so dashboard and report charts share its time rules without changing adherence or filters.
 - Keep the offender ranking in a browser-safe helper over existing considered Farol rows; its dialog owns independent week, branch and shift filters so opening or filtering it never changes the dashboard.
 - Keep the engaged collaborator ranking in a browser-safe helper reusing Farol adherence; its dialog owns day/week/month, branch and shift filters, with existing weekday period slices, so the dashboard remains unchanged.
 - Persist LMS assignments by registration and São Paulo change date through database triggers independent of replace imports; resolve each Farol day with the browser-safe temporal helper, retaining all aliases only for the first-launch cutoff.

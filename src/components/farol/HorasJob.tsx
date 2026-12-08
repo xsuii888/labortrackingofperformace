@@ -15,7 +15,7 @@ function useJobTypes() {
   });
 }
 
-/** Rosca de horas diretas x indiretas (tempo da coluna M de cada job). */
+/** Rosca de horas diretas x indiretas com os tempos do Job Code Summary. */
 export function HorasJob({ rows }: { rows: ColabRow[] }) {
   const { data: tipos } = useJobTypes();
   const h = useMemo(() => horasPorTipo(rows, tipos ?? new Map()), [rows, tipos]);
