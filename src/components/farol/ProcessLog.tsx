@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { abrirPlanilha, hashArquivo, type Planilha } from "@/lib/planilha";
 import {
+  agruparErrosProcessLog,
   analisarProcessLog,
   CLASSIFICACOES_PROCESS_LOG,
   contarPorClassificacao,
@@ -28,6 +29,10 @@ type Arquivo = {
 
 function dataHora(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function valoresDistintos(valores: (string | null)[]) {
+  return [...new Set(valores.map((valor) => valor || "—"))].join(", ");
 }
 
 export function ProcessLog() {
@@ -107,6 +112,7 @@ export function ProcessLog() {
         .some((valor) => valor.toLocaleLowerCase("pt-BR").includes(termo))),
     );
   }, [linhas, classificacao, filial, busca, dia]);
+  const agrupados = useMemo(() => agruparErrosProcessLog(filtrados), [filtrados]);
   const registrosDoDia = filtrarDiaProcessLog(registros, dia);
   const totais = contarPorClassificacao(registrosDoDia);
 
@@ -208,35 +214,37 @@ export function ProcessLog() {
                   <th className="px-3 py-2 text-left">Dia (A)</th>
                   <th className="px-3 py-2 text-left">Classificação</th>
                   <th className="px-3 py-2 text-left">Erro / informação extraída (H)</th>
+                  <th className="px-3 py-2 text-right">Quantidade</th>
                   <th className="px-3 py-2 text-left">Usuário (K)</th>
                   <th className="px-3 py-2 text-left">Código (L)</th>
                   <th className="px-3 py-2 text-left">Filial</th>
                   <th className="px-3 py-2 text-left">Arquivo</th>
-                  <th className="px-3 py-2 text-left">Importado em</th>
+                  <th className="px-3 py-2 text-left">Última importação</th>
                 </tr>
               </thead>
               <tbody>
-                {filtrados.slice(0, 500).map((linha) => (
+                {agrupados.slice(0, 500).map(({ registro: linha, quantidade, registros: ocorrencias }) => (
                   <tr key={linha.id} className="border-t border-dhl-red/10 align-top odd:bg-dhl-cream/30">
-                    <td className="px-3 py-2 whitespace-nowrap">{linha.dia ? linha.dia.split("-").reverse().join("/") : "—"}</td>
+                    <td className="max-w-44 px-3 py-2">{valoresDistintos(ocorrencias.map((item) => item.dia?.split("-").reverse().join("/") ?? null))}</td>
                     <td className="px-3 py-2 font-bold whitespace-nowrap text-dhl-red">{linha.classificacao}</td>
                     <td className="max-w-md px-3 py-2">
                       <strong className="block break-words text-dhl-red">{linha.informacao || "Informação não identificada"}</strong>
                       <span className="mt-1 block break-words text-[10px] text-muted-foreground" title={linha.erro}>{linha.erro}</span>
                     </td>
-                    <td className="px-3 py-2 break-words font-semibold">{linha.usuario || "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{linha.codigo_filial || "—"}</td>
-                    <td className={`px-3 py-2 font-bold ${linha.filial === NAO_MAPEADA ? "text-dhl-red" : ""}`}>{linha.filial}</td>
-                    <td className="max-w-44 px-3 py-2 break-words text-muted-foreground">{linha.arquivo}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{dataHora(linha.created_at)}</td>
+                    <td className="px-3 py-2 text-right font-bold tabular-nums text-dhl-red">{quantidade}</td>
+                    <td className="max-w-44 px-3 py-2 break-words font-semibold">{valoresDistintos(ocorrencias.map((item) => item.usuario))}</td>
+                    <td className="max-w-44 px-3 py-2 break-words">{valoresDistintos(ocorrencias.map((item) => item.codigo_filial))}</td>
+                    <td className={`max-w-44 px-3 py-2 break-words font-bold ${linha.filial === NAO_MAPEADA ? "text-dhl-red" : ""}`}>{valoresDistintos(ocorrencias.map((item) => item.filial))}</td>
+                    <td className="max-w-44 px-3 py-2 break-words text-muted-foreground">{valoresDistintos(ocorrencias.map((item) => item.arquivo))}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{dataHora(ocorrencias.reduce((ultima, item) => item.created_at > ultima ? item.created_at : ultima, linha.created_at))}</td>
                   </tr>
                 ))}
                 {!filtrados.length && (
-                  <tr><td colSpan={8} className="px-3 py-8 text-center text-muted-foreground">Nenhum erro encontrado para os filtros.</td></tr>
+                  <tr><td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">Nenhum erro encontrado para os filtros.</td></tr>
                 )}
               </tbody>
             </table>
-            {filtrados.length > 500 && <p className="border-t border-dhl-red/20 bg-dhl-cream/50 px-3 py-2 text-[11px] text-muted-foreground">Mostrando 500 de {filtrados.length} erros. Use os filtros para localizar registros específicos.</p>}
+            {agrupados.length > 500 && <p className="border-t border-dhl-red/20 bg-dhl-cream/50 px-3 py-2 text-[11px] text-muted-foreground">Mostrando 500 de {agrupados.length} erros distintos.</p>}
           </div>
         )}
       </section>

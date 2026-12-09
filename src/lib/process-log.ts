@@ -89,6 +89,22 @@ export function filtrarDiaProcessLog<T extends { dia: string | null }>(registros
   return dia ? registros.filter((registro) => registro.dia === dia) : registros;
 }
 
+/** Agrupa erros iguais após os filtros, sem remover ocorrências do histórico. */
+export function agruparErrosProcessLog<T extends ProcessLogEntrada>(registros: T[]) {
+  const grupos = new Map<string, { registro: T; quantidade: number; registros: T[] }>();
+  for (const registro of registros) {
+    const chave = JSON.stringify([registro.classificacao, registro.erro.trim(), registro.informacao.trim()]);
+    const grupo = grupos.get(chave);
+    if (grupo) {
+      grupo.quantidade += 1;
+      grupo.registros.push(registro);
+    } else {
+      grupos.set(chave, { registro, quantidade: 1, registros: [registro] });
+    }
+  }
+  return [...grupos.values()];
+}
+
 /** Lê A (dia), H (erro), K (usuário) e L (código BR_ da filial). */
 export function analisarProcessLog(linhas: LinhaBruta[]) {
   const registros: ProcessLogEntrada[] = [];

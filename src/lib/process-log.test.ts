@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import {
+  agruparErrosProcessLog,
   analisarProcessLog,
   diaProcessLog,
   filtrarDiaProcessLog,
@@ -15,6 +16,35 @@ describe("Process log — Jobcode mapping erro", () => {
       interpretarErroProcessLog("No jobcode mapping found for work type id [troca carga/Des]"),
       { classificacao: "Jobcode mapping erro", informacao: "troca carga/des" },
     );
+  });
+});
+
+describe("Process log — erros duplicados", () => {
+  const entrada = {
+    linha: 2, dia: "2026-12-08", classificacao: "Jobcode mapping erro" as const,
+    erro: "No jobcode mapping found for work type id [troca carga/Des]",
+    informacao: "troca carga/des", usuario: "ISAAC", codigo_filial: "BR_12",
+  };
+
+  test("mostra um erro com quantidade 3 mesmo com usuários e arquivos de origem diferentes", () => {
+    const registros = [entrada, { ...entrada, linha: 3, usuario: "MARIA" }, { ...entrada, linha: 4 }];
+    const grupos = agruparErrosProcessLog(registros);
+    assert.equal(grupos.length, 1);
+    assert.equal(grupos[0]?.quantidade, 3);
+    assert.deepEqual(grupos[0]?.registros, registros);
+    assert.equal(registros.length, 3);
+  });
+
+  test("erros diferentes continuam separados e uma ocorrência tem quantidade 1", () => {
+    const grupos = agruparErrosProcessLog([entrada, { ...entrada, erro: "No jobcode mapping found for work type id [PICKING]", informacao: "picking" }]);
+    assert.equal(grupos.length, 2);
+    assert.deepEqual(grupos.map((grupo) => grupo.quantidade), [1, 1]);
+  });
+
+  test("conta apenas as ocorrências do dia filtrado", () => {
+    const registros = [entrada, { ...entrada, linha: 3 }, { ...entrada, dia: "2026-12-07" }];
+    assert.equal(agruparErrosProcessLog(filtrarDiaProcessLog(registros, "2026-12-08"))[0]?.quantidade, 2);
+    assert.equal(agruparErrosProcessLog(registros)[0]?.quantidade, 3);
   });
 });
 
