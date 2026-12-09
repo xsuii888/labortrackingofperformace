@@ -77,17 +77,26 @@ export const salvarCodigosProcessLog = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) =>
     z.object({
       mapeamentos: z.array(z.object({
-        codigo: z.string().trim().toUpperCase().regex(/^BR_\d+$/, "Use BR_ seguido do número da filial."),
         filial: z.string().trim().min(1).max(30),
+        codigo: z.string().trim().toUpperCase().max(40)
+          .regex(/^([A-Z0-9][A-Z0-9_]*)?$/, "WHS ID aceita letras, números e _ (entre os números ou no final)."),
       })).min(1).max(200),
     }).parse(input),
   )
   .handler(async ({ data }) => {
     const client = await exigirAdm();
-    const { error } = await client.from("process_log_filiais").upsert(
-      data.mapeamentos.map((item) => ({ ...item, updated_at: new Date().toISOString() })),
-      { onConflict: "codigo" },
-    );
-    if (error) throw new Error("Não foi possível salvar os códigos das filiais.");
+    const codigos = data.mapeamentos.map((m) => m.codigo).filter(Boolean);
+    if (new Set(codigos).size !== codigos.length) throw new Error("O mesmo WHS ID foi informado para mais de uma filial.");
+    const filiais = data.mapeamentos.map((m) => m.filial);
+    const del = await client.from("process_log_filiais").delete().in("filial", filiais);
+    if (del.error) throw new Error("Não foi possível salvar os WHS IDs.");
+    if (codigos.length) {
+      const del2 = await client.from("process_log_filiais").delete().in("codigo", codigos);
+      if (del2.error) throw new Error("Não foi possível salvar os WHS IDs.");
+      const { error } = await client.from("process_log_filiais").insert(
+        data.mapeamentos.filter((m) => m.codigo).map((m) => ({ ...m, updated_at: new Date().toISOString() })),
+      );
+      if (error) throw new Error("Não foi possível salvar os WHS IDs.");
+    }
     return { quantidade: data.mapeamentos.length };
   });
