@@ -844,34 +844,6 @@ export type Database = {
         }
         Relationships: []
       }
-      usuarios_gv: {
-        Row: {
-          created_at: string
-          dia: string
-          email: string
-          id: string
-          nome: string
-          number: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          dia: string
-          email: string
-          id?: string
-          nome: string
-          number: string
-        }
-        Update: {
-          created_at?: string
-          dia?: string
-          email?: string
-          id?: string
-          nome?: string
-          number?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never

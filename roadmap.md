@@ -1,5 +1,4 @@
 # Roadmap
-- [x] Adicionar Usuarios GV com importação A/C/F/V, dia sem hora, dados persistidos e botão para copiar e-mail; quatro testes passaram e build OK. Conferência de importação/cópia na tela bloqueada pelo acesso ao site/ADM.
 - [x] Adicionar 3º Report com parciais do 2º/3º turnos e HUB/LR por gestor do turno; 14 testes passaram e prévia sem erros; conferência da preparação bloqueada pelo acesso ao site/ADM.
 - [x] Criar Process log no ADM com importação das colunas H/K/L sempre acrescentando ao histórico, três classificações, filtros e cadastro editável dos códigos BR_ por filial; validar extração, gravação e tela.
 - [x] Adicionar OMS CUP com quatro grupos de quatro e eliminatórias editáveis; sete testes passaram, PIN incorreto rejeitado, salvar/reabrir validado e visualização conferida no computador e celular.
