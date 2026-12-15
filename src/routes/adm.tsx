@@ -18,6 +18,7 @@ import { JobCodeSummary } from "@/components/farol/JobCodeSummary";
 import { TopicosAdm } from "@/components/farol/TopicosAdm";
 import { ProcessLog } from "@/components/farol/ProcessLog";
 import { ProcessLogFiliais } from "@/components/farol/ProcessLogFiliais";
+import { UsuariosGV } from "@/components/farol/UsuariosGV";
 import { BASES } from "@/lib/adm-import";
 import { entrarAdm, sairAdm, verificarSessaoAdm } from "@/lib/acesso.functions";
 
@@ -90,6 +91,7 @@ function Adm() {
     { id: "jobsummary", titulo: "Job Code Summary" },
     { id: "processlog", titulo: "Process log" },
     { id: "processlogfiliais", titulo: "Códigos filiais" },
+    { id: "usuariosgv", titulo: "Usuarios GV" },
   ];
 
   return (
@@ -107,6 +109,7 @@ function Adm() {
         <TabsContent value="jobsummary" className="mt-0"><JobCodeSummary /></TabsContent>
         <TabsContent value="processlog" className="mt-0"><ProcessLog /></TabsContent>
         <TabsContent value="processlogfiliais" className="mt-0"><ProcessLogFiliais /></TabsContent>
+        <TabsContent value="usuariosgv" className="mt-0"><UsuariosGV /></TabsContent>
         {BASES.map((b) => <TabsContent key={b.id} value={b.id} className="mt-0"><PainelBaseAdm base={b.id} /></TabsContent>)}
         <TabsContent value="reports" className="mt-0">
           <div className="flex flex-col gap-3 md:flex-row md:items-start">

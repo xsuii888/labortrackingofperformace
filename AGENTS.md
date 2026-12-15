@@ -26,3 +26,4 @@
 - Keep OMS CUP independent of operational data: validate its fixed group/bracket shape in a browser-safe helper, publish read-only standings, and save version-checked changes only after the existing server-side ADM PIN session check.
 - Keep Process log parsing and BR_ branch resolution in a browser-safe helper; all log and branch-mapping reads/writes require the existing server-side ADM PIN session check.
 - Group identical Process log errors in the browser-safe helper after screen filters, retaining all source occurrences and metadata so counts never delete or hide saved history.
+- Keep Usuarios GV spreadsheet parsing browser-safe and independent of Farol bases; persist imports and paginate reads only after the existing server-side ADM PIN session check to protect email addresses.
