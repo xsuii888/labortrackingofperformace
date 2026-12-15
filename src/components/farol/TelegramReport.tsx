@@ -21,12 +21,11 @@ import {
   type ColabRow,
 } from "@/lib/farol";
 import { useFarol, useFiltros } from "@/lib/farol-data";
-import { gerarTextoReport } from "@/lib/report-text";
+import { gerarTextoReport, turnosReport, unidadesReport, type TipoReport } from "@/lib/report-text";
 import { enviarReportTelegram } from "@/lib/telegram.functions";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ReportCaptura } from "@/components/farol/ReportCaptura";
 
-type TipoReport = "primeiro" | "segundo";
 type ReportPronto = { imageDataUrl: string; caption: string };
 
 function ReportDaFilial({
@@ -58,7 +57,7 @@ function ReportDaFilial({
     [chave, tipo],
   );
   const linhasCaptura = useMemo(() => {
-    const turnos = turnosFixos ?? (tipo === "primeiro" ? ["1º TURNO"] : ["1º TURNO", "2º TURNO"]);
+    const turnos = turnosReport(tipo, turnosFixos);
     return turnos.flatMap((turno) => linhas.filter((linha) => linha.turno === turno));
   }, [linhas, tipo, turnosFixos]);
 
@@ -184,36 +183,9 @@ export function TelegramReport() {
     return resultado;
   }, [filiaisSelecionadas, filtros, todas]);
   const unidades = useMemo(() => {
-    // HUB: cada report mostra só o turno do próprio report (1º ou 2º).
-    const turnos = tipo === "primeiro" ? ["1º TURNO"] : ["2º TURNO"];
-    return filiaisSelecionadas.flatMap((filial) => {
-      const linhas = linhasPorFilial.get(filial) ?? [];
-      const sigla = siglaFilial(filial);
-      if (sigla !== "HUB")
-        return [
-          {
-            chave: filial,
-            filial,
-            gestor: undefined as string | undefined,
-            linhas,
-            turnosFixos: undefined as string[] | undefined,
-          },
-        ];
-      const gestores = [
-        ...new Set(
-          linhas.filter((l) => turnos.includes(l.turno)).map((l) => l.gestor || "SEM GESTOR"),
-        ),
-      ].sort((a, b) => a.localeCompare(b));
-      return gestores.map((gestor) => ({
-        chave: `${filial}::${gestor}`,
-        filial,
-        gestor,
-        linhas: linhas.filter(
-          (l) => turnos.includes(l.turno) && (l.gestor || "SEM GESTOR") === gestor,
-        ),
-        turnosFixos: turnos,
-      }));
-    });
+    return filiaisSelecionadas.flatMap((filial) =>
+      unidadesReport(filial, tipo, linhasPorFilial.get(filial) ?? []),
+    );
   }, [filiaisSelecionadas, linhasPorFilial, tipo]);
   const completos = unidades
     .map((u) => ({ filial: u.chave, report: prontos[u.chave] }))
@@ -260,7 +232,7 @@ export function TelegramReport() {
 
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
-      <div className="grid grid-cols-2 gap-1">
+      <div className="grid grid-cols-3 gap-1">
         <DialogTrigger asChild>
           <Button
             type="button"
@@ -279,12 +251,21 @@ export function TelegramReport() {
             2º Report
           </Button>
         </DialogTrigger>
+        <DialogTrigger asChild>
+          <Button
+            type="button"
+            onClick={() => abrir("terceiro")}
+            className="h-auto rounded-lg bg-dhl-red px-2 py-2 text-[10px] font-extrabold text-dhl-cream uppercase hover:bg-dhl-red-dark"
+          >
+            3º Report
+          </Button>
+        </DialogTrigger>
       </div>
 
       <DialogContent className="max-h-[92vh] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-lg border-dhl-red/40 bg-dhl-cream p-4 sm:p-5">
         <DialogHeader>
           <DialogTitle className="text-dhl-red uppercase">
-            {tipo === "primeiro" ? "1º Report" : "2º Report"}
+            {tipo === "primeiro" ? "1º Report" : tipo === "segundo" ? "2º Report" : "3º Report"}
           </DialogTitle>
           <DialogDescription>Imagem automática do report.</DialogDescription>
         </DialogHeader>

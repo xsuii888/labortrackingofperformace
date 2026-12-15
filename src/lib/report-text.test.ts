@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { gerarBlocoReport } from "./report-text";
+import { gerarBlocoReport, gerarTextoReport, turnosReport, unidadesReport } from "./report-text";
 import type { ColabRow } from "./farol";
 
 function linha(parcial: Partial<ColabRow>): ColabRow {
@@ -90,3 +90,35 @@ test("contagens de ISTART incluem realizados acima de 15 minutos, sem contar pen
     PENDENTES: 1,
   });
 });
+
+test("segundo report preserva as parciais do primeiro e segundo turnos", () => {
+  assert.deepEqual(turnosReport("segundo"), ["1º TURNO", "2º TURNO"]);
+});
+
+test("terceiro report seleciona somente segundo e terceiro turnos para texto e imagem", () => {
+  assert.deepEqual(turnosReport("terceiro"), ["2º TURNO", "3º TURNO"]);
+  const linhas = [linha({}), linha({ turno: "2º TURNO" }), linha({ turno: "3º TURNO" })];
+  const texto = gerarTextoReport("VIX", "terceiro", linhas);
+  assert.ok(texto.includes("Parcial Segundo Turno"));
+  assert.ok(texto.includes("Parcial Terceiro Turno"));
+  assert.ok(!texto.includes("Parcial Primeiro Turno"));
+});
+
+for (const filial of ["HUB", "LR"]) {
+  test(`${filial}: terceiro report separa gestores apenas do terceiro turno`, () => {
+    const linhas = [
+      linha({ filial, turno: "2º TURNO", gestor: "Anterior" }),
+      linha({ filial, turno: "3º TURNO", gestor: "Ana", registro: "A" }),
+      linha({ filial, turno: "3º TURNO", gestor: "Bruno", registro: "B" }),
+    ];
+    const unidades = unidadesReport(filial, "terceiro", linhas);
+    assert.deepEqual(unidades.map((u) => u.gestor), ["Ana", "Bruno"]);
+    assert.deepEqual(unidades.map((u) => u.linhas.map((l) => l.registro)), [["A"], ["B"]]);
+    for (const unidade of unidades) {
+      assert.deepEqual(turnosReport("terceiro", unidade.turnosFixos), ["3º TURNO"]);
+      const texto = gerarTextoReport(filial, "terceiro", unidade.linhas, unidade.turnosFixos);
+      assert.ok(texto.includes("Parcial Terceiro Turno"));
+      assert.ok(!texto.includes("Parcial Segundo Turno"));
+    }
+  });
+}

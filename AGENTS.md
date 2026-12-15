@@ -11,6 +11,7 @@
 
 - Keep ISTART duration warnings and per-shift report identification in a shared browser-safe helper so table highlights and report details use the same rule without changing adherence calculations.
 - Send report text exceeding Telegram's caption limit as lossless message chunks alongside the single image so collaborator names are never truncated.
+- Resolve shift report scopes and special-branch manager groups in the browser-safe report-text helper for both text and image capture, preventing mismatched Telegram reports.
 - Compute chart health counts in a browser-safe helper using considered rows and the shared duration rules; render them through a shared indicator list in the dashboard so daily report captures stay consistent without modifying adherence.
 - Compose branch report images in a browser-safe capture component reusing Farol calculations, health indicators, donuts and the full capture table; keep regional daily captures separate to preserve their scope.
 - Build daily report scope in its browser-safe report helper, enabling the existing special-branch filter for HUB/LR without redefining regions or changing dashboard filters.
