@@ -91,18 +91,23 @@ test("contagens de ISTART incluem realizados acima de 15 minutos, sem contar pen
   });
 });
 
-test("segundo report preserva as parciais do primeiro e segundo turnos", () => {
-  assert.deepEqual(turnosReport("segundo"), ["1º TURNO", "2º TURNO"]);
-});
-
-test("terceiro report seleciona somente segundo e terceiro turnos para texto e imagem", () => {
-  assert.deepEqual(turnosReport("terceiro"), ["2º TURNO", "3º TURNO"]);
-  const linhas = [linha({}), linha({ turno: "2º TURNO" }), linha({ turno: "3º TURNO" })];
-  const texto = gerarTextoReport("VIX", "terceiro", linhas);
-  assert.ok(texto.includes("Parcial Segundo Turno"));
-  assert.ok(texto.includes("Parcial Terceiro Turno"));
-  assert.ok(!texto.includes("Parcial Primeiro Turno"));
-});
+for (const [tipo, turno, nome] of [
+  ["primeiro", "1º TURNO", "Primeiro Turno"],
+  ["segundo", "2º TURNO", "Segundo Turno"],
+  ["terceiro", "3º TURNO", "Terceiro Turno"],
+] as const) {
+  test(`${tipo} report seleciona apenas seu turno para texto e imagem`, () => {
+    assert.deepEqual(turnosReport(tipo), [turno]);
+    const linhas = [linha({}), linha({ turno: "2º TURNO" }), linha({ turno: "3º TURNO" })];
+    const texto = gerarTextoReport("VIX", tipo, linhas);
+    assert.ok(texto.includes(`Parcial ${nome}`));
+    for (const outro of ["Primeiro Turno", "Segundo Turno", "Terceiro Turno"]) {
+      if (outro !== nome) assert.ok(!texto.includes(`Parcial ${outro}`));
+    }
+    assert.ok(texto.includes("LOGADOS ESPERADOS: 1"));
+    assert.equal(texto.split("Aderência:").length - 1, 1);
+  });
+}
 
 for (const filial of ["HUB", "LR"]) {
   test(`${filial}: terceiro report separa gestores apenas do terceiro turno`, () => {

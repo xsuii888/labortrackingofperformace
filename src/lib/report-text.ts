@@ -15,8 +15,8 @@ export type TipoReport = "primeiro" | "segundo" | "terceiro";
 export function turnosReport(tipo: TipoReport, turnosFixos?: string[]): string[] {
   if (turnosFixos) return turnosFixos;
   if (tipo === "primeiro") return ["1º TURNO"];
-  if (tipo === "segundo") return ["1º TURNO", "2º TURNO"];
-  return ["2º TURNO", "3º TURNO"];
+  if (tipo === "segundo") return ["2º TURNO"];
+  return ["3º TURNO"];
 }
 
 type UnidadeReport = {
