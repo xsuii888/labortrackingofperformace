@@ -131,10 +131,10 @@ export function Ranking({
               dim ? "opacity-60" : ""
             }`}
           >
-            <span className={`shrink-0 text-left font-bold text-neutral-800 ${["INBOUND", "OUTBOUND", "AUTOMOTIVO", "Sem setor"].includes(d.filial) ? "w-24 break-words text-[12px]" : "w-16 text-[15px]"}`}>
+            <span className="w-20 shrink-0 break-words text-left text-[12px] font-bold text-neutral-800">
               {d.filial === "Sem setor" ? d.filial : rotuloSetorHub(siglaFilial(d.filial))}
             </span>
-            <span className="flex-1">
+            <span className="min-w-0 flex-1">
               <span
                 className={`flex h-9 items-center justify-center rounded-full px-3 text-[14px] font-bold text-dhl-cream transition-[width] duration-500 ease-out ${
                   bom(d.pct) ? "bg-dhl-green" : "bg-dhl-red"
