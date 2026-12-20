@@ -3,6 +3,7 @@ import { Filter, Home, Snowflake } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { FiltrosPanel } from "./FiltrosPanel";
+import { SairConta } from "./SairConta";
 import { FundoPalavras } from "./FundoPalavras";
 import { GorroFarol, NeveFarol } from "./NatalFarol";
 
@@ -96,6 +97,7 @@ export function Layout({
           className="flex w-9 shrink-0 items-center justify-center rounded-2xl border border-dhl-red/30 bg-dhl-cream text-dhl-red transition-colors hover:bg-dhl-yellow">
           <Snowflake className={`size-4 ${nevePausada ? "opacity-40" : ""}`} />
         </button>}
+        <SairConta />
       </header>
 
       {children}

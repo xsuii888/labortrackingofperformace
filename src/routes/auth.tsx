@@ -1,103 +1,102 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LogIn, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LogoDHL } from "@/components/farol/Layout";
-import { solicitarAcesso, validarAcesso } from "@/lib/acesso.functions";
-import { CHAVE_EMAIL_ACESSO } from "@/lib/site-access";
+import { conectarSessaoConfirmada, entrarSite, solicitarAcesso, validarAcesso } from "@/lib/acesso.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({
-    meta: [
-      { title: "Acesso | Operational Performance Hub DHL" },
-      { name: "description", content: "Acesso por e-mail ao Operational Performance Hub DHL." },
-      { property: "og:title", content: "Acesso | Operational Performance Hub DHL" },
-      { property: "og:description", content: "Acesso por e-mail aos painéis operacionais DHL." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: Auth,
+  head: () => ({ meta: [
+    { title: "Acesso | Operational Performance Hub DHL" },
+    { name: "description", content: "Entre com e-mail e senha ou crie sua primeira senha preservando a aprovação do Farol." },
+    { property: "og:title", content: "Acesso | Operational Performance Hub DHL" },
+    { property: "og:description", content: "Acesso com senha aos painéis operacionais DHL." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }), component: Auth,
 });
 
 function Auth() {
   const navigate = useNavigate();
-  const [modo, setModo] = useState<"entrar" | "solicitar">("entrar");
+  const qc = useQueryClient();
+  const entrar = useServerFn(entrarSite);
+  const solicitar = useServerFn(solicitarAcesso);
+  const verificar = useServerFn(validarAcesso);
+  const conectar = useServerFn(conectarSessaoConfirmada);
+  const sessao = useQuery({ queryKey: ["sessao-site"], queryFn: () => verificar(), retry: false });
+  const [modo, setModo] = useState<"entrar" | "criar" | "solicitar">("entrar");
   const [email, setEmail] = useState("");
-  const [carregando, setCarregando] = useState(false);
-
+  const [senha, setSenha] = useState("");
+  const [confirmacao, setConfirmacao] = useState("");
+  const [aviso, setAviso] = useState("");
   useEffect(() => {
-    const salvo = window.localStorage.getItem(CHAVE_EMAIL_ACESSO);
-    if (!salvo) return;
-    validarAcesso({ data: { email: salvo } }).then(({ status }) => {
-      if (status === "aprovado") navigate({ to: "/", replace: true });
-      else window.localStorage.removeItem(CHAVE_EMAIL_ACESSO);
+    if (sessao.data?.status === "aprovado") navigate({ to: "/", replace: true });
+  }, [sessao.data, navigate]);
+  useEffect(() => {
+    // A sessão recebida após confirmação é verificada novamente no servidor.
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      try {
+        await conectar({ data: { accessToken: data.session.access_token, refreshToken: data.session.refresh_token } });
+        await qc.invalidateQueries({ queryKey: ["sessao-site"] });
+      } catch { /* Mantém o formulário para contas não aprovadas. */ }
     });
-  }, [navigate]);
+  }, [conectar, qc]);
 
-  async function enviar(evento: React.FormEvent) {
-    evento.preventDefault();
-    setCarregando(true);
-    try {
-      if (modo === "solicitar") {
-        const resultado = await solicitarAcesso({ data: { email } });
-        if (resultado.status === "aprovado") {
-          toast.info("Este e-mail já está aprovado. Use a opção Entrar.");
-          setModo("entrar");
-        } else if (resultado.status === "recusado") {
-          toast.error("Esta solicitação foi recusada. Fale com um administrador.");
-        } else {
-          toast.success("Solicitação enviada. Aguarde a aprovação do administrador.");
-        }
-        return;
-      }
-
-      const resultado = await validarAcesso({ data: { email } });
-      if (resultado.status === "aprovado") {
-        window.localStorage.setItem(CHAVE_EMAIL_ACESSO, email.trim().toLowerCase());
-        toast.success("Acesso liberado.");
+  const enviar = useMutation({
+    mutationFn: async () => {
+      setAviso("");
+      if (modo === "entrar") {
+        await entrar({ data: { email, senha } });
+        await qc.invalidateQueries({ queryKey: ["sessao-site"] });
+        await qc.invalidateQueries({ queryKey: ["sessao-adm"] });
         navigate({ to: "/", replace: true });
-      } else if (resultado.status === "pendente") {
-        toast.info("Sua solicitação ainda está aguardando aprovação.");
-      } else if (resultado.status === "recusado") {
-        toast.error("Esta solicitação foi recusada. Fale com um administrador.");
+      } else if (modo === "criar") {
+        if (senha !== confirmacao) throw new Error("As senhas devem ser iguais.");
+        const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password: senha,
+          options: { emailRedirectTo: `${window.location.origin}/auth` } });
+        if (error) throw new Error("Não foi possível criar a senha. Se já possui conta, use Esqueci minha senha.");
+        // Nunca tratar cadastro sem sessão como entrada concluída.
+        setAviso(data.session ? "Senha criada. Entre com seu e-mail e senha." : "Confira seu e-mail e clique no link para confirmar a conta. Depois, entre com sua senha. Sua aprovação existente permanece válida.");
+        setSenha(""); setConfirmacao("");
       } else {
-        toast.error("E-mail ainda não autorizado. Solicite o acesso.");
+        const result = await solicitar({ data: { email } });
+        setAviso(result.status === "aprovado" ? "Seu e-mail já está aprovado. Se ainda não possui senha, use Criar senha; sua aprovação foi mantida."
+          : result.status === "recusado" ? "Acesso recusado. Consulte um administrador." : "Solicitação enviada. Aguarde a aprovação em Acessos.");
       }
-    } catch (erro) {
-      toast.error(erro instanceof Error ? erro.message : "Não foi possível concluir.");
-    } finally {
-      setCarregando(false);
-    }
-  }
-
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-dhl-yellow p-4">
-      <section className="w-full max-w-sm rounded-3xl border border-dhl-red/30 bg-dhl-cream p-6 shadow-lg">
-        <div className="mb-5 flex flex-col items-center gap-1">
-          <LogoDHL className="text-4xl" />
-          <h1 className="text-center text-sm font-extrabold text-dhl-red uppercase">Acesso ao site</h1>
-        </div>
-        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-dhl-red/30 bg-white p-1">
-          <Button type="button" variant={modo === "entrar" ? "default" : "ghost"} onClick={() => setModo("entrar")}>Entrar</Button>
-          <Button type="button" variant={modo === "solicitar" ? "default" : "ghost"} onClick={() => setModo("solicitar")}>Solicitar acesso</Button>
-        </div>
-        <form onSubmit={enviar} className="space-y-4">
-          <label className="block text-xs font-bold text-dhl-red uppercase">
-            E-mail
-            <Input className="mt-1 bg-white font-normal normal-case" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome.sobrenome@dhl.com" />
-          </label>
-          <p className="text-center text-xs text-neutral-600">
-            {modo === "entrar" ? "Informe somente o e-mail aprovado." : "Informe somente seu e-mail para pedir acesso."}
-          </p>
-          <Button type="submit" disabled={carregando} className="w-full">
-            {carregando ? <Loader2 className="animate-spin" /> : modo === "entrar" ? <LogIn /> : <ShieldCheck />}
-            {modo === "entrar" ? "Entrar" : "Solicitar acesso"}
-          </Button>
-        </form>
-      </section>
-    </main>
-  );
+    }, onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível concluir."),
+  });
+  const recuperar = useMutation({
+    mutationFn: async () => {
+      if (!email.trim()) throw new Error("Informe seu e-mail para recuperar a senha.");
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/reset-password` });
+      if (error) throw new Error("Não foi possível enviar o link. Tente novamente mais tarde.");
+      setAviso("Se houver uma conta para este e-mail, você receberá um link para definir uma nova senha.");
+    }, onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível enviar."),
+  });
+  const busy = enviar.isPending || recuperar.isPending;
+  return <main className="flex min-h-screen items-center justify-center bg-dhl-yellow p-4">
+    <section className="w-full max-w-md rounded-3xl border border-dhl-red/30 bg-dhl-cream p-6 shadow-lg">
+      <div className="mb-5 flex flex-col items-center gap-1"><LogoDHL className="text-4xl" />
+        <h1 className="text-center text-sm font-extrabold text-dhl-red uppercase">Acesso ao site</h1></div>
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-dhl-red/30 bg-card p-1">
+        {([['entrar','Entrar'],['criar','Criar senha'],['solicitar','Solicitar acesso']] as const).map(([m,label]) =>
+          <Button key={m} type="button" disabled={busy} variant={modo === m ? "default" : "ghost"} className="px-1 text-xs"
+            onClick={() => { setModo(m); setAviso(""); setSenha(""); setConfirmacao(""); }}>{label}</Button>)}
+      </div>
+      <p className="mb-4 text-xs text-muted-foreground">Já tinha acesso ao Farol? Sua aprovação foi mantida. No primeiro acesso com senha, escolha <strong>Criar senha</strong> e confirme seu e-mail.</p>
+      <form onSubmit={(e) => { e.preventDefault(); enviar.mutate(); }} className="space-y-4">
+        <label className="block text-xs font-bold text-dhl-red">E-mail<Input className="mt-1 bg-card font-normal" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        {modo !== "solicitar" && <label className="block text-xs font-bold text-dhl-red">{modo === "criar" ? "Nova senha" : "Senha"}<Input className="mt-1 bg-card font-normal" type="password" required minLength={modo === "criar" ? 8 : 1} maxLength={128} autoComplete={modo === "criar" ? "new-password" : "current-password"} value={senha} onChange={(e) => setSenha(e.target.value)} /></label>}
+        {modo === "criar" && <><label className="block text-xs font-bold text-dhl-red">Confirmar senha<Input className="mt-1 bg-card font-normal" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} /></label><p className="text-xs text-muted-foreground">Use pelo menos 8 caracteres. Confirme a conta pelo link enviado ao seu e-mail; isso não remove sua aprovação.</p></>}
+        {aviso && <p role="status" className="rounded-lg border border-dhl-red/20 bg-card p-3 text-sm text-foreground">{aviso}</p>}
+        <Button type="submit" disabled={busy} className="w-full">{busy ? <Loader2 className="animate-spin" /> : modo === "entrar" ? <LogIn /> : <ShieldCheck />}{modo === "entrar" ? "Entrar" : modo === "criar" ? "Criar minha senha" : "Solicitar acesso"}</Button>
+        {modo === "entrar" && <Button type="button" variant="link" disabled={busy} onClick={() => recuperar.mutate()} className="w-full text-dhl-red">Esqueci minha senha</Button>}
+      </form>
+    </section>
+  </main>;
 }

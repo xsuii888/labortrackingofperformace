@@ -26,7 +26,7 @@ export const saveCup = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ cup: cupSchema, version: z.number().int().positive() }).parse(input))
   .handler(async ({ data }) => {
     const { exigirSessaoAdm } = await import("./adm-session.server");
-    exigirSessaoAdm();
+    await exigirSessaoAdm();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: updated, error } = await supabaseAdmin.from("oms_cup")
       .update({ payload: data.cup, version: data.version + 1, updated_at: new Date().toISOString() })

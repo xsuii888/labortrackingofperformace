@@ -23,8 +23,10 @@
 - Resolve Head Count termination status with the shared browser-safe helper before building Farol rows and in the terminated-employee panel, so every period and report excludes the same registrations without deleting history.
 - Build the weekly offender report text in a browser-safe helper over rankingOfensores and capture the shared collaborator offender table, so the report matches the Ofensores dialog.
 - Pass the collaborator branch to the shared activity classifier when building Farol rows, so branch-specific job aliases recalculate daily and historical periods without rewriting source launches.
-- Keep OMS CUP independent of operational data: validate its fixed group/bracket shape in a browser-safe helper, publish read-only standings, and save version-checked changes only after the existing server-side ADM PIN session check.
-- Keep Process log parsing and BR_ branch resolution in a browser-safe helper; all log and branch-mapping reads/writes require the existing server-side ADM PIN session check.
+- Keep OMS CUP independent of operational data: validate its fixed group/bracket shape in a browser-safe helper, publish read-only standings, and save version-checked changes only after the server-side approved ADM account check.
+- Keep Process log parsing and BR_ branch resolution in a browser-safe helper; all log and branch-mapping reads/writes require the server-side approved ADM account check.
 - Group identical Process log errors in the browser-safe helper after screen filters, retaining all source occurrences and metadata so counts never delete or hide saved history.
-- Keep operational tables behind server functions: approved-email reads require the signed site session and administrative writes require the ADM PIN session, so browser code never uses privileged clients or anonymous table access.
-- Keep HUB sector assignments in a browser-safe helper keyed by manager and shift; store configuration behind ADM PIN server functions and project dashboard-only groups so reports and source launches retain their identities.
+- Keep operational tables behind server functions: approved-email reads require the signed site session and administrative writes require the approved ADM account session, so browser code never uses privileged clients or anonymous table access.
+- Keep HUB sector assignments in a browser-safe helper keyed by manager and shift; store configuration behind approved ADM account server functions and project dashboard-only groups so reports and source launches retain their identities.
+
+- Authenticate operational access with verified Cloud Auth tokens in an encrypted httpOnly cookie; preserve email approvals in access_requests and assign admin roles only to confirmed accounts through access_levels synchronization, never PINs or browser email storage.

@@ -1,69 +1,84 @@
-import { createHmac, timingSafeEqual } from "crypto";
-import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
+import { deleteCookie, setResponseHeader, useSession } from "@tanstack/react-start/server";
+import type { Database } from "@/integrations/supabase/types";
+import { acessoPermitido } from "./acesso-regras";
 
-export const SITE_COOKIE = "farol_site_session";
-const DURACAO_SESSAO_MS = 8 * 60 * 60 * 1000;
+export const SITE_COOKIE = "farol_authenticated_session";
 
-function segredo() {
-  const valor = process.env["ADM_SESSION_SECRET"];
-  if (!valor) throw new Error("A sessão de acesso não está configurada.");
-  return valor;
+type Tokens = { accessToken?: string; refreshToken?: string };
+
+function config() {
+  const password = process.env["ADM_SESSION_SECRET"];
+  if (!password) throw new Error("A sessão de acesso não está configurada.");
+  return { name: SITE_COOKIE, password, maxAge: 8 * 60 * 60,
+    cookie: { httpOnly: true, sameSite: "none" as const, secure: true, path: "/" } };
 }
 
-function assinatura(expiraEm: string, email: string) {
-  return createHmac("sha256", segredo()).update(`${expiraEm}.${email}`).digest("hex");
-}
-
-export function definirSessaoSite(email: string) {
-  const expiraEm = String(Date.now() + DURACAO_SESSAO_MS);
-  const token = `${expiraEm}.${Buffer.from(email).toString("base64url")}.${assinatura(expiraEm, email)}`;
-  setCookie(SITE_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "none",
-    secure: true,
-    path: "/",
-    maxAge: 8 * 60 * 60,
+export function clienteAutenticacao(token?: string) {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) throw new Error("Não foi possível conectar ao acesso.");
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      } },
   });
 }
 
-export function limparSessaoSite() {
-  deleteCookie(SITE_COOKIE, { path: "/" });
+export async function definirSessaoSite(accessToken: string, refreshToken: string) {
+  const session = await useSession<Tokens>(config());
+  await session.update({ accessToken, refreshToken });
+  deleteCookie("farol_site_session", { path: "/" });
+  deleteCookie("farol_adm_session", { path: "/" });
 }
 
-function emailSessaoSite() {
-  const token = getCookie(SITE_COOKIE);
-  if (!token) return null;
-  const [expiraEm, emailCodificado, recebida] = token.split(".");
-  if (!expiraEm || !emailCodificado || !recebida || Number(expiraEm) <= Date.now()) return null;
+export async function limparSessaoSite() {
+  const session = await useSession<Tokens>(config());
+  await session.clear();
+  deleteCookie("farol_site_session", { path: "/" });
+  deleteCookie("farol_adm_session", { path: "/" });
+}
 
-  let email: string;
-  try {
-    email = Buffer.from(emailCodificado, "base64url").toString("utf8").trim().toLowerCase();
-  } catch {
-    return null;
+/** Identidade confirmada pelo serviço de contas, nunca pelo e-mail informado. */
+export async function contaAutenticada() {
+  setResponseHeader("cache-control", "private, no-store");
+  const session = await useSession<Tokens>(config());
+  let token = session.data.accessToken;
+  if (!token) throw new Error("Entre com seu e-mail e senha.");
+  let client = clienteAutenticacao(token);
+  let result = await client.auth.getUser(token);
+  if (result.error && session.data.refreshToken) {
+    const refresh = await client.auth.refreshSession({ refresh_token: session.data.refreshToken });
+    if (refresh.data.session) {
+      token = refresh.data.session.access_token;
+      await session.update({ accessToken: token, refreshToken: refresh.data.session.refresh_token });
+      client = clienteAutenticacao(token);
+      result = await client.auth.getUser(token);
+    }
   }
-  if (!email) return null;
-
-  const esperada = assinatura(expiraEm, email);
-  const a = Buffer.from(recebida);
-  const b = Buffer.from(esperada);
-  return a.length === b.length && timingSafeEqual(a, b) ? email : null;
+  const user = result.data.user;
+  if (result.error || !user?.email || !user.email_confirmed_at) {
+    await session.clear();
+    throw new Error("Sessão expirada. Entre novamente com e-mail e senha.");
+  }
+  return { user, client };
 }
 
-/** Exige um cookie assinado e confirma que o e-mail continua aprovado. */
-export async function exigirSessaoSite() {
-  const email = emailSessaoSite();
-  if (!email) throw new Error("Sessão de acesso expirada. Informe seu e-mail novamente.");
-
+export async function exigirContaSite() {
+  const conta = await contaAutenticada();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
-    .from("access_requests")
-    .select("status")
-    .eq("email", email)
-    .maybeSingle();
-  if (error || data?.status !== "aprovado") {
-    limparSessaoSite();
-    throw new Error("Seu acesso não está mais ativo. Informe um e-mail aprovado.");
-  }
-  return email;
+  const { data, error } = await supabaseAdmin.from("access_requests").select("status")
+    .eq("email", conta.user.email!.toLowerCase()).maybeSingle();
+  if (error) throw new Error("Não foi possível validar seu acesso.");
+  if (!acessoPermitido(data?.status, !!conta.user.email_confirmed_at)) throw new Error("Seu acesso não está aprovado. Consulte um administrador.");
+  return conta;
+}
+
+export async function exigirSessaoSite() {
+  return (await exigirContaSite()).user.email!;
 }

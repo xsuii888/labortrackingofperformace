@@ -15,7 +15,7 @@ const entrada = z.object({
 
 async function exigirAdm() {
   const { exigirSessaoAdm } = await import("./adm-session.server");
-  exigirSessaoAdm();
+  await exigirSessaoAdm();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }

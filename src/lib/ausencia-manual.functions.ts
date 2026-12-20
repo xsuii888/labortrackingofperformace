@@ -34,7 +34,7 @@ const ausenciaSchema = z.object({
 
 export const listarColaboradoresAusencia = createServerFn({ method: "GET" })
   .handler(async (): Promise<ColaboradorAusencia[]> => {
-    exigirSessaoAdm();
+    await exigirSessaoAdm();
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
     const { data, error } = await client
       .from("abs_head_count")
@@ -53,7 +53,7 @@ export const listarColaboradoresAusencia = createServerFn({ method: "GET" })
 export const salvarAusenciaManual = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ausenciaSchema.parse(input))
   .handler(async ({ data }) => {
-    exigirSessaoAdm();
+    await exigirSessaoAdm();
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
     const { data: colaborador, error: erroColaborador } = await client
       .from("abs_head_count")

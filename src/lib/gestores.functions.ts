@@ -24,7 +24,7 @@ function normalizaGestor(v: string) {
  */
 export const compararGestores = createServerFn({ method: "GET" })
   .handler(async (): Promise<LinhaGestor[]> => {
-    exigirSessaoAdm();
+    await exigirSessaoAdm();
     const [lms, abs] = await Promise.all([
       buscarTodos("user_maintenance", "usuario,user_norm,nome,nome_norm,gestor"),
       buscarTodos("abs_head_count", "usuario,user_norm,nome,nome_norm,gestor"),

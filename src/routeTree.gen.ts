@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FarolRouteImport } from './routes/farol'
 import { Route as OmsCupRouteImport } from './routes/oms-cup'
 import { Route as PdpcRouteImport } from './routes/pdpc'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SpanRouteImport } from './routes/span'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const PdpcRoute = PdpcRouteImport.update({
   path: '/pdpc',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpanRoute = SpanRouteImport.update({
   id: '/span',
   path: '/span',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/farol': typeof FarolRoute
   '/oms-cup': typeof OmsCupRoute
   '/pdpc': typeof PdpcRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/span': typeof SpanRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/farol': typeof FarolRoute
   '/oms-cup': typeof OmsCupRoute
   '/pdpc': typeof PdpcRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/span': typeof SpanRoute
 }
 export interface FileRoutesById {
@@ -79,13 +87,30 @@ export interface FileRoutesById {
   '/farol': typeof FarolRoute
   '/oms-cup': typeof OmsCupRoute
   '/pdpc': typeof PdpcRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/span': typeof SpanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/adm' | '/auth' | '/farol' | '/oms-cup' | '/pdpc' | '/span'
+  fullPaths:
+    | '/'
+    | '/adm'
+    | '/auth'
+    | '/farol'
+    | '/oms-cup'
+    | '/pdpc'
+    | '/reset-password'
+    | '/span'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/adm' | '/auth' | '/farol' | '/oms-cup' | '/pdpc' | '/span'
+  to:
+    | '/'
+    | '/adm'
+    | '/auth'
+    | '/farol'
+    | '/oms-cup'
+    | '/pdpc'
+    | '/reset-password'
+    | '/span'
   id:
     | '__root__'
     | '/'
@@ -94,6 +119,7 @@ export interface FileRouteTypes {
     | '/farol'
     | '/oms-cup'
     | '/pdpc'
+    | '/reset-password'
     | '/span'
   fileRoutesById: FileRoutesById
 }
@@ -104,6 +130,7 @@ export interface RootRouteChildren {
   FarolRoute: typeof FarolRoute
   OmsCupRoute: typeof OmsCupRoute
   PdpcRoute: typeof PdpcRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SpanRoute: typeof SpanRoute
 }
 
@@ -151,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PdpcRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/span': {
       id: '/span'
       path: '/span'
@@ -168,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   FarolRoute: FarolRoute,
   OmsCupRoute: OmsCupRoute,
   PdpcRoute: PdpcRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SpanRoute: SpanRoute,
 }
 export const routeTree = rootRouteImport

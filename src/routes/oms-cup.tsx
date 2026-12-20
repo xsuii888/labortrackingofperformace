@@ -7,9 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { readCup, saveCup } from "@/lib/oms-cup.functions";
-import { entrarAdm, verificarSessaoAdm } from "@/lib/acesso.functions";
+import { verificarSessaoAdm } from "@/lib/acesso.functions";
 import { GROUPS, STAGES, goalDifference, rankTeams, type Cup, type CupTeam } from "@/lib/oms-cup";
 
 const cupOptions = queryOptions({ queryKey: ["oms-cup"], queryFn: () => readCup(), staleTime: 30_000 });
@@ -36,13 +35,9 @@ function OmsCup() {
   const { data } = useSuspenseQuery(cupOptions);
   const qc = useQueryClient();
   const verify = useServerFn(verificarSessaoAdm);
-  const signIn = useServerFn(entrarAdm);
   const save = useServerFn(saveCup);
   const [draft, setDraft] = useState<Cup | null>(null);
-  const [pinOpen, setPinOpen] = useState(false);
-  const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const cup = draft ?? data.cup;
   const editing = draft !== null;
 
@@ -50,16 +45,8 @@ function OmsCup() {
     setBusy(true);
     try {
       if ((await verify()).autorizado) setDraft(structuredClone(data.cup));
-      else { setError(""); setPinOpen(true); }
+      else toast.error("Somente contas aprovadas com nível ADM podem editar a copa.");
     } catch { toast.error("Não foi possível verificar o acesso."); }
-    finally { setBusy(false); }
-  }
-  async function authenticate(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setError("");
-    try {
-      await signIn({ data: { pin } });
-      setPin(""); setPinOpen(false); setDraft(structuredClone(data.cup));
-    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível entrar."); }
     finally { setBusy(false); }
   }
   async function persist() {
@@ -153,6 +140,6 @@ function OmsCup() {
         </TabsContent>
       </Tabs>
     </div>
-    <Dialog open={pinOpen} onOpenChange={open => { setPinOpen(open); if (!open) setPin(""); }}><DialogContent className="max-w-sm"><DialogHeader><DialogTitle>Editar OMS CUP</DialogTitle><DialogDescription>Informe o PIN administrativo.</DialogDescription></DialogHeader><form onSubmit={authenticate} className="space-y-4"><Input aria-label="PIN administrativo" type="password" inputMode="numeric" autoComplete="off" required value={pin} onChange={e => setPin(e.target.value)} />{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button type="submit" disabled={busy} className="w-full bg-dhl-red text-primary-foreground hover:bg-dhl-red-dark">{busy && <Loader2 className="animate-spin" />} Entrar</Button></form></DialogContent></Dialog>
+
   </main>;
 }

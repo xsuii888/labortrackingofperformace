@@ -165,6 +165,30 @@ export type Database = {
         }
         Relationships: []
       }
+      access_levels: {
+        Row: {
+          email: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          email?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_levels_email_fkey"
+            columns: ["email"]
+            isOneToOne: true
+            referencedRelation: "access_requests"
+            referencedColumns: ["email"]
+          },
+        ]
+      }
       access_requests: {
         Row: {
           aprovado_em: string | null
@@ -902,6 +926,10 @@ export type Database = {
           dia: string
           usuario: string
         }[]
+      }
+      sync_access_role_for_email: {
+        Args: { target_email: string }
+        Returns: undefined
       }
     }
     Enums: {

@@ -1,3 +1,4 @@
+import { SairConta } from "@/components/farol/SairConta";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import hubImg from "@/assets/hub-dhl.png.asset.json";
@@ -148,6 +149,7 @@ function Hub() {
 
   return (
     <main className="w-full">
+      <div className="flex justify-end p-2"><SairConta /></div>
       <h1 className="sr-only">Operational Performance Hub — DHL Supply Chain</h1>
       <div className="relative w-full" style={{ aspectRatio: "1920 / 1080" }}>
         <img

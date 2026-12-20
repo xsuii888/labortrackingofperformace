@@ -1,11 +1,8 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LockKeyhole, LogOut } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Layout, LogoDHL } from "@/components/farol/Layout";
 import { PainelBaseAdm } from "@/components/farol/PainelBaseAdm";
@@ -19,8 +16,9 @@ import { TopicosAdm } from "@/components/farol/TopicosAdm";
 import { ProcessLog } from "@/components/farol/ProcessLog";
 import { ProcessLogFiliais } from "@/components/farol/ProcessLogFiliais";
 import { SetoresHubAdm } from "@/components/farol/SetoresHubAdm";
+import { sair } from "@/lib/auth";
 import { BASES } from "@/lib/adm-import";
-import { entrarAdm, sairAdm, verificarSessaoAdm } from "@/lib/acesso.functions";
+import { verificarSessaoAdm } from "@/lib/acesso.functions";
 
 export const Route = createFileRoute("/adm")({
   head: () => ({
@@ -39,25 +37,7 @@ export const Route = createFileRoute("/adm")({
 function Adm() {
   const qc = useQueryClient();
   const verificar = useServerFn(verificarSessaoAdm);
-  const entrar = useServerFn(entrarAdm);
-  const encerrar = useServerFn(sairAdm);
-  const [pin, setPin] = useState("");
-  const [enviando, setEnviando] = useState(false);
   const sessao = useQuery({ queryKey: ["sessao-adm"], queryFn: () => verificar(), retry: false });
-
-  async function autenticar(evento: React.FormEvent) {
-    evento.preventDefault();
-    setEnviando(true);
-    try {
-      await entrar({ data: { pin } });
-      setPin("");
-      await qc.invalidateQueries({ queryKey: ["sessao-adm"] });
-    } catch (erro) {
-      toast.error(erro instanceof Error ? erro.message : "Não foi possível entrar no ADM.");
-    } finally {
-      setEnviando(false);
-    }
-  }
 
   if (sessao.isLoading) {
     return <main className="flex min-h-screen items-center justify-center bg-dhl-yellow text-dhl-red"><Loader2 className="size-7 animate-spin" /></main>;
@@ -70,20 +50,15 @@ function Adm() {
           <LogoDHL className="text-4xl" />
           <LockKeyhole className="mx-auto my-3 size-8 text-dhl-red" />
           <h1 className="text-lg font-extrabold text-dhl-red uppercase">Acesso ao ADM</h1>
-          <p className="mt-2 text-sm text-neutral-600">Informe o PIN administrativo.</p>
-          <form onSubmit={autenticar} className="mt-4 space-y-3">
-            <Input aria-label="PIN administrativo" type="password" inputMode="numeric" autoComplete="off" required value={pin} onChange={(e) => setPin(e.target.value)} className="bg-white text-center text-lg" />
-            <Button type="submit" disabled={enviando} className="w-full">
-              {enviando ? <Loader2 className="animate-spin" /> : <LockKeyhole />} Entrar no ADM
-            </Button>
-          </form>
+          <p className="mt-2 text-sm text-muted-foreground">Somente contas aprovadas com nível ADM podem acessar esta área. Peça a um administrador para atualizar seu nível na aba Acessos.</p>
+          <Button asChild className="mt-4"><Link to="/">Voltar ao Farol</Link></Button>
         </section>
       </main>
     );
   }
 
   const abas = [
-    { id: "aprovacoes", titulo: "Aprovações" },
+    { id: "aprovacoes", titulo: "Acessos" },
     ...BASES.map((b) => ({ id: b.id, titulo: b.titulo })),
     { id: "reports", titulo: "Reports" },
     { id: "abonos", titulo: "Abonos" },
@@ -97,7 +72,7 @@ function Adm() {
   return (
     <Layout titulo="ADM · Importações" comFiltros={false}>
       <div className="mb-2 flex justify-end">
-        <Button variant="outline" size="sm" onClick={async () => { await encerrar(); qc.clear(); window.location.reload(); }}><LogOut /> Sair do ADM</Button>
+        <Button variant="outline" size="sm" onClick={async () => { await sair(qc); window.location.replace("/auth"); }}><LogOut /> Sair da conta</Button>
       </div>
       <Tabs defaultValue="aprovacoes" className="gap-3">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl border border-dhl-red/30 bg-dhl-cream p-1.5">

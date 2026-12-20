@@ -1,4 +1,8 @@
 # Roadmap
+- [ ] Migrar entrada para senha e criação segura da primeira senha sem revogar aprovações.
+- [ ] Renomear Aprovações para Acessos, listar aprovados e pendentes, definir nível Farol/ADM e remover acesso.
+- [ ] Substituir PIN por autorização ADM em todas as ações e preparar os três e-mails indicados.
+- [ ] Testar entrada, permissões, tela de Acessos e preservação dos aprovados.
 - [x] Incluir HUB agregado com LR no Farol principal e renomear o botão para HUB, preservando escopos de reports.
 - [x] Criar aba Setores HUB no ADM para personalizar INBOUND, OUTBOUND, AUTOMOTIVO e LR por gestor e turno e aplicar a separação na visão HUB; regras testadas. Conferência da gravação na tela depende do acesso ADM.
 - [x] Restringir somente os 16 alertas selecionados: leitura por sessão de e-mail aprovado, gravações pelo PIN do ADM, 77 testes aprovados e Farol real carregado sem chamadas diretas à base; gravações ADM não exercitadas.

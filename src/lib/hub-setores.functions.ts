@@ -4,7 +4,7 @@ import { SETORES_HUB, TURNOS_HUB, chaveSetorHub, type HubSetor } from "./hub-set
 
 export const carregarSetoresHubAdm = createServerFn({ method: "GET" }).handler(async () => {
   const { exigirSessaoAdm } = await import("./adm-session.server");
-  exigirSessaoAdm();
+  await exigirSessaoAdm();
   const { buscarTodos } = await import("./dados.server");
   const { ehHubLr, normalizaTurno } = await import("./farol");
   const [cadastros, configuracao] = await Promise.all([
@@ -27,7 +27,7 @@ export const salvarSetoresHubAdm = createServerFn({ method: "POST" })
   })).min(1).max(500) }).parse(input))
   .handler(async ({ data }) => {
     const { exigirSessaoAdm } = await import("./adm-session.server");
-    exigirSessaoAdm();
+    await exigirSessaoAdm();
     if (new Set(data.configuracao.map((c) => chaveSetorHub(c.gestor, c.turno))).size !== data.configuracao.length)
       throw new Error("Informe apenas um setor por gestor e turno.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -14,7 +14,7 @@ const tabelaImportacao = z.enum([
 ]);
 
 async function administrador() {
-  exigirSessaoAdm();
+  await exigirSessaoAdm();
   return clienteDados();
 }
 
@@ -57,7 +57,7 @@ export const alternarAbonoAdm = createServerFn({ method: "POST" })
   });
 
 export const listarHeadCountDesligados = createServerFn({ method: "GET" }).handler(async () => {
-  exigirSessaoAdm();
+  await exigirSessaoAdm();
   return buscarTodos("abs_head_count", "registro,nome,filial,cargo,status");
 });
 
@@ -192,7 +192,7 @@ export const excluirDadosAdm = createServerFn({ method: "POST" })
   });
 
 export const lerVinculosUsuariosAdm = createServerFn({ method: "GET" }).handler(async () => {
-  exigirSessaoAdm();
+  await exigirSessaoAdm();
   const [users, hc] = await Promise.all([
     buscarTodos("user_maintenance", "usuario,user_norm"),
     buscarTodos("abs_head_count", "registro,nome_norm,usuario"),
@@ -201,7 +201,7 @@ export const lerVinculosUsuariosAdm = createServerFn({ method: "GET" }).handler(
 });
 
 export const listarCategoriasJobAdm = createServerFn({ method: "GET" }).handler(async () => {
-  exigirSessaoAdm();
+  await exigirSessaoAdm();
   return buscarTodos<{ job: string; categoria: string }>("job_type", "job,categoria");
 });
 
