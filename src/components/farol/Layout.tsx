@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Filter, Home } from "lucide-react";
-import type { ReactNode } from "react";
+import { Filter, Home, Snowflake } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { FiltrosPanel } from "./FiltrosPanel";
 import { FundoPalavras } from "./FundoPalavras";
+import { GorroFarol, NeveFarol } from "./NatalFarol";
 
 /** Marca textual da DHL — apenas escrita, em vermelho. */
 export function LogoDHL({ className = "" }: { className?: string }) {
@@ -44,21 +45,28 @@ export function Layout({
   titulo,
   children,
   comFiltros = true,
+  natal = false,
 }: {
   titulo: string;
   children: ReactNode;
   comFiltros?: boolean;
+  natal?: boolean;
 }) {
+  const [nevePausada, setNevePausada] = useState(false);
   return (
-    <div className="relative min-h-screen w-full bg-dhl-yellow">
+    <div className="relative isolate min-h-screen w-full bg-dhl-yellow">
     <FundoPalavras />
+    {natal && <NeveFarol pausada={nevePausada} />}
     <div className="relative z-10 mx-auto w-full max-w-[1600px] p-2 text-[clamp(13px,0.85vw+9px,16px)] text-foreground 2xl:p-3">
       <header className="mb-2 flex items-stretch gap-2">
         <Link
           to="/"
           className="flex w-16 shrink-0 items-center justify-center rounded-2xl border border-dhl-red/30 bg-dhl-cream shadow-sm transition-transform hover:scale-[1.03]"
         >
-          <LogoDHL className="text-2xl" />
+          <span className={`relative inline-flex ${natal ? "pt-2" : ""}`}>
+            <LogoDHL className="text-2xl" />
+            {natal && <GorroFarol />}
+          </span>
         </Link>
         <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-2xl bg-dhl-red px-3 py-2 shadow-sm">
           <h1 className="text-center text-base font-extrabold tracking-wide text-dhl-cream uppercase sm:text-xl">
@@ -82,6 +90,12 @@ export function Layout({
             </SheetContent>
           </Sheet>
         )}
+        {natal && <button type="button" aria-label={nevePausada ? "Retomar neve" : "Pausar neve"}
+          title={nevePausada ? "Retomar neve" : "Pausar neve"} aria-pressed={nevePausada}
+          onClick={() => setNevePausada((p) => !p)}
+          className="flex w-9 shrink-0 items-center justify-center rounded-2xl border border-dhl-red/30 bg-dhl-cream text-dhl-red transition-colors hover:bg-dhl-yellow">
+          <Snowflake className={`size-4 ${nevePausada ? "opacity-40" : ""}`} />
+        </button>}
       </header>
 
       {children}
