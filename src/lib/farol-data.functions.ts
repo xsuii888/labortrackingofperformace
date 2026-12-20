@@ -42,7 +42,7 @@ export const carregarDadosFarol = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     await exigirSessaoSite();
     const client = await clienteDados();
-    const [hcTodos, users, primeiros, historico, vigencias] = await Promise.all([
+    const [hcTodos, users, primeiros, historico, vigencias, setoresHub] = await Promise.all([
       buscarTodos(
         "abs_head_count",
         "registro,nome,nome_norm,gestor,filial,cargo,turno,escala,usuario,user_norm,status",
@@ -62,6 +62,7 @@ export const carregarDadosFarol = createServerFn({ method: "GET" })
       })(),
       buscarTodos<{ usuario: string; registro: string }>("usuario_historico", "usuario,registro"),
       buscarTodos("usuario_vigencia", "registro,usuario,inicio"),
+      buscarTodos<{ gestor: string; turno: string; setor: string }>("hub_setores", "gestor,turno,setor"),
     ]);
 
     const porDia = await Promise.all(
@@ -78,7 +79,7 @@ export const carregarDadosFarol = createServerFn({ method: "GET" })
         return { dia, lanc, aus, abonos };
       }),
     );
-    return { hcTodos, users, primeiros, historico, vigencias, porDia };
+    return { hcTodos, users, primeiros, historico, vigencias, setoresHub, porDia };
   });
 
 export const carregarCulturaDados = createServerFn({ method: "GET" })

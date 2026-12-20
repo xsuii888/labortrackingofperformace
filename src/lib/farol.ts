@@ -75,6 +75,7 @@ const chave = (v: string | null | undefined) =>
 const chaveRegistro = (v: string | null | undefined) => chave(v).replace(/[^A-Z0-9]/g, "");
 
 export type ColabRow = HeadCount & {
+  setorHub?: string;
   /** Dia a que a linha se refere (permite selecionar vários dias). */
   dia: string;
   regiao: string;
@@ -90,7 +91,7 @@ export type ColabRow = HeadCount & {
   jobs?: { job: string; seg: number; var?: string; units?: number; unitDesc?: string }[];
 };
 
-/** Filiais especiais: ficam fora do Farol normal e aparecem só no modo HUB/LR. */
+/** Filiais que compõem a operação HUB. */
 export const FILIAIS_HUB_LR = ["HUB", "LR"];
 
 export function ehHubLr(filial: string) {
@@ -104,8 +105,11 @@ export type Filtros = {
   turnos: string[];
   gestores: string[];
   status: string[];
-  /** Quando ativo, mostra somente HUB e LR; quando inativo, esconde as duas. */
+  /** Quando ativo, mostra somente HUB e LR. */
   hubLr: boolean;
+  /** Inclusão agregada no painel principal, sem mudar escopos dos reports. */
+  incluirHubPrincipal?: boolean;
+  setoresHub?: string[];
 };
 
 export const FILTROS_PADRAO = (datas: string[]): Filtros => ({
@@ -372,13 +376,30 @@ export function aplicaFiltros(rows: ColabRow[], f: Filtros) {
   const ok = (sel: string[], v: string) => !sel.length || sel.includes(v);
   return rows.filter(
     (r) =>
-      (f.hubLr ? ehHubLr(r.filial) : !ehHubLr(r.filial)) &&
+      (f.hubLr ? ehHubLr(r.filial) : f.incluirHubPrincipal || !ehHubLr(r.filial)) &&
       ok(f.regioes, r.regiao) &&
-      ok(f.filiais, r.filial) &&
+      (!f.filiais.length || f.filiais.some((filial) =>
+        filial === r.filial || (!f.hubLr && f.incluirHubPrincipal &&
+          siglaFilial(filial) === "HUB" && ehHubLr(r.filial)))) &&
       ok(f.turnos, r.turno) &&
       ok(f.gestores, r.gestor) &&
+      (!f.hubLr || ok(f.setoresHub ?? [], r.setorHub ?? (siglaFilial(r.filial) === "LR" ? "LR" : "Sem setor"))) &&
       ok(f.status, r.status),
   );
+}
+
+/** Agrupa apenas a apresentação do principal; preserva as linhas e os reports. */
+export function filialNoPainel(filial: string, filtros: Filtros) {
+  return filtros.incluirHubPrincipal && !filtros.hubLr && ehHubLr(filial) ? "HUB" : filial;
+}
+
+export function linhasNoPainel(rows: ColabRow[], filtros: Filtros) {
+  return rows.map((row) => {
+    const filial = filtros.incluirHubPrincipal && filtros.hubLr
+      ? row.setorHub ?? (siglaFilial(row.filial) === "LR" ? "LR" : "Sem setor")
+      : filialNoPainel(row.filial, filtros);
+    return filial === row.filial ? row : { ...row, filial };
+  });
 }
 
 /** Filiais que possuem ao menos um lançamento na data (regra: sem dados, não aparece). */

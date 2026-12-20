@@ -120,6 +120,13 @@
       "when": 1797788084386,
       "tag": "0016_restrict_selected_operational_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797792488935,
+      "tag": "0017_hub_setores_por_turno",
+      "breakpoints": true
     }
   ]
 }

@@ -402,6 +402,25 @@ export type Database = {
         }
         Relationships: []
       }
+      hub_setores: {
+        Row: {
+          gestor: string
+          setor: string
+          turno: string
+        }
+        ComputedFields: never
+        Insert: {
+          gestor: string
+          setor: string
+          turno: string
+        }
+        Update: {
+          gestor?: string
+          setor?: string
+          turno?: string
+        }
+        Relationships: []
+      }
       importacoes: {
         Row: {
           arquivo: string | null

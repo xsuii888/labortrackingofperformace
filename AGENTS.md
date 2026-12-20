@@ -27,3 +27,4 @@
 - Keep Process log parsing and BR_ branch resolution in a browser-safe helper; all log and branch-mapping reads/writes require the existing server-side ADM PIN session check.
 - Group identical Process log errors in the browser-safe helper after screen filters, retaining all source occurrences and metadata so counts never delete or hide saved history.
 - Keep operational tables behind server functions: approved-email reads require the signed site session and administrative writes require the ADM PIN session, so browser code never uses privileged clients or anonymous table access.
+- Keep HUB sector assignments in a browser-safe helper keyed by manager and shift; store configuration behind ADM PIN server functions and project dashboard-only groups so reports and source launches retain their identities.

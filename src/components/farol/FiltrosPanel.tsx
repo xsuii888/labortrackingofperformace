@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Eraser, X } from "lucide-react";
 import { SheetClose } from "@/components/ui/sheet";
 import { Calendar } from "@/components/ui/calendar";
-import { REGIOES, ehHubLr, regiaoDaFilial, siglaFilial } from "@/lib/farol";
+import { REGIOES, ehHubLr, filialNoPainel, regiaoDaFilial, siglaFilial } from "@/lib/farol";
 import { useDatasDisponiveis, useFarol, useFiltros } from "@/lib/farol-data";
 import {
   ehDiaUtil,
@@ -127,16 +127,16 @@ export function FiltrosPanel() {
         : resumoDe(filtros.datas);
 
   // Só aparecem as filiais realmente reconhecidas na lista de colaboradores.
-  // HUB e LR ficam fora do Farol normal e só aparecem no modo HUB/LR.
+  // No principal, HUB agrega LR; na visão HUB as filiais são preservadas.
   const filiais = useMemo(() => {
-    const lista = [...new Set(todas.map((r) => r.filial))]
+    const lista = [...new Set(todas.map((r) => filialNoPainel(r.filial, filtros)))]
       .filter(Boolean)
-      .filter((f) => (filtros.hubLr ? ehHubLr(f) : !ehHubLr(f)))
+      .filter((f) => (filtros.hubLr ? ehHubLr(f) : filtros.incluirHubPrincipal || !ehHubLr(f)))
       .sort();
     return filtros.regioes.length
       ? lista.filter((f) => filtros.regioes.includes(regiaoDaFilial(f)))
       : lista;
-  }, [todas, filtros.regioes, filtros.hubLr]);
+  }, [todas, filtros]);
 
   const unicos = (get: (r: (typeof todas)[number]) => string) =>
     [...new Set(todas.map(get))].filter(Boolean).sort();
@@ -151,7 +151,7 @@ export function FiltrosPanel() {
               todas
                 .filter(
                   (r) =>
-                    filtros.filiais.includes(r.filial) &&
+                    filtros.filiais.includes(filialNoPainel(r.filial, filtros)) &&
                     (!filtros.turnos.length || filtros.turnos.includes(r.turno)),
                 )
                 .map((r) => r.gestor),

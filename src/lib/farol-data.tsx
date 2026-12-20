@@ -14,6 +14,7 @@ import {
   carregarUltimaAtualizacaoFarol,
 } from "./farol-data.functions";
 import { trabalhaNoDia } from "./escala";
+import { resolverSetorHub } from "./hub-setores";
 import type { UsuarioVigencia } from "./usuario-vigencia";
 import {
   FILTROS_PADRAO,
@@ -70,7 +71,7 @@ export function useFarolData(datasSel: string[]) {
           historico,
           vigencias,
         ),
-      );
+      ).map((row) => ({ ...row, setorHub: resolverSetorHub(row.filial, row.gestor, row.turno, dados.setoresHub) }));
     },
     enabled: datasSel.length > 0,
   });
@@ -93,7 +94,7 @@ function hoje() {
 }
 
 export function FiltrosProvider({ children }: { children: ReactNode }) {
-  const [filtros, setFiltros] = useState<Filtros>(() => FILTROS_PADRAO([hoje()]));
+  const [filtros, setFiltros] = useState<Filtros>(() => ({ ...FILTROS_PADRAO([hoje()]), incluirHubPrincipal: true }));
 
   const value = useMemo<Ctx>(() => {
     const toggle = (campo: ChaveLista, valor: string) =>
@@ -113,7 +114,7 @@ export function FiltrosProvider({ children }: { children: ReactNode }) {
           gestores: [],
           filiais: p.filiais.includes(f) ? p.filiais.filter((x) => x !== f) : [...p.filiais, f],
         })),
-      limpar: () => setFiltros((p) => FILTROS_PADRAO(p.datas)),
+      limpar: () => setFiltros((p) => ({ ...FILTROS_PADRAO(p.datas), incluirHubPrincipal: true })),
     };
   }, [filtros]);
 

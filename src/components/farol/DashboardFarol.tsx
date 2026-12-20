@@ -8,6 +8,7 @@ import {
   calcAderencia,
   filiaisComDados,
   fmtTempo,
+  linhasNoPainel,
   porFilialNoTurno,
   rankingFiliais,
   turnosDisponiveis,
@@ -45,6 +46,11 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
     [todas],
   );
   const clicarFilial = (f: string) => {
+    if (filtros.incluirHubPrincipal && filtros.hubLr) {
+      setFiltros((p) => ({ ...p, setoresHub: p.setoresHub?.includes(f)
+        ? p.setoresHub.filter((s) => s !== f) : [...(p.setoresHub ?? []), f] }));
+      return;
+    }
     if (filtros.filiais.includes(f)) return toggleFilial(f);
     const todasAtivas = !filtros.filiais.length || filtros.filiais.length >= totalFiliais;
     if (todasAtivas) setFiltros((p) => ({ ...p, filiais: [f] }));
@@ -58,21 +64,23 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
 
   // Resultado geral = média da aderência das filiais (não soma de lançamentos).
   const geral = useMemo(() => {
-    const porFilial = rankingFiliais(escopo, comDados);
+    const linhas = linhasNoPainel(escopo, filtros);
+    const porFilial = rankingFiliais(linhas, filiaisComDados(linhas));
     if (!porFilial.length) return 0;
     return porFilial.reduce((s, f) => s + f.pct, 0) / porFilial.length;
-  }, [escopo, comDados]);
+  }, [escopo, filtros]);
 
   // Gráficos mantêm todas as filiais visíveis, apenas realçando as selecionadas.
   const escopoGraficos = useMemo(() => {
-    const semFilial = { ...filtros, filiais: [] };
-    return aplicaFiltros(todas, semFilial);
+    const semFilial = { ...filtros, filiais: [], setoresHub: [] };
+    return linhasNoPainel(aplicaFiltros(todas, semFilial), filtros);
   }, [todas, filtros]);
 
   const comDadosGraficos = useMemo(() => filiaisComDados(escopoGraficos), [escopoGraficos]);
 
   const ranking = useMemo(() => rankingFiliais(escopoGraficos, comDadosGraficos), [escopoGraficos, comDadosGraficos]);
   const turnos = useMemo(() => turnosDisponiveis(escopoGraficos, comDadosGraficos), [escopoGraficos, comDadosGraficos]);
+  const selecionadas = filtros.incluirHubPrincipal && filtros.hubLr ? filtros.setoresHub ?? [] : filtros.filiais;
 
   if (isLoading)
     return (
@@ -101,7 +109,7 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
           className="min-h-[360px] flex-1"
           bodyClassName="p-2"
         >
-          <Ranking dados={ranking} selecionadas={filtros.filiais} onToggle={clicarFilial} />
+          <Ranking dados={ranking} selecionadas={selecionadas} onToggle={clicarFilial} />
         </Painel>
       </div>
 
@@ -150,7 +158,7 @@ export function DashboardFarolDados({ rows, todas, comDados, isLoading, filtros,
           <Painel key={t} titulo={`Resultado por Operação — ${t}`} className="h-[200px]" bodyClassName="overflow-x-auto p-2">
             <BarrasVerticais
               dados={porFilialNoTurno(escopoGraficos, t, comDadosGraficos)}
-              selecionadas={filtros.filiais}
+              selecionadas={selecionadas}
               onToggle={clicarFilial}
             />
           </Painel>

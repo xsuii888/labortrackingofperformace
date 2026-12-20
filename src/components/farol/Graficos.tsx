@@ -99,7 +99,7 @@ export function BarrasVerticais({
                 {fmtPct(d.pct)}
               </span>
             </div>
-            <span className="text-[12px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
+            <span className="text-[12px] font-bold text-neutral-800">{d.filial === "Sem setor" ? d.filial : siglaFilial(d.filial)}</span>
           </button>
         );
       })}
@@ -130,8 +130,8 @@ export function Ranking({
               dim ? "opacity-60" : ""
             }`}
           >
-            <span className="w-16 shrink-0 text-left text-[15px] font-bold text-neutral-800">
-              {siglaFilial(d.filial)}
+            <span className={`shrink-0 text-left font-bold text-neutral-800 ${["INBOUND", "OUTBOUND", "AUTOMOTIVO", "Sem setor"].includes(d.filial) ? "w-24 break-words text-[12px]" : "w-16 text-[15px]"}`}>
+              {d.filial === "Sem setor" ? d.filial : siglaFilial(d.filial)}
             </span>
             <span className="flex-1">
               <span
