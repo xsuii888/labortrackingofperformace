@@ -6,11 +6,8 @@
  * coluna B do Report Summary. A coluna C traz a atividade (ISTART, PAUSA,
  * LUNCH, IEND) — NOTK, MPAUSA, COFFE e DISP também contam como PAUSA.
  */
-import { supabase } from "@/integrations/supabase/client";
 import { chaveAtividade, type Atividade } from "@/lib/farol";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const client = supabase as any;
+import { carregarDadosComparacao } from "@/lib/farol-data.functions";
 
 export type LinhaComparacao = {
   registro: string;
@@ -52,40 +49,8 @@ const norm = (v: string | null | undefined) =>
 /** Registro sem pontuação residual de planilhas (ex.: "9861103."). */
 const normRegistro = (v: string | null | undefined) => norm(v).replace(/[^A-Z0-9]/g, "");
 
-const PAGINA = 1000;
-
-/**
- * O backend limita cada resposta a 1.000 registros. Busca todas as páginas
- * para que bases grandes não deixem usuários ou lançamentos fora do cruzamento.
- */
-async function carregarTodos(
-  tabela: string,
-  colunas: string,
-  dia?: string | null,
-): Promise<Record<string, unknown>[]> {
-  const resultado: Record<string, unknown>[] = [];
-  for (let inicio = 0; ; inicio += PAGINA) {
-    let consulta = client
-      .from(tabela)
-      .select(colunas)
-      .range(inicio, inicio + PAGINA - 1);
-    if (dia) consulta = consulta.eq("dia", dia);
-    const { data, error } = await consulta;
-    if (error) throw new Error(error.message);
-    const pagina = (data ?? []) as Record<string, unknown>[];
-    resultado.push(...pagina);
-    if (pagina.length < PAGINA) break;
-  }
-  return resultado;
-}
-
 export async function carregarComparacao(dia: string | null): Promise<DadosComparacao> {
-  const [hc, um, rs, aus] = await Promise.all([
-    carregarTodos("abs_head_count", "registro,nome,gestor,filial,cargo,turno"),
-    carregarTodos("user_maintenance", "usuario,registro,nome,gestor,status"),
-    carregarTodos("report_summary", "dia,usuario,lancamento", dia),
-    carregarTodos("abs_ausencia", "dia,registro,motivo", dia),
-  ]);
+  const { hc, um, rs, aus } = await carregarDadosComparacao({ data: { dia } });
 
   type Rs = { dia: string; usuario: string; lancamento: string };
   const lanc = rs as Rs[];

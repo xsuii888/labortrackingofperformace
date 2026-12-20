@@ -3,7 +3,15 @@
  * Todas as leituras são posicionais (coluna A = índice 0) e independem do
  * programa que gerou a planilha.
  */
-import { supabase } from "@/integrations/supabase/client";
+import {
+  excluirDadosAdm,
+  gravarLoteAdm,
+  jaImportadoAdm,
+  lerVinculosUsuariosAdm,
+  listarCategoriasJobAdm,
+  registrarImportacaoAdm,
+  ultimasImportacoesAdm,
+} from "@/lib/dados-adm.functions";
 import {
   chaveNome,
   col,
@@ -16,9 +24,6 @@ import {
 } from "@/lib/import-utils";
 import { colunasAusentes } from "@/lib/planilha";
 import { filialDaOperacao } from "@/lib/operacoes";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const client = supabase as any;
 
 export type BaseAdm =
   | "user_maintenance"
@@ -145,9 +150,13 @@ async function gravar(
 ) {
   for (let i = 0; i < linhas.length; i += LOTE) {
     const parte = linhas.slice(i, i + LOTE);
-    const q = client.from(tabela);
-    const { error } = onConflict ? await q.upsert(parte, { onConflict }) : await q.insert(parte);
-    if (error) throw new Error(error.message);
+    await gravarLoteAdm({
+      data: {
+        tabela: tabela as "user_maintenance" | "report_summary" | "abs_head_count" | "abs_ausencia" | "cultura_base" | "job_type",
+        linhas: parte,
+        onConflict: onConflict as "usuario" | "registro" | "job" | null,
+      },
+    });
     onProgresso?.(Math.min(100, Math.round(((i + parte.length) / linhas.length) * 100)));
   }
 }
@@ -179,8 +188,7 @@ async function impUserMaintenance(linhas: LinhaBruta[], o: Opcoes): Promise<Resu
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum usuário válido encontrado na planilha");
   if (o.substituir) {
-    const { error } = await client.from("user_maintenance").delete().neq("usuario", "___nunca___");
-    if (error) throw new Error(error.message);
+    await excluirDadosAdm({ data: { tabela: "user_maintenance", modo: "todos" } });
   }
   await gravar("user_maintenance", regs, "usuario", o.onProgresso);
   // Database triggers preserve dated assignments even when replacing this base.
@@ -257,7 +265,7 @@ async function impReportSummary(linhas: LinhaBruta[], o: Opcoes): Promise<Result
   const dias = [...new Set(brutos.flatMap((r) => [r.dia, r.diaOriginal]))];
   const regs = brutos.map(({ diaOriginal: _d, min: _m, ordem: _o, ...r }) => r);
   // Reimportar um dia substitui os dados anteriores daquele mesmo dia.
-  await client.from("report_summary").delete().in("dia", dias);
+  await excluirDadosAdm({ data: { tabela: "report_summary", modo: "dias", dias } });
   await gravar("report_summary", regs, null, o.onProgresso);
   return {
     linhas: regs.length,
@@ -318,7 +326,7 @@ async function impAbsHeadCount(
   const regs = [...mapa.values()];
   if (!regs.length) throw new Error("Nenhum colaborador válido encontrado na planilha");
   if (o.substituir) {
-    await client.from("abs_head_count").delete().neq("registro", "___nunca___");
+    await excluirDadosAdm({ data: { tabela: "abs_head_count", modo: "todos" } });
   }
   await gravar("abs_head_count", regs, "registro", o.onProgresso);
   await vincularUsuarios();
@@ -345,7 +353,7 @@ async function impAbsAusencia(linhas: LinhaBruta[], o: Opcoes): Promise<Resultad
 
   const dias = [...new Set(regs.map((r) => r.dia))];
   // Reimportar um dia substitui os dados anteriores daquele mesmo dia.
-  await client.from("abs_ausencia").delete().in("dia", dias);
+  await excluirDadosAdm({ data: { tabela: "abs_ausencia", modo: "dias", dias } });
   await gravar("abs_ausencia", regs, null, o.onProgresso);
   return { linhas: regs.length, mensagem: `${regs.length} ausências importadas` };
 }
@@ -355,8 +363,7 @@ async function impAbsAusencia(linhas: LinhaBruta[], o: Opcoes): Promise<Resultad
  * planilha de cadastro não traz o usuário: usa o registro ou o nome normalizado.
  */
 async function vincularUsuarios() {
-  const { data: users } = await client.from("user_maintenance").select("usuario,user_norm");
-  const { data: hc } = await client.from("abs_head_count").select("registro,nome_norm,usuario");
+  const { users, hc } = await lerVinculosUsuariosAdm();
   if (!users?.length || !hc?.length) return;
   const porChave = new Map<string, string>();
   for (const u of users as { usuario: string }[]) porChave.set(chaveNome(u.usuario), u.usuario);
@@ -433,11 +440,15 @@ async function impCultura(
 
   const semFilial = [...new Set(regs.filter((r) => !r.filial).map((r) => r.operacao))];
 
-  if (o.substituir) await client.from("cultura_base").delete().eq("base", base);
-  else {
-    const dias = [...new Set(regs.map((r) => r.dia).filter(Boolean))];
-    if (dias.length) await client.from("cultura_base").delete().eq("base", base).in("dia", dias);
-    else await client.from("cultura_base").delete().eq("base", base);
+  if (o.substituir) {
+    await excluirDadosAdm({ data: { tabela: "cultura_base", modo: "base", base } });
+  } else {
+    const dias = [...new Set(regs.map((r) => r.dia).filter((dia): dia is string => Boolean(dia)))];
+    if (dias.length) {
+      await excluirDadosAdm({ data: { tabela: "cultura_base", modo: "dias", base, dias } });
+    } else {
+      await excluirDadosAdm({ data: { tabela: "cultura_base", modo: "base", base } });
+    }
   }
   await gravar("cultura_base", regs, null, o.onProgresso);
 
@@ -465,13 +476,13 @@ async function impJobType(linhas: LinhaBruta[], o: Opcoes): Promise<Resultado> {
     throw new Error("Nenhum job válido — coluna A (job) e B (DIRETO ou INDIRETO)");
   if (o.substituir) {
     // Preserva as categorias definidas no Job Code Summary.
-    const { data: atuais } = await client.from("job_type").select("job,categoria");
+    const atuais = await listarCategoriasJobAdm();
     const cat = new Map<string, string>((atuais ?? []).map((a: { job: string; categoria: string }) => [a.job, a.categoria] as [string, string]));
     for (const r of regs as { job: string; tipo: string; categoria?: string }[]) {
       const c = cat.get(r.job);
       if (c) r.categoria = c;
     }
-    await client.from("job_type").delete().neq("job", "");
+    await excluirDadosAdm({ data: { tabela: "job_type", modo: "todos" } });
   }
   await gravar("job_type", regs, "job", o.onProgresso);
   return { linhas: regs.length, mensagem: `${regs.length} jobs importados para Job Type` };
@@ -510,27 +521,15 @@ export type Importacao = {
 };
 
 export async function registrarImportacao(reg: Omit<Importacao, "id" | "created_at">) {
-  await client.from("importacoes_adm").insert(reg);
+  await registrarImportacaoAdm({ data: reg });
 }
 
 export async function ultimasImportacoes(): Promise<Importacao[]> {
-  const { data, error } = await client
-    .from("importacoes_adm")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as Importacao[];
+  return (await ultimasImportacoesAdm()) as Importacao[];
 }
 
 /** Verifica se o mesmo arquivo já foi importado com sucesso nesta base. */
 export async function jaImportado(base: BaseAdm, hash: string) {
-  const { data } = await client
-    .from("importacoes_adm")
-    .select("id,arquivo,created_at")
-    .eq("base", base)
-    .eq("arquivo_hash", hash)
-    .eq("status", "sucesso")
-    .limit(1);
-  return (data ?? [])[0] as { arquivo: string; created_at: string } | undefined;
+  const data = await jaImportadoAdm({ data: { base, hash } });
+  return (data ?? undefined) as { arquivo: string; created_at: string } | undefined;
 }

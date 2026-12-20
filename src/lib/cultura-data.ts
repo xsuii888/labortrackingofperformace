@@ -1,33 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { carregarCulturaDados, carregarHeadCountCultura } from "@/lib/farol-data.functions";
 import { limpaTexto } from "@/lib/import-utils";
 import { normalizaTurno } from "@/lib/farol";
 import type { CulturaRow } from "@/lib/cultura";
-
-const CAMPOS =
-  "base,operacao,filial,dia,usuario_lms,user_norm,semana_dados,valido,completed_on,completed_by,gestor,dados";
-
-async function fetchAll<T>(table: string, cols: string, filtro?: { campo: string; valor: string }) {
-  const out: T[] = [];
-  const size = 1000;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const client = supabase as any;
-  for (let from = 0; ; from += size) {
-    let q = client.from(table).select(cols).range(from, from + size - 1);
-    if (filtro) q = q.eq(filtro.campo, filtro.valor);
-    const { data, error } = await q;
-    if (error) throw error;
-    out.push(...((data ?? []) as unknown as T[]));
-    if (!data || data.length < size) break;
-  }
-  return out;
-}
 
 /** Base PD ou PC do Farol de Cultura. */
 export function useCultura(base: "PD" | "PC") {
   return useQuery({
     queryKey: ["cultura", base],
-    queryFn: () => fetchAll<CulturaRow>("cultura_base", CAMPOS, { campo: "base", valor: base }),
+    queryFn: async () => (await carregarCulturaDados({ data: { base } })) as CulturaRow[],
   });
 }
 
@@ -36,10 +17,12 @@ export function useTurnoPorGestor() {
   return useQuery({
     queryKey: ["cultura-turnos"],
     queryFn: async () => {
-      const hc = await fetchAll<{ nome_norm: string; gestor: string; turno: string; filial: string }>(
-        "abs_head_count",
-        "nome_norm,gestor,turno,filial",
-      );
+      const hc = (await carregarHeadCountCultura()) as {
+        nome_norm: string;
+        gestor: string;
+        turno: string;
+        filial: string;
+      }[];
       const mapa = new Map<string, string>();
       // 1) O próprio gestor cadastrado como colaborador.
       for (const h of hc) {

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { deleteCookie, setCookie } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { ADM_COOKIE, criarTokenAdm, exigirSessaoAdm, sessaoAdmValida } from "./adm-session.server";
+import { definirSessaoSite, limparSessaoSite } from "./site-session.server";
 
 const emailSchema = z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(254);
 
@@ -48,7 +49,10 @@ export const validarAcesso = createServerFn({ method: "POST" })
       .eq("email", data.email)
       .maybeSingle();
     if (error) throw new Error("Não foi possível validar o acesso.");
-    return { status: registro?.status ?? ("nao_solicitado" as const) };
+    const status = registro?.status ?? ("nao_solicitado" as const);
+    if (status === "aprovado") definirSessaoSite(data.email);
+    else limparSessaoSite();
+    return { status };
   });
 
 export const verificarSessaoAdm = createServerFn({ method: "GET" }).handler(async () => ({

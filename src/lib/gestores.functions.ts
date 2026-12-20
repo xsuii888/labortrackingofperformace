@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirSessaoAdm } from "@/lib/adm-session.server";
+import { buscarTodos } from "@/lib/dados.server";
 import { chaveNome } from "@/lib/import-utils";
 
 export type StatusComparacao = "OK" | "Divergência" | "Não encontrado";
@@ -22,23 +23,11 @@ function normalizaGestor(v: string) {
  * a verificação acontece no servidor, nunca no navegador.
  */
 export const compararGestores = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<LinhaGestor[]> => {
-    const { supabase, userId } = context;
-
-    const { data: papeis } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin");
-
-    if (!papeis?.length) throw new Error("Acesso restrito aos administradores");
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const client = supabase as any;
-    const [{ data: lms }, { data: abs }] = await Promise.all([
-      client.from("user_maintenance").select("usuario,user_norm,nome,nome_norm,gestor").limit(20000),
-      client.from("abs_head_count").select("usuario,user_norm,nome,nome_norm,gestor").limit(20000),
+  .handler(async (): Promise<LinhaGestor[]> => {
+    exigirSessaoAdm();
+    const [lms, abs] = await Promise.all([
+      buscarTodos("user_maintenance", "usuario,user_norm,nome,nome_norm,gestor"),
+      buscarTodos("abs_head_count", "usuario,user_norm,nome,nome_norm,gestor"),
     ]);
 
     type Reg = {

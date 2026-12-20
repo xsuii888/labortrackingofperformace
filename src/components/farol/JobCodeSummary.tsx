@@ -2,7 +2,8 @@ import { Fragment, useMemo, useState } from "react";
 import { Loader2, Minus, Pencil, Plus, Save } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { carregarTiposJob } from "@/lib/farol-data.functions";
+import { salvarTiposJob } from "@/lib/dados-adm.functions";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 import { resumoJobs } from "@/lib/job-summary";
 import { fmtHoras } from "@/lib/horas-job";
@@ -41,9 +42,8 @@ export function JobCodeSummary() {
   const { data: metas = new Map<string, Meta>() } = useQuery({
     queryKey: ["job-type-meta"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("job_type").select("job,tipo,categoria");
-      if (error) throw error;
-      return new Map((data ?? []).map((d) => [d.job.toUpperCase(), { tipo: d.tipo, categoria: d.categoria }]));
+      const data = await carregarTiposJob();
+      return new Map(data.map((d) => [d.job.toUpperCase(), { tipo: d.tipo, categoria: d.categoria }]));
     },
   });
   const [editando, setEditando] = useState(false);
@@ -83,9 +83,14 @@ export function JobCodeSummary() {
     const semTipo = [...rascunho].some(([, m]) => !m.tipo && m.categoria);
     if (semTipo) { toast.error("Escolha DIRETO ou INDIRETO para os jobs com categoria."); return; }
     setSalvando(true);
-    const { error } = regs.length ? await supabase.from("job_type").upsert(regs, { onConflict: "job" }) : { error: null };
+    try {
+      await salvarTiposJob({ data: { registros: regs } });
+    } catch {
+      setSalvando(false);
+      toast.error("Não foi possível salvar.");
+      return;
+    }
     setSalvando(false);
-    if (error) { toast.error("Não foi possível salvar."); return; }
     await qc.invalidateQueries({ queryKey: ["job-type-meta"] });
     await qc.invalidateQueries({ queryKey: ["job-type"] });
     setRascunho(new Map()); setEditando(false); toast.success("Work type salvo.");

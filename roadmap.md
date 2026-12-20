@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Restringir somente os 16 alertas selecionados: leitura por sessão de e-mail aprovado, gravações pelo PIN do ADM, 77 testes aprovados e Farol real carregado sem chamadas diretas à base; gravações ADM não exercitadas.
 - [x] Ajustar cada report para somente seu turno no texto e na imagem, preservando HUB/LR por gestor; 15 testes passaram e build OK. Preparação no ADM e envio ao Telegram não conferidos nesta alteração.
 - [x] Criar Process log no ADM com importação das colunas H/K/L sempre acrescentando ao histórico, três classificações, filtros e cadastro editável dos códigos BR_ por filial; validar extração, gravação e tela.
 - [x] Adicionar OMS CUP com quatro grupos de quatro e eliminatórias editáveis; sete testes passaram, PIN incorreto rejeitado, salvar/reabrir validado e visualização conferida no computador e celular.

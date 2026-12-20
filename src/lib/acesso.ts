@@ -1,4 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
+import { carregarRegistrosRemovidos } from "@/lib/farol-data.functions";
+import {
+  listarRemovidosAdm,
+  removerColaboradoresAdm,
+  restaurarColaboradorAdm,
+} from "@/lib/dados-adm.functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const client = supabase as any;
@@ -83,40 +89,22 @@ export type ColabRemovido = {
 };
 
 export async function listarRemovidos(): Promise<ColabRemovido[]> {
-  const { data, error } = await client
-    .from("colaboradores_removidos")
-    .select("id,registro,nome,filial,cargo,motivo,removido_email,created_at")
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return (data ?? []) as ColabRemovido[];
+  return (await listarRemovidosAdm()) as ColabRemovido[];
 }
 
 export async function removerColaboradores(
   itens: { registro: string; nome: string; filial: string; cargo: string }[],
   quem: { id: string | null; email: string | null },
 ) {
-  const { error } = await client.from("colaboradores_removidos").upsert(
-    itens.map((i) => ({
-      ...i,
-      motivo: "Removido pelo administrador",
-      removido_por: quem.id,
-      removido_email: quem.email ?? "",
-    })),
-    { onConflict: "registro" },
-  );
-  if (error) throw new Error(error.message);
+  await removerColaboradoresAdm({ data: { itens, quem } });
 }
 
 export async function restaurarColaborador(registro: string) {
-  const { error } = await client.from("colaboradores_removidos").delete().eq("registro", registro);
-  if (error) throw new Error(error.message);
+  await restaurarColaboradorAdm({ data: { registro } });
 }
 
 /** Registros removidos, usados para esconder colaboradores do Farol. */
 export async function registrosRemovidos(): Promise<string[]> {
-  const { data, error } = await client.from("colaboradores_removidos").select("registro");
-  if (error) throw new Error(error.message);
-  return ((data ?? []) as { registro: string }[]).map((r) =>
-    r.registro.toUpperCase().replace(/[^A-Z0-9]/g, ""),
-  );
+  const data = await carregarRegistrosRemovidos();
+  return data.map((r) => r.registro.toUpperCase().replace(/[^A-Z0-9]/g, ""));
 }

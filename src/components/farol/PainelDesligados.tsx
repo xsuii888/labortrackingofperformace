@@ -2,37 +2,23 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2, UserMinus, RotateCcw, Search } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { listarRemovidos, restaurarColaborador } from "@/lib/acesso";
+import { desligarColaboradoresAdm, listarHeadCountDesligados } from "@/lib/dados-adm.functions";
 import { chaveNome as normalizaChave } from "@/lib/import-utils";
 import { headCountDesligado } from "@/lib/head-count-status";
 
 type Colab = { registro: string; nome: string; filial: string; cargo: string; status?: string };
 
 async function listarHeadCount(): Promise<Colab[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const client = supabase as any;
-  const out: Colab[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await client
-      .from("abs_head_count")
-      .select("registro,nome,filial,cargo,status")
-      .range(from, from + 999);
-    if (error) throw new Error(error.message);
-    out.push(...((data ?? []) as Colab[]));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
+  return (await listarHeadCountDesligados()) as Colab[];
 }
 
 async function desligar(itens: Colab[]) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const client = supabase as any;
-  const { error } = await client.from("colaboradores_removidos").upsert(
-    itens.map(({ registro, nome, filial, cargo }) => ({ registro, nome, filial, cargo, motivo: "Desligado" })),
-    { onConflict: "registro" },
-  );
-  if (error) throw new Error(error.message);
+  await desligarColaboradoresAdm({
+    data: {
+      itens: itens.map(({ registro, nome, filial, cargo }) => ({ registro, nome, filial, cargo })),
+    },
+  });
 }
 
 export function PainelDesligados() {

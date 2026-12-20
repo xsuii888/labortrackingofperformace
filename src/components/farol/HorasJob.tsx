@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { carregarTiposJob } from "@/lib/farol-data.functions";
 import { fmtHoras, horasPorTipo, type TipoJob } from "@/lib/horas-job";
 import type { ColabRow } from "@/lib/farol";
 
@@ -8,9 +8,8 @@ function useJobTypes() {
   return useQuery({
     queryKey: ["job-type"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("job_type").select("job,tipo");
-      if (error) throw error;
-      return new Map((data ?? []).map((d) => [d.job.toUpperCase(), d.tipo as TipoJob]));
+      const data = await carregarTiposJob();
+      return new Map(data.map((d) => [d.job.toUpperCase(), d.tipo as TipoJob]));
     },
   });
 }

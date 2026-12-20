@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { alternarAbonoAdm } from "@/lib/dados-adm.functions";
 import { ATIVIDADES, siglaFilial, type Atividade } from "@/lib/farol";
 import { useDatasDisponiveis, useFarolData } from "@/lib/farol-data";
 
@@ -43,16 +43,14 @@ export function AbonosAdm() {
   async function alternar(registro: string, at: Atividade, abonado: boolean) {
     const k = `${registro}|${at}`;
     setSalvando(k);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const t = (supabase as any).from("abonos");
-    const { error } = abonado
-      ? await t.delete().eq("dia", diaAtivo).eq("registro", registro).eq("atividade", at)
-      : await t.insert({ dia: diaAtivo, registro, atividade: at });
-    setSalvando("");
-    if (error) {
+    try {
+      await alternarAbonoAdm({ data: { dia: diaAtivo, registro, atividade: at, abonado } });
+    } catch {
+      setSalvando("");
       toast.error("Não foi possível salvar o abono.");
       return;
     }
+    setSalvando("");
     toast.success(abonado ? "Abono removido." : `${at} abonado.`);
     await qc.invalidateQueries({ queryKey: ["farol"] });
   }
