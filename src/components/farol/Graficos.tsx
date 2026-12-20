@@ -1,4 +1,5 @@
 import { fmtPct, siglaFilial, type LinhaTurno } from "@/lib/farol";
+import { rotuloSetorHub } from "@/lib/hub-setores";
 
 /** Acima de 85% o gráfico passa a ser verde. */
 const META = 0.85;
@@ -54,7 +55,7 @@ export function BarrasRealizadoPendente({
                 </div>
               )}
             </div>
-            <span className="text-[13px] font-bold text-neutral-800">{siglaFilial(d.filial)}</span>
+            <span className="text-[13px] font-bold text-neutral-800">{rotuloSetorHub(siglaFilial(d.filial))}</span>
           </button>
         );
       })}
@@ -99,7 +100,7 @@ export function BarrasVerticais({
                 {fmtPct(d.pct)}
               </span>
             </div>
-            <span className="text-[12px] font-bold text-neutral-800">{d.filial === "Sem setor" ? d.filial : siglaFilial(d.filial)}</span>
+            <span className="text-[12px] font-bold text-neutral-800">{d.filial === "Sem setor" ? d.filial : rotuloSetorHub(siglaFilial(d.filial))}</span>
           </button>
         );
       })}
@@ -131,7 +132,7 @@ export function Ranking({
             }`}
           >
             <span className={`shrink-0 text-left font-bold text-neutral-800 ${["INBOUND", "OUTBOUND", "AUTOMOTIVO", "Sem setor"].includes(d.filial) ? "w-24 break-words text-[12px]" : "w-16 text-[15px]"}`}>
-              {d.filial === "Sem setor" ? d.filial : siglaFilial(d.filial)}
+              {d.filial === "Sem setor" ? d.filial : rotuloSetorHub(siglaFilial(d.filial))}
             </span>
             <span className="flex-1">
               <span

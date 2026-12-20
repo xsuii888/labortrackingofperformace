@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFiltros, useUltimaAtualizacao } from "@/lib/farol-data";
-import { SETORES_HUB } from "@/lib/hub-setores";
+import { SETORES_HUB, rotuloSetorHub } from "@/lib/hub-setores";
 
 const PRESETS = [
   { rotulo: "1 Turno", turnos: ["1º TURNO"] },
@@ -86,7 +86,7 @@ export function BotoesReport() {
       {filtros.hubLr && <div className="grid grid-cols-2 gap-1" aria-label="Setores HUB">
         {SETORES_HUB.map((setor) => <button key={setor} type="button" className={classe(filtros.setoresHub?.includes(setor) ?? false)}
           onClick={() => setFiltros((p) => ({ ...p, setoresHub: p.setoresHub?.includes(setor)
-            ? p.setoresHub.filter((s) => s !== setor) : [...(p.setoresHub ?? []), setor] }))}>{setor}</button>)}
+            ? p.setoresHub.filter((s) => s !== setor) : [...(p.setoresHub ?? []), setor] }))}>{rotuloSetorHub(setor)}</button>)}
       </div>}
       <RelogioAtualizacao />
     </div>

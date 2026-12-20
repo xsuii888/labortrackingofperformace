@@ -2,6 +2,10 @@ export const SETORES_HUB = ["INBOUND", "OUTBOUND", "LR", "AUTOMOTIVO"] as const;
 export const TURNOS_HUB = ["1º TURNO", "2º TURNO", "3º TURNO"] as const;
 export type HubSetor = { gestor: string; turno: string; setor: string };
 
+export function rotuloSetorHub(setor: string) {
+  return setor === "INBOUND" ? "IN" : setor === "OUTBOUND" ? "OUT" : setor;
+}
+
 const normalizar = (v: string) => v.trim().replace(/\s+/g, " ").toUpperCase();
 export const chaveSetorHub = (gestor: string, turno: string) => `${normalizar(gestor)}|${turno}`;
 

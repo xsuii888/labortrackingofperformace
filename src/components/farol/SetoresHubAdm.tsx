@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SETORES_HUB, TURNOS_HUB, chaveSetorHub, resolverSetorHub } from "@/lib/hub-setores";
+import { SETORES_HUB, TURNOS_HUB, chaveSetorHub, resolverSetorHub, rotuloSetorHub } from "@/lib/hub-setores";
 import { carregarSetoresHubAdm, salvarSetoresHubAdm } from "@/lib/hub-setores.functions";
 
 export function SetoresHubAdm() {
@@ -42,7 +42,7 @@ export function SetoresHubAdm() {
         return <tr key={chave} className="border-b border-dhl-red/10"><td className="p-2 font-semibold">{g.gestor}</td><td className="p-2">{g.filial}</td><td className="p-2">
           <Select value={atual || "Sem setor"} onValueChange={(v) => setRascunho((p) => ({ ...p, [chave]: v === "Sem setor" ? "" : v }))}>
             <SelectTrigger aria-label={`Setor de ${g.gestor} no ${g.turno}`} className="min-w-44 bg-white"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="Sem setor">Sem setor</SelectItem>{SETORES_HUB.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+            <SelectContent><SelectItem value="Sem setor">Sem setor</SelectItem>{SETORES_HUB.map((s) => <SelectItem key={s} value={s}>{rotuloSetorHub(s)}</SelectItem>)}</SelectContent>
           </Select>
         </td></tr>;
       })}</tbody>
